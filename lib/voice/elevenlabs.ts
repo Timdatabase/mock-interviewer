@@ -46,92 +46,97 @@ export function useElevenLabsProvider(): VoiceProvider {
     return () => clearInterval(timer);
   }, [status]);
 
-  const start = useCallback(async (prompt: string, firstMessage: string) => {
-    if (pending.current || session.current)
-      throw new Error("A voice session is already starting or connected.");
-    const supportError = microphoneSupportError(
-      window.isSecureContext,
-      typeof navigator.mediaDevices?.getUserMedia === "function",
-    );
-    if (supportError) throw new Error(supportError);
-    const attempt = ++generation.current;
-    const current = () => generation.current === attempt;
-    pending.current = true;
-    setError(undefined);
-    setStatus("connecting");
-    setTranscript([]);
-    setHasAudio(false);
-    setIsSpeaking(false);
-    setIsMuted(false);
-    try {
-      const response = await fetch("/api/voice/session", {
-        method: "POST",
-        signal: AbortSignal.timeout(15000),
-      });
-      const data = await response.json();
-      if (!response.ok)
-        throw new Error(data.error || "Voice authorization failed.");
-      // Use the client's real promise. This installed React hook's startSession
-      // is fire-and-forget, so awaiting it cannot catch a rejected connection.
-      const connected = await VoiceConversation.startSession({
-        signedUrl: data.signedUrl,
-        connectionType: "websocket",
-        textOnly: false,
-        overrides: { agent: { prompt: { prompt }, firstMessage } },
-        onStatusChange: ({ status }) => {
-          if (current() && status === "connecting") setStatus("connecting");
-        },
-        onModeChange: ({ mode }) => {
-          if (current()) setIsSpeaking(mode === "speaking");
-        },
-        onAudio: () => {
-          if (current()) setHasAudio(true);
-        },
-        onMessage: (message) => {
-          if (!current() || !message.message) return;
-          setTranscript((previous) => [
-            ...previous,
-            {
-              id: `message-${messageId.current++}`,
-              role: message.source === "user" ? "user" : "agent",
-              text: message.message,
-              timestamp: Date.now(),
-            },
-          ]);
-        },
-        onError: (message) => {
-          if (current()) setError(message || "Voice connection failed.");
-        },
-        onDisconnect: (details) => {
-          if (!current()) return;
-          session.current = null;
+  const start = useCallback(
+    async (prompt: string, firstMessage: string, startMuted = false) => {
+      if (pending.current || session.current)
+        throw new Error("A voice session is already starting or connected.");
+      const supportError = microphoneSupportError(
+        window.isSecureContext,
+        typeof navigator.mediaDevices?.getUserMedia === "function",
+      );
+      if (supportError) throw new Error(supportError);
+      const attempt = ++generation.current;
+      const current = () => generation.current === attempt;
+      pending.current = true;
+      setError(undefined);
+      setStatus("connecting");
+      setTranscript([]);
+      setHasAudio(false);
+      setIsSpeaking(false);
+      setIsMuted(false);
+      try {
+        const response = await fetch("/api/voice/session", {
+          method: "POST",
+          signal: AbortSignal.timeout(15000),
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.error || "Voice authorization failed.");
+        // Use the client's real promise. This installed React hook's startSession
+        // is fire-and-forget, so awaiting it cannot catch a rejected connection.
+        const connected = await VoiceConversation.startSession({
+          signedUrl: data.signedUrl,
+          connectionType: "websocket",
+          textOnly: false,
+          overrides: { agent: { prompt: { prompt }, firstMessage } },
+          onStatusChange: ({ status }) => {
+            if (current() && status === "connecting") setStatus("connecting");
+          },
+          onModeChange: ({ mode }) => {
+            if (current()) setIsSpeaking(mode === "speaking");
+          },
+          onAudio: () => {
+            if (current()) setHasAudio(true);
+          },
+          onMessage: (message) => {
+            if (!current() || !message.message) return;
+            setTranscript((previous) => [
+              ...previous,
+              {
+                id: `message-${messageId.current++}`,
+                role: message.source === "user" ? "user" : "agent",
+                text: message.message,
+                timestamp: Date.now(),
+              },
+            ]);
+          },
+          onError: (message) => {
+            if (current()) setError(message || "Voice connection failed.");
+          },
+          onDisconnect: (details) => {
+            if (!current()) return;
+            session.current = null;
+            setStatus("disconnected");
+            setIsSpeaking(false);
+            if (details.reason === "error")
+              setError(
+                "Sam disconnected unexpectedly. Check the agent settings and try reconnecting.",
+              );
+          },
+        });
+        if (!current()) {
+          await connected.endSession();
+          throw new Error("Voice startup was cancelled.");
+        }
+        session.current = connected;
+        if (startMuted) connected.setMicMuted(true);
+        setIsMuted(startMuted);
+        connected.setVolume({ volume: 1 });
+        setVolume(1);
+        setStatus("connected");
+      } catch (failure) {
+        const normalized = microphoneStartupError(failure);
+        if (current()) {
+          setError(normalized.message);
           setStatus("disconnected");
-          setIsSpeaking(false);
-          if (details.reason === "error")
-            setError(
-              "Sam disconnected unexpectedly. Check the agent settings and try reconnecting.",
-            );
-        },
-      });
-      if (!current()) {
-        await connected.endSession();
-        throw new Error("Voice startup was cancelled.");
+        }
+        throw normalized;
+      } finally {
+        pending.current = false;
       }
-      session.current = connected;
-      connected.setVolume({ volume: 1 });
-      setVolume(1);
-      setStatus("connected");
-    } catch (failure) {
-      const normalized = microphoneStartupError(failure);
-      if (current()) {
-        setError(normalized.message);
-        setStatus("disconnected");
-      }
-      throw normalized;
-    } finally {
-      pending.current = false;
-    }
-  }, []);
+    },
+    [],
+  );
   const end = useCallback(async () => {
     const active = session.current;
     generation.current++;
@@ -149,6 +154,12 @@ export function useElevenLabsProvider(): VoiceProvider {
       throw new Error("Connect Sam before sending a message.");
     return session.current;
   }
+  const setMuted = useCallback((muted: boolean) => {
+    const active = session.current;
+    if (!active) return;
+    active.setMicMuted(muted);
+    setIsMuted(muted);
+  }, []);
   return {
     status,
     isSpeaking,
@@ -197,10 +208,7 @@ export function useElevenLabsProvider(): VoiceProvider {
       ]);
     },
     sendContext: (text) => activeSession().sendContextualUpdate(text),
-    toggleMute: () => {
-      const next = !isMuted;
-      activeSession().setMicMuted(next);
-      setIsMuted(next);
-    },
+    toggleMute: () => setMuted(!isMuted),
+    setMuted,
   };
 }

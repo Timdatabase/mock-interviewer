@@ -832,3 +832,30 @@
     min-height: 26px;
   }
 }
+
+.hold-to-talk {
+  touch-action: none;
+  user-select: none;
+}
+:root .hold-to-talk[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.coach-menu .coach-reply:empty {
+  display: none;
+}
+.coach-review {
+  margin-block: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.coach-review ol {
+  padding-inline-start: 20px;
+  list-style: decimal;
+}
+.coach-review li {
+  margin-bottom: 12px;
+}
+.coach-review p {
+  overflow-wrap: anywhere;
+}

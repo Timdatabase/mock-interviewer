@@ -14,11 +14,16 @@ export interface VoiceProvider {
   isSpeaking: boolean;
   transcript: TranscriptMessage[];
   error?: string;
-  start: (prompt: string, firstMessage: string) => Promise<void>;
+  start: (
+    prompt: string,
+    firstMessage: string,
+    startMuted?: boolean,
+  ) => Promise<void>;
   sendMessage: (text: string) => void;
   sendContext: (text: string) => void;
   end: () => Promise<void>;
   toggleMute: () => void;
+  setMuted: (muted: boolean) => void;
   isMuted: boolean;
   volume: number;
   setVolume: (volume: number) => void;
