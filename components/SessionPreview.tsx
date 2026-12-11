@@ -68,13 +68,8 @@ export default function SessionPreview({
       aria-label="Interactive interview preview"
     >
       <div className="preview-topline">
-        <span>
-          <i />
-          <i />
-          <i />
-        </span>
-        <span>TAKE A LOOK INSIDE</span>
-        <span className="preview-live-label">Interactive preview</span>
+        <span>Interview preview</span>
+        <span className="preview-live-label">Sample conversation</span>
       </div>
       <div className="preview-conversation">
         <div className="preview-person">
@@ -102,7 +97,6 @@ export default function SessionPreview({
             aria-pressed={step === index}
             onClick={() => setStep(index)}
           >
-            <span>0{index + 1}</span>
             {label}
           </button>
         ))}
@@ -141,7 +135,7 @@ export default function SessionPreview({
           </>
         )}
         <div className="preview-demo-footer">
-          <span>Sample conversation · no microphone</span>
+          <span>No microphone required</span>
           <button type="button" onClick={() => setStep((step + 1) % 3)}>
             {step === 2 ? "Start again ↺" : "Next follow-up →"}
           </button>

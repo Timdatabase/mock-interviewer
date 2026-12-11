@@ -14,7 +14,7 @@ const formats = [
     value: "technical",
     label: "Coding",
     icon: "⌘",
-    detail: "Think. Code. Explain.",
+    detail: "Solve a problem and run tests",
     description:
       "Explain your approach, write a solution, and put it to the test.",
   },
@@ -22,7 +22,7 @@ const formats = [
     value: "ai-assisted",
     label: "AI-assisted",
     icon: "✦",
-    detail: "Build with an AI partner.",
+    detail: "Review and verify AI changes",
     description:
       "Build a practical coding task with an AI partner. Review its code, run tests, and explain your decisions.",
   },
@@ -30,7 +30,7 @@ const formats = [
     value: "behavioral",
     label: "Behavioral",
     icon: "◌",
-    detail: "Find your story.",
+    detail: "Practice experience-based answers",
     description:
       "Make your experience a clear story, with thoughtful follow-up questions.",
   },
@@ -38,7 +38,7 @@ const formats = [
     value: "system-design",
     label: "System design",
     icon: "⊞",
-    detail: "See the bigger picture.",
+    detail: "Sketch an architecture",
     description:
       "Work through requirements, architecture, and the tradeoffs that matter.",
   },
@@ -60,18 +60,12 @@ export default function InterviewSetup() {
       </header>
       <section className="welcome-grid">
         <div className="welcome-story">
-          <div className="welcome-kicker">
-            <span /> YOUR NEXT CHAPTER STARTS HERE
-          </div>
           <h1>
-            Great interviews.
-            <br />
-            Start with a<br />
-            <em>little signal.</em>
+            Practice your next <em>technical interview.</em>
           </h1>
           <p className="welcome-description">
-            A space to think out loud, find your flow, and build confidence.
-            Real conversation. Real code. Your next step forward.
+            Think out loud with Sam, run code in the workspace, or bring your
+            own questions.
           </p>
           <div className="welcome-capabilities">
             <span>
@@ -84,39 +78,17 @@ export default function InterviewSetup() {
               <i>＋</i> Your questions
             </span>
           </div>
+          <a className="setup-link" href="#session-setup">
+            Set up a session <span aria-hidden="true">↓</span>
+          </a>
           <SessionPreview key={type} type={type} />
-          <p className="welcome-bottom-note">
-            <span>01</span> Choose a focus <b>→</b>
-            <span>02</span> Work it through <b>→</b>
-            <span>03</span> Reflect & repeat
-          </p>
         </div>
         <Form action="/interview" className="card setup-form welcome-form">
           <input type="hidden" name="interviewType" value={type} />
           <input type="hidden" name="tags" value={tags.join(",")} />
-          <div className="form-heading">
-            <span className="eyebrow">THE PRACTICE STUDIO</span>
-            <span className="session-chip">
-              <i /> New session
-            </span>
-          </div>
-          <h2>Find your focus.</h2>
-          <p className="form-intro">
-            One focused session. A little more confidence.
-          </p>
-          <div className="setup-journey" aria-label="Session setup steps">
-            <span className="active">
-              <b>01</b> Choose a focus
-            </span>
-            <i />
-            <span>
-              <b>02</b> Make it yours
-            </span>
-            <i />
-            <span>
-              <b>03</b> Step inside
-            </span>
-          </div>
+          <h2 id="session-setup" tabIndex={-1}>
+            Configure your session
+          </h2>
           <fieldset className="format-fieldset">
             <legend>What are we practicing?</legend>
             <div className="format-options">
@@ -283,7 +255,7 @@ export default function InterviewSetup() {
             </small>
           </div>
           <button type="submit" className="primary wide enter-room">
-            <span>Let’s find your flow</span>
+            <span>Enter interview room</span>
             <span className="button-arrow" aria-hidden="true">
               ↗
             </span>
@@ -295,7 +267,7 @@ export default function InterviewSetup() {
         </Form>
       </section>
       <footer className="welcome-footer">
-        <span>Built for the thinking behind a good answer.</span>
+        <span>Languages supported</span>
         <span>
           Python <i>·</i> JavaScript <i>·</i> TypeScript
         </span>

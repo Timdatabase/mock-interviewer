@@ -1522,3 +1522,101 @@ body {
     opacity: 0.25;
   }
 }
+
+/* Setup and preview share the room’s cool surfaces and mint focus color. */
+:root .welcome-page {
+  background:
+    radial-gradient(ellipse at 14% 34%, #12313b 0%, transparent 51%),
+    #0a111a;
+}
+:root .welcome-page::before {
+  inset: 0;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  filter: none;
+  opacity: 1;
+  animation: none;
+  background:
+    linear-gradient(#9bc9e30c 1px, transparent 1px),
+    linear-gradient(90deg, #9bc9e30c 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(ellipse at 18% 38%, black, transparent 68%);
+}
+:root .welcome-page::after {
+  display: none;
+}
+:root .welcome-story h1 {
+  margin: 0 0 18px;
+  max-width: 12ch;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+:root .welcome-story h1 em {
+  display: inline;
+  color: #a8ebea;
+  font: inherit;
+}
+:root .welcome-description {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.setup-link {
+  display: none;
+}
+@media (max-width: 760px) {
+  .setup-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+:root .welcome-form,
+:root .interactive-preview {
+  border-color: #9bc9e32b;
+  background: linear-gradient(155deg, #182633, #101922 65%);
+  box-shadow: inset 0 1px #d6eeff12, 0 20px 48px #0004;
+}
+.welcome-form h2 {
+  margin: 0 0 22px;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.format-copy strong {
+  font-size: 13px;
+}
+.format-copy small,
+:root .format-description {
+  font-size: 11px;
+  color: #aebccc;
+}
+:root .welcome-form .format-options button {
+  padding-inline-end: 22px;
+}
+:root .interactive-preview .preview-topline {
+  background: #0c1721;
+  color: #e0edf7;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+:root .preview-live-label {
+  color: #a8ebea;
+  font-size: 10px;
+}
+:root .interactive-preview .preview-conversation {
+  background: radial-gradient(ellipse at 13% 50%, #1e526155, transparent 65%);
+}
+:root .interactive-preview .preview-code {
+  background: #0d1721;
+}
+:root .room .interview-header {
+  background: linear-gradient(110deg, #172832, #111923 65%);
+  border-bottom-color: #9bc9e334;
+}
+:root .room .interview-progress button[aria-current="step"] > span:first-child {
+  box-shadow: 0 0 12px #b5f4d030;
+}
