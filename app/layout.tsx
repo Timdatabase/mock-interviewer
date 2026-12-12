@@ -8,6 +8,7 @@ import "./dark.css";
 import "./refined.css";
 import "./studio.css";
 import "./coding-ide.css";
+import "./field-notes.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

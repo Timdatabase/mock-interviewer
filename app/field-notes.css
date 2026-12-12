@@ -1,0 +1,476 @@
+/* Field Notes. Warm paper, precise rules, and a restrained workshop palette. */
+:root {
+  --background: #eee9de;
+  --foreground: #292920;
+  --ink: #292920;
+  --muted: #777365;
+  --line: #cfc7b7;
+  --accent: #51634b;
+  --field-surface: #f8f5ed;
+  --field-border: #c9c1b2;
+  --field-hover: #3f5039;
+  --paper: #f7f3e9;
+  --paper-raised: #fbf9f3;
+  --wood: #6b4c36;
+  --rule: #b8ad99;
+  --display-serif:
+    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+html,
+body {
+  background: var(--background) !important;
+  color: var(--ink) !important;
+  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+}
+::selection {
+  background: #51634b33;
+  color: #292920;
+}
+a {
+  color: inherit;
+}
+:root :is(button, a, summary, select, input, textarea):focus-visible {
+  outline: 2px solid #51634b;
+  outline-offset: 3px;
+}
+:root .signal-logo {
+  color: var(--ink);
+  letter-spacing: -0.07em;
+}
+:root .signal-symbol {
+  background: var(--accent);
+  color: var(--paper);
+  border-radius: 3px;
+  box-shadow: none;
+}
+:root .logo-period {
+  color: var(--wood);
+}
+:root .primary {
+  color: var(--paper);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  box-shadow: none;
+  font-weight: 600;
+}
+:root .primary:hover:not(:disabled) {
+  color: white;
+  background: #3e4d39;
+  border-color: #3e4d39;
+  transform: none;
+  box-shadow: none;
+}
+:root .secondary {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+:root .secondary:hover:not(:disabled) {
+  background: #51634b10;
+  border-color: var(--accent);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Setup reads like a quiet, well-kept field journal. */
+:root .welcome-page {
+  min-height: 100svh;
+  max-width: 1540px;
+  margin-inline: auto;
+  padding: 30px clamp(20px, 5vw, 76px);
+  background:
+    radial-gradient(ellipse at 15% 35%, #fff9eb99, transparent 58%),
+    var(--background);
+}
+:root .welcome-page::before,
+:root .welcome-page::after {
+  display: none;
+}
+:root .welcome-header {
+  border-color: var(--rule);
+  padding-bottom: 17px;
+}
+:root .workspace-label {
+  color: var(--muted);
+  letter-spacing: 0.07em;
+}
+:root .workspace-label i {
+  background: var(--accent);
+  box-shadow: none;
+}
+.welcome-grid {
+  grid-template-columns: minmax(0, 1.02fr) minmax(390px, 0.88fr);
+  gap: clamp(28px, 6vw, 92px);
+  padding: clamp(32px, 5vw, 70px) 0 40px;
+  align-items: start;
+}
+.welcome-story {
+  padding-top: 8px;
+}
+:root .welcome-story h1 {
+  max-width: 10ch;
+  margin: 0 0 22px;
+  color: var(--ink);
+  font-family: var(--display-serif);
+  font-size: clamp(44px, 5.1vw, 72px);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.052em;
+}
+:root .welcome-story h1 em {
+  color: var(--accent);
+  font-family: inherit;
+  font-style: italic;
+  font-weight: 500;
+}
+:root .welcome-description {
+  max-width: 38ch;
+  color: #625f54;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.welcome-capabilities {
+  gap: 12px 20px;
+}
+:root .welcome-capabilities > span {
+  color: #59574d;
+  font-size: 11px;
+}
+:root .welcome-capabilities i {
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--rule);
+  border-radius: 50%;
+}
+:root .interactive-preview,
+:root .welcome-form {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  box-shadow: 3px 4px 0 #6b4c3610;
+}
+:root .interactive-preview {
+  max-width: 540px;
+  margin-top: 25px;
+}
+:root .interactive-preview .preview-topline {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line);
+}
+:root .preview-live-label {
+  color: var(--accent);
+}
+.interactive-preview .preview-conversation {
+  background: #f2eee3;
+  border-block-color: var(--line);
+}
+:root .preview-overline {
+  color: var(--muted);
+}
+:root .interactive-preview .preview-dialogue p {
+  color: var(--ink);
+  font-family: var(--display-serif);
+  font-size: 20px;
+  line-height: 1.45;
+}
+:root .preview-person-tag {
+  color: var(--ink);
+}
+:root .preview-steps button {
+  color: var(--muted);
+  border-color: var(--line);
+  border-radius: 2px;
+  background: transparent;
+}
+:root .preview-steps button[aria-pressed="true"] {
+  color: var(--accent);
+  background: #51634b0d;
+  border-color: var(--accent);
+}
+:root .interactive-preview .preview-code {
+  color: var(--ink);
+  background: #f8f5ed;
+  border-color: var(--line);
+}
+:root .preview-code pre {
+  color: #3b4939;
+}
+:root .preview-code-label {
+  color: var(--muted);
+}
+:root .preview-demo-footer {
+  border-color: var(--line);
+  color: var(--muted);
+}
+:root .preview-demo-footer button {
+  color: var(--accent);
+}
+:root .welcome-form {
+  padding: clamp(20px, 3vw, 34px);
+}
+.welcome-form h2 {
+  margin: 0 0 9px;
+  color: var(--ink);
+  font-family: var(--display-serif);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+:root .welcome-form :is(label, legend) {
+  color: #4d4b41;
+  font-size: 12px;
+}
+:root .welcome-form .format-options button {
+  min-height: 76px;
+  border-color: var(--line);
+  border-radius: 3px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  box-shadow: none;
+}
+:root .welcome-form .format-options button:hover {
+  border-color: var(--wood);
+  transform: none;
+}
+:root .welcome-form .format-options button[aria-pressed="true"] {
+  background: #e8ecdf;
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 var(--accent);
+}
+:root .format-icon {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.format-copy strong {
+  font-family: var(--display-serif);
+  font-size: 14px;
+}
+.format-copy small,
+:root .format-description {
+  color: var(--muted);
+  font-size: 11px;
+}
+.format-check {
+  color: var(--accent);
+}
+:root .welcome-form :is(input:not([type="checkbox"]), select) {
+  color: var(--ink);
+  background: var(--paper-raised);
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+}
+:root .welcome-form :is(input, select):hover {
+  border-color: var(--wood);
+}
+:root .practice-preferences {
+  border-color: var(--line);
+}
+:root .practice-preferences > summary {
+  color: var(--ink);
+}
+.session-summary {
+  border-color: var(--line);
+}
+.session-summary strong {
+  color: var(--ink);
+}
+:root .welcome-form .enter-room {
+  border-radius: 3px;
+  box-shadow: none;
+}
+:root .welcome-form .enter-room:hover {
+  transform: none;
+  box-shadow: none;
+}
+:root .welcome-footer {
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+/* Interview workspace. Keep the code editor dark as a focused tool surface. */
+:root .room.coding-ide.shell {
+  color: var(--ink);
+  background: #e7e1d5;
+}
+:root .coding-ide .interview-header {
+  color: var(--ink);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+:root .coding-ide .brand .signal-logo {
+  color: var(--ink);
+}
+:root .coding-ide .brand > span {
+  color: var(--muted);
+}
+:root .coding-ide .timer {
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+:root .coding-ide .interview-progress button > span:first-child {
+  color: var(--muted);
+  border: 1px solid var(--rule);
+  background: transparent;
+  border-radius: 50%;
+}
+:root
+  .coding-ide
+  .interview-progress
+  button[aria-current="step"]
+  > span:first-child {
+  color: var(--paper);
+  background: var(--accent);
+  box-shadow: none;
+}
+:root .coding-ide .sam-presence strong,
+:root .coding-ide .sam-presence p,
+:root .coding-ide .presence-context {
+  color: var(--ink);
+}
+:root .coding-ide .ide-session-controls > button,
+:root .coding-ide .session-menu > summary,
+:root .coding-ide .ide-audio-menu > summary {
+  color: var(--ink);
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  border-radius: 3px;
+}
+:root .coding-ide .workspace-actions {
+  border-color: var(--rule);
+}
+:root .coding-ide .workspace-actions button {
+  color: #625f54;
+}
+:root .coding-ide .workspace-actions button:hover {
+  color: var(--ink);
+  background: #51634b0d;
+}
+:root .coding-ide .workspace-actions button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--rule);
+  background: #51634b0d;
+}
+:root .room .workspace,
+:root .room .room-grid {
+  background: #e7e1d5;
+}
+:root .room .workspace > .problem,
+:root .room :is(.notes-panel, .transcript, .assistant-panel),
+:root .room .output-panel {
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--rule);
+  border-radius: 3px;
+  box-shadow: 2px 3px 0 #493b2510;
+}
+:root .room .problem h2,
+:root .room .partner-heading h2 {
+  color: var(--ink);
+  font-family: var(--display-serif);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+:root .room .problem-text,
+:root .room .problem li,
+:root .room .notes-panel label,
+:root .room .transcript {
+  color: #3e3c33;
+}
+:root .room .problem pre {
+  color: #373d32;
+  background: #eeeadd;
+  border-color: var(--line);
+}
+:root .room .work-tabs,
+:root .room .output-tabs {
+  border-color: var(--rule);
+}
+:root .room .work-tabs button,
+:root .room .output-tabs button {
+  color: var(--muted);
+}
+:root .room .work-tabs button[aria-pressed="true"],
+:root .room .output-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+:root .room .notes-panel textarea,
+:root .room .ask-sam input,
+:root .room .partner-composer textarea,
+:root .room .test-editor textarea {
+  color: var(--ink);
+  background: #fbf9f3;
+  border: 1px solid var(--field-border);
+  border-radius: 3px;
+}
+:root .room .code-titlebar,
+:root .room .execution-toolbar {
+  color: #ded8cc;
+  background: #34362f;
+  border-color: #24251f;
+}
+:root .room .file-tab {
+  background: #41433a;
+  color: #eee9de;
+}
+:root .room .run-button {
+  color: #f5f1e6;
+  background: #51634b;
+  border-radius: 3px;
+}
+:root .room .messages > div,
+:root .room .room .messages > div {
+  border-radius: 3px;
+}
+:root .room .messages > .user {
+  background: #e5eadf;
+}
+:root .room .ide-splitter {
+  background: #cfc7b7;
+}
+
+/* Review and standalone companion use the same paper stock. */
+:root .review-page {
+  color: var(--ink);
+}
+:root .review-page .card {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  box-shadow: 2px 3px 0 #493b2510;
+}
+.review-heading h1,
+.review-page h2 {
+  font-family: var(--display-serif);
+  font-weight: 500;
+}
+:root .review-highlights > div {
+  background: var(--paper);
+  border-color: var(--rule);
+}
+:root .review-highlights strong {
+  color: var(--accent);
+}
+:root .review-page blockquote {
+  border-color: var(--accent);
+}
+:root .review-page textarea {
+  color: var(--ink);
+  background: var(--paper-raised);
+  border-color: var(--rule);
+}
+:root .coach-review {
+  border-color: var(--rule);
+}
+:root .coach-review li {
+  color: var(--ink);
+}
