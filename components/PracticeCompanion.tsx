@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   hintSteps,
   testFollowUp,
@@ -12,7 +13,7 @@ import HoldToTalk from "./HoldToTalk";
 import SignalLogo from "./SignalLogo";
 import styles from "./PracticeCompanion.module.css";
 
-const roundSeconds = 30 * 60;
+const lengths = [15, 30, 45, 60];
 const coachPrompt = [
   "You are Sam, a coding practice interviewer.",
   "Ask one concise question at a time and allow the candidate to think.",
@@ -23,7 +24,10 @@ const coachPrompt = [
 
 export default function PracticeCompanion({ problem }: { problem?: string }) {
   const voice = useElevenLabsProvider();
-  const title = problem?.replaceAll("-", " ") ?? "Coding practice";
+  const [subject, setSubject] = useState(problem?.replaceAll("-", " ") ?? "");
+  const [minutes, setMinutes] = useState(30);
+  const [page, setPage] = useState<"approach" | "test" | "journal">("approach");
+  const title = subject.trim() || "Coding practice";
   const [startedAt, setStartedAt] = useState<number>();
   const [elapsed, setElapsed] = useState(0);
   const [review, setReview] = useState(false);
@@ -134,6 +138,7 @@ export default function PracticeCompanion({ problem }: { problem?: string }) {
 
   function reset() {
     setStartedAt(undefined);
+    setPage("approach");
     setElapsed(0);
     setReview(false);
     setApproach("");
@@ -144,139 +149,222 @@ export default function PracticeCompanion({ problem }: { problem?: string }) {
     setCheckpoints([]);
   }
 
-  const remaining = Math.max(0, roundSeconds - elapsed);
+  const remaining = Math.max(0, minutes * 60 - elapsed);
   const time = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+  const testing = page === "test";
+  const draft = testing ? test : approach;
   return (
     <main className={styles.panel}>
       <header className={styles.header}>
-        <SignalLogo />
+        <Link href="/" aria-label="Signal home">
+          <SignalLogo />
+        </Link>
         <span>Coding companion</span>
+        <Link href="/">Interview setup ↗</Link>
       </header>
-      <h1>{title}</h1>
-      {review ? (
-        <>
-          <p>
-            Round complete · {Math.floor(elapsed / 60)} min {elapsed % 60} sec
-          </p>
-          <CoachingReview checkpoints={checkpoints} />
-          <button className="primary" onClick={reset}>
-            Start another round
-          </button>
-        </>
-      ) : !startedAt ? (
-        <>
-          <p>
-            Keep your problem and editor in view. Use Signal to talk through
-            your reasoning, get hints, and discuss tests.
-          </p>
-          <button className="primary" onClick={() => setStartedAt(Date.now())}>
-            Start mock interview
-          </button>
-          <p className="fine">
-            Voice is optional. Share context by typing or pasting it here.
-          </p>
-        </>
-      ) : (
-        <>
-          <div className={styles.controls}>
-            <time aria-label="Time remaining">{time}</time>
-            {connected ? (
-              <HoldToTalk setMuted={voice.setMuted} />
-            ) : (
-              <button
-                className="secondary"
-                onClick={connect}
-                disabled={connecting || ending}
-              >
-                {connecting ? "Connecting…" : "Connect Sam"}
-              </button>
-            )}
-            <button
-              className="secondary"
-              onClick={finish}
-              disabled={connecting || ending}
-            >
-              {ending ? "Ending…" : "End & review"}
-            </button>
-          </div>
-          {(error || voice.error) && (
-            <p role="alert" className="alert">
-              {error || voice.error}
+      {!startedAt ? (
+        <div className={styles.spread}>
+          <section className={styles.intro}>
+            <h1>
+              Bring your <em>own problem.</em>
+            </h1>
+            <p>
+              Keep your editor open. Use this notebook to explain your approach,
+              work through a failing test, or ask Sam for a hint.
             </p>
-          )}
-          <p className="fine">
-            {connected
-              ? voice.isSpeaking
-                ? "Sam is speaking"
-                : voice.isMuted
-                  ? "Microphone muted"
-                  : "Microphone open"
-              : "Practicing with written prompts"}
-          </p>
-          <section className={styles.card} aria-label="Coaching">
-            <h2>Clarify and explain</h2>
-            <p>What is the problem asking, and what would you clarify first?</p>
-            <label htmlFor="companion-approach">
-              Your approach or problem summary
-            </label>
-            <textarea
-              id="companion-approach"
-              value={approach}
-              maxLength={6000}
-              onChange={(event) => setApproach(event.target.value)}
-            />
-            <button
-              className="secondary"
-              onClick={() => checkpoint("approach")}
-              disabled={!approach.trim() || ending}
-            >
-              Discuss approach
-            </button>
-            <button
-              className="secondary"
-              onClick={revealHint}
-              disabled={hintIndex >= hintSteps.length || ending}
-            >
-              {hintSteps[hintIndex]?.label ?? "All hints revealed"}
-            </button>
           </section>
-          <section className={styles.card}>
-            <h2>Discuss a test</h2>
-            <label htmlFor="companion-test">
-              Input, expected result, and actual result
-            </label>
-            <textarea
-              id="companion-test"
-              value={test}
-              maxLength={6000}
-              onChange={(event) => setTest(event.target.value)}
+          <form
+            className={styles.sheet}
+            onSubmit={(event) => {
+              event.preventDefault();
+              setStartedAt(Date.now());
+            }}
+          >
+            <label htmlFor="subject">Problem title</label>
+            <input
+              id="subject"
+              maxLength={150}
+              placeholder="e.g. Merge intervals"
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
             />
-            <button
-              className="secondary"
-              onClick={() => checkpoint("test")}
-              disabled={!test.trim() || ending}
-            >
-              Discuss test result
-            </button>
-          </section>
-          <p className={styles.reply} role="status">
-            {response}
-          </p>
-          {voice.transcript.some(({ role }) => role === "agent") && (
-            <div
-              className={styles.transcript}
-              aria-label="Sam’s responses"
-              aria-live="polite"
-            >
-              {voice.transcript
-                .filter(({ role }) => role === "agent")
-                .map(({ id, text }) => (
-                  <p key={id}>{text}</p>
+            <fieldset>
+              <legend>Time to practice</legend>
+              <div className={styles.lengths}>
+                {lengths.map((length) => (
+                  <button
+                    key={length}
+                    type="button"
+                    aria-pressed={minutes === length}
+                    onClick={() => setMinutes(length)}
+                  >
+                    {length} min
+                  </button>
                 ))}
-              <div ref={transcriptEnd} />
-            </div>
-          )}
-        </>
+              </div>
+            </fieldset>
+            <button className={styles.action}>Start mock interview →</button>
+            <small>
+              Start with written prompts. You can connect voice during the
+              round.
+            </small>
+          </form>
+        </div>
+      ) : (
+        <div className={styles.spread}>
+          <aside className={styles.summary}>
+            <h1>{title}</h1>
+            {review ? (
+              <>
+                <p>
+                  Round complete · {Math.floor(elapsed / 60)} min {elapsed % 60}{" "}
+                  sec
+                </p>
+                <button className={styles.action} onClick={reset}>
+                  Start another round →
+                </button>
+              </>
+            ) : (
+              <>
+                <time aria-label="Time remaining">{time}</time>
+                <progress
+                  value={remaining}
+                  max={minutes * 60}
+                  aria-label="Time remaining"
+                />
+                <div className={styles.tools}>
+                  {connected ? (
+                    <HoldToTalk setMuted={voice.setMuted} />
+                  ) : (
+                    <button onClick={connect} disabled={connecting || ending}>
+                      {connecting ? "Connecting…" : "Connect Sam"}
+                    </button>
+                  )}
+                  <button onClick={finish} disabled={connecting || ending}>
+                    {ending ? "Ending…" : "End & review"}
+                  </button>
+                </div>
+                <small>
+                  {connected
+                    ? voice.isSpeaking
+                      ? "Sam is speaking"
+                      : voice.isMuted
+                        ? "Microphone muted"
+                        : "Microphone open"
+                    : "Written prompts"}
+                </small>
+                {(error || voice.error) && (
+                  <p role="alert">{error || voice.error}</p>
+                )}
+              </>
+            )}
+          </aside>
+          <section className={styles.sheet}>
+            {review ? (
+              <CoachingReview checkpoints={checkpoints} />
+            ) : (
+              <>
+                <nav aria-label="Notebook pages">
+                  <button
+                    aria-pressed={page === "approach"}
+                    onClick={() => setPage("approach")}
+                  >
+                    Approach
+                  </button>
+                  <button
+                    aria-pressed={testing}
+                    onClick={() => setPage("test")}
+                  >
+                    Tests
+                  </button>
+                  <button
+                    aria-pressed={page === "journal"}
+                    onClick={() => setPage("journal")}
+                  >
+                    Journal ({checkpoints.length})
+                  </button>
+                </nav>
+                {page === "journal" ? (
+                  checkpoints.length ? (
+                    <ol>
+                      {checkpoints.map((item, index) => (
+                        <li key={index}>
+                          <strong>{item.label}</strong>
+                          <p>{item.detail}</p>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p>
+                      Discuss an approach or a test, or request a hint to begin
+                      your journal.
+                    </p>
+                  )
+                ) : (
+                  <>
+                    <h2>
+                      {testing
+                        ? "What did the test reveal?"
+                        : "How would you solve it?"}
+                    </h2>
+                    <label htmlFor="draft">
+                      {testing
+                        ? "Input, expected result, and actual result"
+                        : "Problem summary and approach"}
+                    </label>
+                    <textarea
+                      id="draft"
+                      key={page}
+                      value={draft}
+                      maxLength={6000}
+                      onChange={(event) =>
+                        (testing ? setTest : setApproach)(event.target.value)
+                      }
+                    />
+                    <div className={styles.tools}>
+                      <button
+                        className={styles.action}
+                        disabled={!draft.trim() || ending || connecting}
+                        onClick={() =>
+                          checkpoint(testing ? "test" : "approach")
+                        }
+                      >
+                        {testing ? "Discuss test result" : "Discuss approach"}
+                      </button>
+                      <button
+                        disabled={
+                          hintIndex >= hintSteps.length || ending || connecting
+                        }
+                        onClick={revealHint}
+                      >
+                        {hintSteps[hintIndex]?.label ?? "All hints revealed"}
+                      </button>
+                    </div>
+                  </>
+                )}
+                {response && (
+                  <p className={styles.reply} role="status">
+                    {response}
+                  </p>
+                )}
+                {connected && (
+                  <div
+                    className={styles.transcript}
+                    aria-label="Sam’s responses"
+                    aria-live="polite"
+                  >
+                    {voice.transcript
+                      .filter(({ role }) => role === "agent")
+                      .map(({ id, text }) => (
+                        <p key={id}>{text}</p>
+                      ))}
+                    <div ref={transcriptEnd} />
+                  </div>
+                )}
+              </>
+            )}
+          </section>
+        </div>
       )}
     </main>
   );

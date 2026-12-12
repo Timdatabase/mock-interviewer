@@ -7,20 +7,34 @@
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
-    <header><span class="mark">S</span><span>Signal companion</span></header>
+    <header><strong>Signal</strong><em>Coding companion</em></header>
     <main>
-      <p class="eyebrow">CODING PRACTICE</p>
-      <h1 id="title">Your practice space</h1>
-      <p id="status">Open a LeetCode problem to start a round alongside it.</p>
-      <button id="open" type="button">Start mock interview</button>
+      <section aria-live="polite">
+        <h1 id="title">Open a LeetCode problem</h1>
+        <p id="status">Choose a problem to begin.</p>
+      </section>
+      <fieldset>
+        <legend>Open your notebook in</legend>
+        <label
+          ><input type="radio" name="layout" value="window" checked /> A compact
+          window</label
+        >
+        <label
+          ><input type="radio" name="layout" value="tab" /> A new tab</label
+        >
+      </fieldset>
+      <button id="open" type="button" disabled>Start mock interview →</button>
+    </main>
+    <footer>
       <a
         id="web"
         href="http://localhost:3000/companion"
         target="_blank"
         rel="noreferrer"
-        >Open full Signal</a
+        >Practice another problem ↗</a
       >
-    </main>
+      <small>Signal needs to be running on localhost:3000.</small>
+    </footer>
     <script src="panel.js"></script>
   </body>
 </html>

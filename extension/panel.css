@@ -1,71 +1,101 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   font:
     14px/1.5 system-ui,
     sans-serif;
-  color: #e7edf4;
-  background: #0a111a;
+  color: #243929;
+  background: #eee9de;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  padding: 20px;
 }
 header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: 10px;
-  padding: 16px;
-  border-bottom: 1px solid #ffffff18;
-  color: #b8c6d5;
-  font-size: 12px;
+  border-bottom: 3px double #274636;
+  padding-bottom: 14px;
 }
-.mark {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  color: #102128;
-  background: #a8ebea;
-  font-weight: 700;
+header strong {
+  font:
+    bold 30px Georgia,
+    serif;
+  letter-spacing: -0.05em;
+}
+header em {
+  font:
+    italic 16px Georgia,
+    serif;
 }
 main {
-  padding: 24px 18px;
-}
-.eyebrow {
-  color: #a8ebea;
-  font:
-    10px ui-monospace,
-    monospace;
-  letter-spacing: 0.13em;
+  margin: 32px 0 24px;
+  background: #fbf8ef;
+  border-block: 1px solid #b8b29f;
+  padding: 22px 16px;
+  box-shadow:
+    0 4px 0 -1px #f6f1e6,
+    0 5px 0 -1px #b8b29f;
 }
 h1 {
-  text-transform: capitalize;
-  line-height: 1.18;
+  margin: 0;
+  font:
+    normal 34px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
-#status {
-  color: #aab7c5;
+#status,
+small {
+  color: #57574a;
 }
-button,
-a {
-  display: inline-block;
-  margin: 8px 8px 0 0;
-  padding: 9px 12px;
-  border: 1px solid #ffffff25;
-  border-radius: 7px;
-  background: #152431;
-  color: inherit;
-  text-decoration: none;
+fieldset {
+  padding: 10px 0 20px;
+  margin: 22px 0 0;
+  border: 0;
+  min-width: 0;
+}
+legend {
+  font-weight: 600;
+}
+label {
+  display: block;
+  padding: 6px 0;
   cursor: pointer;
 }
+input {
+  accent-color: #254838;
+}
+button {
+  width: 100%;
+  border: 0;
+  border-radius: 2px;
+  background: #254838;
+  color: #fbf8ef;
+  cursor: pointer;
+  font: inherit;
+  padding: 12px;
+}
+button:hover {
+  background: #153428;
+}
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
+footer {
+  display: grid;
+  gap: 16px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
 :focus-visible {
-  outline: 2px solid #a8ebea;
-  outline-offset: 2px;
+  outline: 2px solid #254838;
+  outline-offset: 3px;
 }
