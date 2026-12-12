@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import styles from "./Room.module.css";
 import Form from "next/form";
 import {
   useEffect,
@@ -147,6 +148,7 @@ function InterviewSession({
   const [startedAt, setStartedAt] = useState<number>();
   const [elapsed, setElapsed] = useState(0);
   const [review, setReview] = useState(false);
+  const [showRecord, setShowRecord] = useState(false);
   const [starting, setStarting] = useState(false);
   const [ending, setEnding] = useState(false);
   const [showTranscript, setShowTranscript] = useState(false);
@@ -498,49 +500,57 @@ function InterviewSession({
   const evidence = voice.transcript.filter((m) => m.role === "user");
   if (review)
     return (
-      <main className="shell review-page">
+      <main className={`shell review-page ${styles.review}`}>
         <header className="brand">
           <Link href="/" aria-label="Signal home">
             <SignalLogo />
           </Link>
           <span>SESSION REVIEW</span>
         </header>
-        <section className="review-heading">
-          <p className="eyebrow">THE WORK ADDS UP</p>
-          <h1>Keep the signal.</h1>
-          <p className="intro">
-            You practiced {answers.length + (question ? 1 : 0)} question
-            {answers.length + (question ? 1 : 0) !== 1 ? "s" : ""} over{" "}
-            {Math.floor(elapsed / 60)} minutes. Here’s the evidence to reflect
-            on.
-          </p>
-        </section>
-        <div className="review-highlights" aria-label="Session highlights">
-          <div>
-            <span>TIME INVESTED</span>
-            <strong>
-              {Math.floor(elapsed / 60)}
-              <small> min</small>
-            </strong>
-          </div>
-          <div>
-            <span>QUESTIONS EXPLORED</span>
-            <strong>
-              {answers.length + (question ? 1 : 0)}
-              <small> prompts</small>
-            </strong>
-          </div>
-          <div>
-            <span>IDEAS SHARED</span>
-            <strong>
-              {evidence.length}
-              <small> contributions</small>
-            </strong>
-          </div>
-        </div>
-        <div className="review-grid">
-          <section className="card">
-            <h2>Your session</h2>
+        <div className={styles.report}>
+          <aside className={styles.index}>
+            <h1>Session notes</h1>
+            <p>{question?.title}</p>
+            <dl>
+              <div>
+                <dt>Elapsed</dt>
+                <dd>
+                  {Math.floor(elapsed / 60)}m {elapsed % 60}s
+                </dd>
+              </div>
+              <div>
+                <dt>Questions</dt>
+                <dd>{answers.length + (question ? 1 : 0)}</dd>
+              </div>
+              <div>
+                <dt>Contributions</dt>
+                <dd>{evidence.length}</dd>
+              </div>
+              {coding && (
+                <div>
+                  <dt>Test runs</dt>
+                  <dd>{runs.length}</dd>
+                </div>
+              )}
+            </dl>
+            <nav aria-label="Review sections">
+              <button
+                aria-pressed={!showRecord}
+                onClick={() => setShowRecord(false)}
+              >
+                Reflection
+              </button>
+              <button
+                aria-pressed={showRecord}
+                onClick={() => setShowRecord(true)}
+              >
+                Session record
+              </button>
+            </nav>
+            <Link href="/">Start a new interview ↗</Link>
+          </aside>
+          <section className={styles.sheet} hidden={!showRecord}>
+            <h2>Session record</h2>
             {[
               ...answers,
               ...(question ? [{ question: question.title, notes, code }] : []),
@@ -553,7 +563,7 @@ function InterviewSession({
                 {a.code && <pre>{a.code}</pre>}
               </details>
             ))}
-            {coding && <CoachingReview checkpoints={checkpoints} />}
+
             <h3>What you said</h3>
             {evidence.length ? (
               evidence
@@ -618,9 +628,9 @@ function InterviewSession({
               No overall correctness score has been assigned.
             </p>
           </section>
-          <section className="card">
-            <p className="eyebrow">GUIDED SELF-REVIEW</p>
-            <h2>What will you carry forward?</h2>
+          <section className={styles.sheet} hidden={showRecord}>
+            <h2>Reflection</h2>
+            {coding && <CoachingReview checkpoints={checkpoints} />}
             {(config.interviewType === "behavioral"
               ? [
                   "Did you explain the situation and your own responsibility?",
@@ -696,16 +706,13 @@ function InterviewSession({
             >
               Download session record ↓
             </button>
-            <Link className="primary wide" href="/">
-              Practice another round ↗
-            </Link>
           </section>
         </div>
       </main>
     );
   return (
     <main
-      className={`room shell ${coding ? "coding-ide" : ""} ${mobileProblemOpen ? "mobile-problem-open" : ""} ${problemCollapsed ? "problem-collapsed" : ""} ${isCodingInterview(config.interviewType) ? "coding-room" : "discussion-room"} ${question ? "" : "no-question"} ${aiMode ? "ide-room" : ""} tab-${workTab}`}
+      className={`${styles.desk} room shell ${coding ? "coding-ide" : ""} ${mobileProblemOpen ? "mobile-problem-open" : ""} ${problemCollapsed ? "problem-collapsed" : ""} ${isCodingInterview(config.interviewType) ? "coding-room" : "discussion-room"} ${question ? "" : "no-question"} ${aiMode ? "ide-room" : ""} tab-${workTab}`}
     >
       <header className="interview-header">
         <div className="brand">
@@ -722,29 +729,6 @@ function InterviewSession({
             {clock}
           </div>
         </div>
-        <nav className="interview-progress" aria-label="Interview phases">
-          {steps.map((step, index) => (
-            <button
-              title={step}
-              aria-label={`${step} phase`}
-              key={step}
-              type="button"
-              disabled={!startedAt}
-              aria-current={phase === index ? "step" : undefined}
-              onClick={() => {
-                setPhase(index);
-                if (voice.status === "connected")
-                  voice.sendMessage(
-                    `I am moving to the ${step} phase. Guide that phase with one concise follow-up.`,
-                  );
-              }}
-            >
-              <span>{index < phase ? "✓" : `0${index + 1}`}</span>
-              <span className="phase-name">{step}</span>
-              <i />
-            </button>
-          ))}
-        </nav>
         <div className="ide-toolbar">
           <div className="ide-session">
             <div className="sam-presence">
@@ -1042,7 +1026,32 @@ function InterviewSession({
             )}
           </div>
         </div>
-
+      </header>
+      <aside className={styles.rail}>
+        <h2>Interview stages</h2>
+        <nav className={styles.phases} aria-label="Interview phases">
+          {steps.map((step, index) => (
+            <button
+              title={step}
+              aria-label={`${step} phase`}
+              key={step}
+              type="button"
+              disabled={!startedAt}
+              aria-current={phase === index ? "step" : undefined}
+              onClick={() => {
+                setPhase(index);
+                if (voice.status === "connected")
+                  voice.sendMessage(
+                    `I am moving to the ${step} phase. Guide that phase with one concise follow-up.`,
+                  );
+              }}
+            >
+              <span>{index < phase ? "✓" : `0${index + 1}`}</span>
+              <span className="phase-name">{step}</span>
+            </button>
+          ))}
+        </nav>
+        {coding && <h2>Workspace</h2>}
         {coding && (
           <div className="workspace-actions" aria-label="Workspace panels">
             <button
@@ -1062,13 +1071,24 @@ function InterviewSession({
             >
               {mobileProblemOpen ? "Back to code" : "Problem"}
             </button>
+            <button
+              type="button"
+              aria-pressed={workTab === "code" && !mobileProblemOpen}
+              onClick={() => {
+                setWorkTab("code");
+                setMobileProblemOpen(false);
+              }}
+            >
+              Editor
+            </button>
             {aiMode && (
               <button
                 type="button"
                 aria-pressed={workTab === "assistant"}
-                onClick={() =>
-                  setWorkTab(workTab === "assistant" ? "code" : "assistant")
-                }
+                onClick={() => {
+                  setMobileProblemOpen(false);
+                  setWorkTab(workTab === "assistant" ? "code" : "assistant");
+                }}
               >
                 AI partner
               </button>
@@ -1076,35 +1096,28 @@ function InterviewSession({
             <button
               type="button"
               aria-pressed={workTab === "approach"}
-              onClick={() =>
-                setWorkTab(workTab === "approach" ? "code" : "approach")
-              }
+              onClick={() => {
+                setMobileProblemOpen(false);
+                setWorkTab(workTab === "approach" ? "code" : "approach");
+              }}
             >
               Notes
             </button>
             <button
               type="button"
               aria-pressed={workTab === "conversation"}
-              onClick={() =>
-                setWorkTab(workTab === "conversation" ? "code" : "conversation")
-              }
+              onClick={() => {
+                setMobileProblemOpen(false);
+                setWorkTab(
+                  workTab === "conversation" ? "code" : "conversation",
+                );
+              }}
             >
               Sam chat
             </button>
-            {aiMode && (
-              <button
-                type="button"
-                aria-pressed={workTab === "assistant"}
-                onClick={() =>
-                  setWorkTab(workTab === "assistant" ? "code" : "assistant")
-                }
-              >
-                ✦ Partner
-              </button>
-            )}
           </div>
         )}
-      </header>
+      </aside>
       <div className="session-notifications">
         {bannerError && (
           <p className="alert" role="alert">
@@ -1233,7 +1246,7 @@ function InterviewSession({
                   {loading
                     ? "Selecting…"
                     : question
-                      ? "Next random question ↗"
+                      ? "Next question ↗"
                       : "Pick my question ↗"}
                 </button>
               </Form>
@@ -1290,7 +1303,7 @@ function InterviewSession({
             ) : (
               <div className="empty">
                 <span>↗</span>
-                <h2>A fresh challenge awaits.</h2>
+                <h2>Choose a question</h2>
                 <p>
                   Pick a question from your selected topics, or add your own
                   under More → Question source.
