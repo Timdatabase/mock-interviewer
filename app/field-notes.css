@@ -474,3 +474,45 @@ a {
 :root .coach-review li {
   color: var(--ink);
 }
+
+:root body .guide-wordmark {
+  display: inline-block;
+  font:
+    bold italic 32px/1 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  text-transform: none;
+  color: #213e33;
+}
+:root body .room .guide-wordmark {
+  font-size: 26px;
+}
+:root:root
+  body
+  main
+  :is(select, input[type="text"], input:not([type]), textarea) {
+  color-scheme: light;
+  color: #243b30;
+  background-color: #fffdf6;
+  -webkit-text-fill-color: #243b30;
+}
+:root:root body main :is(input, textarea)::placeholder {
+  color: #676859;
+  -webkit-text-fill-color: #676859;
+}
+:root:root body main select option {
+  background: #fffdf6;
+  color: #243b30;
+}
+:root:root
+  body
+  .room
+  .interview-header
+  :is(
+    .brand > span,
+    .sam-presence p,
+    .sam-presence strong,
+    .ide-session-controls > details > summary
+  ) {
+  color: #35483c;
+}

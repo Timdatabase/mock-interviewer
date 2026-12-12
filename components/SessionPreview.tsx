@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Avatar from "./Avatar";
+import styles from "./Guide.module.css";
 import { isCodingInterview, type SessionConfig } from "@/lib/interview/config";
 
 const samples = {
@@ -64,29 +64,12 @@ export default function SessionPreview({
   const sample = samples[type];
   return (
     <section
-      className="room-preview interactive-preview"
+      className={styles.transcript}
       aria-label="Interactive interview preview"
     >
-      <div className="preview-topline">
-        <span>Interview preview</span>
-        <span className="preview-live-label">Sample conversation</span>
-      </div>
-      <div className="preview-conversation">
-        <div className="preview-person">
-          <Avatar state={step === 0 ? "idle" : "listening"} />
-          <span className="preview-person-tag">
-            Sam <i>Interviewer</i>
-          </span>
-        </div>
-        <div className="preview-dialogue">
-          <span className="preview-overline">{sample.title}</span>
-          <p key={step} aria-live="polite">
-            “{sample.prompts[step]}”
-          </p>
-        </div>
-      </div>
+      <h2>{sample.title}</h2>
       <div
-        className="preview-steps"
+        className={styles.choices}
         role="group"
         aria-label="Preview interview phase"
       >
@@ -101,46 +84,42 @@ export default function SessionPreview({
           </button>
         ))}
       </div>
-      <div className="preview-code">
-        {isCodingInterview(type) ? (
-          <>
-            <div className="preview-code-label">
-              <span>Your workspace</span>
-              <label>
-                <span className="sr-only">Preview language</span>
-                <select
-                  value={language}
-                  onChange={(event) =>
-                    setLanguage(event.target.value as keyof typeof snippets)
-                  }
-                >
-                  {Object.keys(snippets).map((value) => (
-                    <option key={value}>{value}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <pre>
-              {(type === "ai-assisted" ? pagination : snippets)[language]}
-            </pre>
-          </>
-        ) : (
-          <>
-            <div className="preview-code-label">Your thinking space</div>
-            <pre>
-              {type === "behavioral"
-                ? "01  The situation\n02  Your actions & decisions\n03  The result & what you learned"
-                : "01  Requirements & scale\n02  Components & data flow\n03  Tradeoffs & failure recovery"}
-            </pre>
-          </>
-        )}
-        <div className="preview-demo-footer">
-          <span>No microphone required</span>
-          <button type="button" onClick={() => setStep((step + 1) % 3)}>
-            {step === 2 ? "Start again ↺" : "Next follow-up →"}
-          </button>
-        </div>
-      </div>
+      <blockquote aria-live="polite">
+        “{sample.prompts[step]}”<cite>Sam, interviewer</cite>
+      </blockquote>
+      <button
+        className={styles.back}
+        type="button"
+        onClick={() => setStep((step + 1) % 3)}
+      >
+        {step === 2 ? "Start again ↺" : "Next question →"}
+      </button>
+      {isCodingInterview(type) ? (
+        <>
+          <label>
+            Sample code
+            <select
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value as keyof typeof snippets)
+              }
+            >
+              {Object.keys(snippets).map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </label>
+          <pre>
+            {(type === "ai-assisted" ? pagination : snippets)[language]}
+          </pre>
+        </>
+      ) : (
+        <p>
+          {type === "behavioral"
+            ? "Describe the situation, your decision and the result."
+            : "Consider requirements, data flow and failure recovery."}
+        </p>
+      )}
     </section>
   );
 }
