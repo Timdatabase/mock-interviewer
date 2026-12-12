@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Signal Coding Companion",
+  "version": "0.1.0",
+  "description": "Practice coding interview questions alongside LeetCode.",
+  "permissions": ["sidePanel", "activeTab"],
+  "background": { "service_worker": "service-worker.js" },
+  "action": { "default_title": "Open Signal coding companion" },
+  "side_panel": { "default_path": "panel.html" }
+}

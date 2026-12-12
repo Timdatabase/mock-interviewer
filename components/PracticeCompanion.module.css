@@ -1,0 +1,92 @@
+.panel {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  color: var(--ink);
+}
+
+.header,
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.header {
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.header > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.panel h1 {
+  font-size: clamp(24px, 7vw, 36px);
+  line-height: 1.15;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+
+.panel h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.panel p,
+.panel label {
+  color: var(--muted);
+}
+
+.controls time {
+  color: var(--accent);
+  font-family: var(--font-geist-mono), monospace;
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: auto;
+}
+
+.card,
+.reply,
+.transcript {
+  display: grid;
+  gap: 8px;
+  background: #131e2a;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.card textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 74px;
+  padding: 8px;
+  resize: vertical;
+  color: var(--ink);
+  background: #0b121a;
+  border: 1px solid #8ca4ba50;
+  border-radius: 6px;
+}
+
+.panel button {
+  min-height: 36px;
+}
+
+.panel .reply {
+  color: var(--accent);
+}
+
+.reply:empty {
+  display: none;
+}
+
+.transcript {
+  max-height: 14rem;
+  overflow: auto;
+}

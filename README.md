@@ -12,6 +12,12 @@ npm run dev
 
 Open http://localhost:3000 on the computer running the app. Microphone access requires localhost or HTTPS; a plain HTTP network IP will not expose microphone APIs. Choose an interview type, topics, problem difficulty, target level, and session length. Enter the room and select a random question. Start voice or practice without voice. Choose Python, JavaScript, or TypeScript in the editor header. Each language keeps its own draft. Write your solution and run the visible tests. Sam follows your workspace automatically while voice is connected; use Discuss with Sam, hint controls, or the message box to request a response. End the session for guided reflection and a downloadable JSON record.
 
+## Signal Coding Companion
+
+The optional Chrome Manifest V3 prototype opens a companion session beside LeetCode. It detects the problem slug from the active URL, then opens the Signal companion route. It does not read page contents. Share the prompt, code, and test results yourself in Signal.
+
+Load the unpacked extension from `extension/` in `chrome://extensions`. Keep Signal running at `http://localhost:3000` for local use. The standalone companion also works at `/companion`. Voice starts muted and uses hold-to-talk. To leave the microphone open during a coding room session, explicitly enable hands-free mode.
+
 ## Voice configuration
 
 Set `ELEVENLABS_API_KEY` and `NEXT_PUBLIC_ELEVENLABS_AGENT_ID` in `.env.local`. The server obtains a short-lived signed WebSocket URL; the API key never reaches the browser.
