@@ -52,7 +52,11 @@ export default function InterviewSetup() {
         <nav aria-label="Main">
           <a
             href="#"
-            aria-current={!format && page !== "preview" ? "page" : undefined}
+            aria-current={
+              !format && page !== "preview" && page !== "chrome"
+                ? "page"
+                : undefined
+            }
           >
             Practice
           </a>
@@ -62,11 +66,45 @@ export default function InterviewSetup() {
           >
             Sample round
           </a>
+          <a
+            href="#chrome"
+            aria-current={page === "chrome" ? "page" : undefined}
+          >
+            Chrome extension
+          </a>
           <Link href="/companion">Companion ↗</Link>
         </nav>
       </header>
       {format ? (
         <Setup key={format.value} format={format} />
+      ) : page === "chrome" ? (
+        <section className={styles.setup}>
+          <a href="#" className={styles.back}>
+            ← All formats
+          </a>
+          <h1>Signal for Chrome</h1>
+          <p>
+            Practice beside your editor with a timer, three hints, notes and a
+            debrief. Written rounds work offline.
+          </p>
+          <ol className={styles.install}>
+            <li>Download and unzip the extension into a folder you’ll keep.</li>
+            <li>
+              Open <code>chrome://extensions</code> in desktop Chrome and enable
+              Developer mode.
+            </li>
+            <li>
+              Choose <strong>Load unpacked</strong> and select the folder
+              containing <code>manifest.json</code>.
+            </li>
+            <li>
+              Open a problem and select Signal from Chrome’s Extensions menu.
+            </li>
+          </ol>
+          <a className={styles.start} href="/signal-chrome.zip" download>
+            Download extension (.zip) ↓
+          </a>
+        </section>
       ) : page === "preview" ? (
         <Sample />
       ) : (

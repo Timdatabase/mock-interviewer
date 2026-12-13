@@ -323,3 +323,18 @@
     flex-wrap: wrap;
   }
 }
+
+.mast nav {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.install {
+  list-style: decimal;
+  padding: 20px 0 20px 22px;
+}
+.install li {
+  padding: 8px 0 8px 6px;
+}
+.install code {
+  overflow-wrap: anywhere;
+}

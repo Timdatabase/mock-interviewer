@@ -14,9 +14,7 @@ Open http://localhost:3000 on the computer running the app. Microphone access re
 
 ## Signal Coding Companion
 
-The optional Chrome Manifest V3 prototype opens a companion session beside LeetCode. It detects the problem slug from the active URL, then opens the Signal companion route. It does not read page contents. Share the prompt, code, and test results yourself in Signal.
-
-Load the unpacked extension from `extension/` in `chrome://extensions`. Keep Signal running at `http://localhost:3000` for local use. The standalone companion also works at `/companion`. Voice starts muted and uses hold-to-talk. To leave the microphone open during a coding room session, explicitly enable hands-free mode.
+Use **Chrome extension** in the home navigation to download the unpacked extension archive. Written practice runs directly in the Chrome side panel. See [extension setup](extension/README.md) for local installation and voice options.
 
 ## Voice configuration
 

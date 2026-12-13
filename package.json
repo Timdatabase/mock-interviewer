@@ -11,7 +11,8 @@
     "test:voice": "node scripts/test-voice.mjs",
     "predev": "node scripts/prepare-python.mjs",
     "prebuild": "node scripts/prepare-python.mjs",
-    "test:assistant": "node scripts/test-assistant.mjs"
+    "test:assistant": "node scripts/test-assistant.mjs",
+    "package:chrome": "cd extension && zip -X -q ../public/signal-chrome.zip manifest.json panel.html panel.css panel.js coaching.mjs service-worker.js"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.20.0",

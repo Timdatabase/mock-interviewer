@@ -9,32 +9,77 @@
   <body>
     <header><strong>Signal</strong><em>Coding companion</em></header>
     <main>
-      <section aria-live="polite">
-        <h1 id="title">Open a LeetCode problem</h1>
-        <p id="status">Choose a problem to begin.</p>
+      <form id="setup">
+        <h1>Practice here.</h1>
+        <p id="status">Use any problem from your editor.</p>
+        <label for="subject">Problem title</label>
+        <input
+          id="subject"
+          maxlength="150"
+          placeholder="e.g. Merge intervals"
+        />
+        <label for="duration">Session length</label>
+        <select id="duration">
+          <option value="15">15 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+        </select>
+        <button>Start mock interview →</button>
+      </form>
+      <section id="round" hidden>
+        <h1 id="title"></h1>
+        <div id="work">
+          <div class="clock">
+            <time id="remaining" aria-label="Time remaining"></time
+            ><button id="end" class="plain">End &amp; review</button>
+          </div>
+          <label for="approach">How would you solve it?</label>
+          <textarea
+            id="approach"
+            rows="5"
+            maxlength="6000"
+            placeholder="Outline your approach and assumptions."
+          ></textarea>
+          <button id="hint" class="plain"></button>
+          <p id="prompt" role="status"></p>
+          <label for="tests">What did your tests reveal?</label>
+          <textarea
+            id="tests"
+            rows="4"
+            maxlength="6000"
+            placeholder="Record the input, expected result and actual result."
+          ></textarea>
+          <small>Notes are saved locally for this window. Review them before closing the window.</small>
+        </div>
+        <section id="review" hidden>
+          <h2>Practice debrief</h2>
+          <p id="elapsed"></p>
+          <div id="notes"></div>
+          <h3>Next practice step</h3>
+          <p id="next"></p>
+          <button id="reset">Clear round and start over</button>
+        </section>
       </section>
-      <fieldset>
-        <legend>Open your notebook in</legend>
-        <label
-          ><input type="radio" name="layout" value="window" checked /> A compact
-          window</label
-        >
-        <label
-          ><input type="radio" name="layout" value="tab" /> A new tab</label
-        >
-      </fieldset>
-      <button id="open" type="button" disabled>Start mock interview →</button>
+      <p id="error" role="alert"></p>
     </main>
     <footer>
-      <a
-        id="web"
-        href="http://localhost:3000/companion"
-        target="_blank"
-        rel="noreferrer"
-        >Practice another problem ↗</a
-      >
-      <small>Signal needs to be running on localhost:3000.</small>
+      <details>
+        <summary>Open the voice companion</summary>
+        <p>
+          Start a separate round with Sam. Only a detected LeetCode problem name
+          goes in the link.
+        </p>
+        <label for="site">Signal web address</label>
+        <input id="site" type="url" value="http://localhost:3000" />
+        <p>
+          <small>Use your hosted Signal address or run Signal locally.</small>
+        </p>
+        <button id="window">Compact window ↗</button>
+        <button id="tab" class="plain">New tab ↗</button>
+        <p id="launchError" role="alert"></p>
+      </details>
     </footer>
-    <script src="panel.js"></script>
+    <script type="module" src="panel.js"></script>
   </body>
 </html>

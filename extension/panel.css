@@ -99,3 +99,69 @@ a {
   outline: 2px solid #254838;
   outline-offset: 3px;
 }
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px;
+  background: #fffdf6;
+  color: inherit;
+  font: inherit;
+  border: 1px solid #b8b29f;
+  border-radius: 3px;
+  margin-bottom: 12px;
+}
+textarea {
+  resize: vertical;
+}
+label,
+summary {
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+}
+header strong {
+  font-style: italic;
+}
+.plain {
+  background: transparent;
+  color: #254838;
+  border: 1px solid #b8b29f;
+  margin-top: 6px;
+}
+.plain:hover {
+  background: #e2e7d9;
+}
+.clock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0;
+  border-block: 1px solid #b8b29f;
+  padding: 8px 0;
+}
+.clock button {
+  width: auto;
+  margin: 0;
+}
+time {
+  font: 24px monospace;
+}
+#prompt,
+#next {
+  font:
+    italic 18px/1.4 Georgia,
+    serif;
+}
+#notes p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+p:empty {
+  display: none;
+}
+[role="alert"] {
+  color: #903c21;
+}
