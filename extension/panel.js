@@ -1,3 +1,4 @@
+import { stopSharing } from "./screen.js";
 import { hintSteps, nextPracticeStep } from "./coaching.mjs";
 
 const get = (id) => document.getElementById(id);
@@ -136,6 +137,7 @@ get("hint").onclick = () => {
   renderHint();
 };
 get("end").onclick = () => {
+  stopSharing();
   round.end = Date.now();
   save();
   render();

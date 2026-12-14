@@ -165,3 +165,27 @@ p:empty {
 [role="alert"] {
   color: #903c21;
 }
+.screen {
+  padding: 12px 0;
+  border-bottom: 1px solid #b8b29f;
+  margin-bottom: 12px;
+}
+.screen small {
+  display: block;
+  margin-top: 8px;
+}
+.screen video,
+.screen canvas {
+  width: 100%;
+  height: auto;
+  margin-bottom: 8px;
+}
+#destination,
+#feedback {
+  overflow-wrap: anywhere;
+}
+#feedback {
+  font:
+    italic 18px/1.45 Georgia,
+    serif;
+}

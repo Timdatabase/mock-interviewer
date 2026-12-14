@@ -10,3 +10,11 @@ Written practice runs locally. The panel saves notes for the current window so y
 For voice, expand **Open the voice companion** and enter your Signal site’s HTTPS address or run Signal at http://localhost:3000. Choose a compact window or tab. This starts a separate web session with the detected problem slug. Configure ElevenLabs on the Signal server.
 
 After editing the extension, run npm run package:chrome at the repository root to rebuild the download with zip.
+
+## Tab review
+
+Start a round, choose **Share a Chrome tab**, then select the tab containing your practice problem. **Preview snapshot** freezes one frame for inspection. **Send snapshot for feedback** sends that image to the displayed Signal server and OpenAI for a written follow-up. The live feed stays in Chrome. Use **Stop sharing** or end the round to release capture.
+
+Configure the address under **Signal settings & voice**. The server needs OPENAI_API_KEY and optionally OPENAI_SCREEN_MODEL (default gpt-4.1-mini). The separate voice session receives no screenshots. The panel keeps feedback in memory until you retake or stop sharing.
+
+To update an unpacked installation, replace its files with the new ZIP contents and press Reload on Signal in chrome://extensions.

@@ -34,6 +34,25 @@
             <time id="remaining" aria-label="Time remaining"></time
             ><button id="end" class="plain">End &amp; review</button>
           </div>
+          <section class="screen">
+            <button id="share">Share a Chrome tab</button>
+            <div id="sharing" hidden>
+              <video id="preview" muted playsinline></video>
+              <button id="freeze">Preview snapshot</button>
+              <div id="confirm" hidden>
+                <canvas id="snapshot" aria-label="Snapshot for review"></canvas>
+                <p id="destination"></p>
+                <button id="send">Send snapshot for feedback</button>
+                <button id="retake" class="plain">Back to live preview</button>
+              </div>
+              <button id="stop" class="plain">Stop sharing</button>
+            </div>
+            <p id="feedback" role="status"></p>
+            <small
+              >Live preview stays on this device. Feedback requires a Signal
+              server.</small
+            >
+          </section>
           <label for="approach">How would you solve it?</label>
           <textarea
             id="approach"
@@ -50,7 +69,10 @@
             maxlength="6000"
             placeholder="Record the input, expected result and actual result."
           ></textarea>
-          <small>Notes are saved locally for this window. Review them before closing the window.</small>
+          <small
+            >Notes are saved locally for this window. Review them before closing
+            the window.</small
+          >
         </div>
         <section id="review" hidden>
           <h2>Practice debrief</h2>
@@ -65,10 +87,10 @@
     </main>
     <footer>
       <details>
-        <summary>Open the voice companion</summary>
+        <summary>Signal settings &amp; voice</summary>
         <p>
-          Start a separate round with Sam. Only a detected LeetCode problem name
-          goes in the link.
+          Choose the server for snapshot feedback or open a separate voice round
+          with Sam.
         </p>
         <label for="site">Signal web address</label>
         <input id="site" type="url" value="http://localhost:3000" />
