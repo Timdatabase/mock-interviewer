@@ -20,11 +20,40 @@
     </style>
     <section aria-label="Signal voice coach">
       <button id="sam" title="Open Sam · Drag to move"><span id="face">S</span><span id="label" role="status">Sam</span></button>
+      <button id="mic" hidden aria-keyshortcuts="Alt+Shift+M">Mic on</button>
       <button id="end" hidden aria-label="End Sam session" title="End Sam session">×</button>
     </section>`;
   const button = shadow.getElementById("sam");
   const label = shadow.getElementById("label");
   const end = shadow.getElementById("end");
+  const mic = shadow.getElementById("mic");
+  function toggleMic() {
+    void chrome.runtime.sendMessage({ type: "sam-toggle" });
+  }
+  mic.onclick = (event) => {
+    if (event.isTrusted) toggleMic();
+  };
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (
+        mic.hidden ||
+        !host.isConnected ||
+        !event.isTrusted ||
+        event.isComposing ||
+        !event.altKey ||
+        !event.shiftKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.code !== "KeyM"
+      )
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) toggleMic();
+    },
+    true,
+  );
   function position(x, y) {
     host.style.left =
       Math.max(0, Math.min(x, innerWidth - host.offsetWidth)) + "px";
@@ -59,6 +88,7 @@
     label.textContent = status;
     button.dataset.live = String(live);
     end.hidden = status === "Sam";
+    if (end.hidden) mic.hidden = true;
     if (host.style.left) position(host.offsetLeft, host.offsetTop);
   }
   button.onclick = async (event) => {
@@ -74,6 +104,13 @@
     if (event.isTrusted) void chrome.runtime.sendMessage({ type: "sam-end" });
   };
   chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === "sam-mic") {
+      mic.hidden = !message.connected;
+      mic.textContent = message.muted ? "Muted" : "Mic on";
+      mic.title =
+        (message.muted ? "Unmute" : "Mute") + " · Option/Alt + Shift + M";
+      if (host.style.left) position(host.offsetLeft, host.offsetTop);
+    }
     if (message.type === "sam-state") update(message.status, message.live);
   });
   window.addEventListener("resize", () =>

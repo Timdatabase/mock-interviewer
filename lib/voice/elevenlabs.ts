@@ -13,6 +13,8 @@ export function useElevenLabsProvider(): VoiceProvider {
   const generation = useRef(0);
   const pending = useRef(false);
   const messageId = useRef(0);
+  const muted = useRef(false);
+  const lastSpeech = useRef(0);
   const [status, setStatus] = useState<VoiceConnectionStatus>("disconnected");
   const [transcript, setTranscript] = useState<TranscriptMessage[]>([]);
   const [error, setError] = useState<string>();
@@ -85,6 +87,9 @@ export function useElevenLabsProvider(): VoiceProvider {
           onModeChange: ({ mode }) => {
             if (current()) setIsSpeaking(mode === "speaking");
           },
+          onVadScore: ({ vadScore }) => {
+            if (current() && vadScore > 0.5) lastSpeech.current = Date.now();
+          },
           onAudio: () => {
             if (current()) setHasAudio(true);
           },
@@ -120,6 +125,8 @@ export function useElevenLabsProvider(): VoiceProvider {
         }
         session.current = connected;
         if (startMuted) connected.setMicMuted(true);
+        muted.current = startMuted;
+        lastSpeech.current = 0;
         setIsMuted(startMuted);
         connected.setVolume({ volume: 1 });
         setVolume(1);
@@ -154,14 +161,17 @@ export function useElevenLabsProvider(): VoiceProvider {
       throw new Error("Connect Sam before sending a message.");
     return session.current;
   }
-  const setMuted = useCallback((muted: boolean) => {
+  const setMuted = useCallback((next: boolean) => {
     const active = session.current;
     if (!active) return;
-    active.setMicMuted(muted);
-    setIsMuted(muted);
+    active.setMicMuted(next);
+    muted.current = next;
+    setIsMuted(next);
   }, []);
+  const toggleMute = useCallback(() => setMuted(!muted.current), [setMuted]);
   return {
     status,
+    recentlySpoke: () => Date.now() - lastSpeech.current < 1800,
     isSpeaking,
     transcript,
     error,
@@ -208,7 +218,7 @@ export function useElevenLabsProvider(): VoiceProvider {
       ]);
     },
     sendContext: (text) => activeSession().sendContextualUpdate(text),
-    toggleMute: () => setMuted(!isMuted),
+    toggleMute,
     setMuted,
   };
 }

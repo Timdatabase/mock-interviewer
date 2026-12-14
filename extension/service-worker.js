@@ -11,13 +11,17 @@ async function report(tabId, status, live = false) {
 
 async function handle(message, tab) {
   const sessions = await chrome.storage.session.get(null);
-  if (message.type === "sam-status") {
+  if (message.type === "sam-status" || message.type === "sam-mic") {
     const entry = Object.entries(sessions).find(
       ([, s]) => s.companion === tab.id,
     );
     if (!entry || tab.url?.split("?")[0] !== "http://localhost:3000/companion")
       return;
     const [key, s] = entry;
+    if (message.type === "sam-mic") {
+      await chrome.tabs.sendMessage(s.source, message);
+      return;
+    }
     await report(s.source, message.status, message.live);
     if (message.live && !s.returned) {
       await chrome.storage.session.set({ [key]: { ...s, returned: true } });
@@ -28,6 +32,10 @@ async function handle(message, tab) {
   }
   const key = String(tab.id);
   const session = sessions[key];
+  if (message.type === "sam-toggle" && session) {
+    await chrome.tabs.sendMessage(session.companion, { type: "sam-toggle" });
+    return;
+  }
   if (message.type === "sam-end") {
     if (session) await chrome.tabs.remove(session.companion).catch(() => {});
     await report(tab.id, "Sam");

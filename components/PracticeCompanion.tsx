@@ -1,4 +1,5 @@
 "use client";
+import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import {
 import { useElevenLabsProvider } from "@/lib/voice/elevenlabs";
 import CoachingReview from "./CoachingReview";
 import LiveTabCoach from "./LiveTabCoach";
-import HoldToTalk from "./HoldToTalk";
+
 import SignalLogo from "./SignalLogo";
 import styles from "./PracticeCompanion.module.css";
 
@@ -48,6 +49,7 @@ export default function PracticeCompanion({
   const transcriptEnd = useRef<HTMLDivElement>(null);
   const connected = voice.status === "connected";
   const connecting = voice.status === "connecting";
+  useMicShortcut(connected, voice.toggleMute);
 
   useEffect(() => {
     if (!startedAt || review) return;
@@ -75,6 +77,32 @@ export default function PracticeCompanion({
     );
   }, [compact, connected, connecting]);
 
+  useEffect(() => {
+    if (!compact) return;
+    window.dispatchEvent(
+      new CustomEvent("signal-mic", {
+        detail: { connected, muted: voice.isMuted },
+      }),
+    );
+  }, [compact, connected, voice.isMuted]);
+
+  useEffect(() => {
+    if (!compact || !connected) return;
+    window.addEventListener("signal-toggle-mic", voice.toggleMute);
+    return () =>
+      window.removeEventListener("signal-toggle-mic", voice.toggleMute);
+  }, [compact, connected, voice.toggleMute]);
+
+  const micControl = (
+    <button
+      onClick={voice.toggleMute}
+      aria-keyshortcuts="Alt+Shift+M"
+      title="Option/Alt + Shift + M"
+    >
+      {voice.isMuted ? "Unmute mic" : "Mute mic"}
+    </button>
+  );
+
   async function connect() {
     setError("");
     try {
@@ -83,7 +111,7 @@ export default function PracticeCompanion({
         compact
           ? "Hi, I’m Sam. Share your practice tab and I’ll confirm when I can read it."
           : "Hi, I’m Sam. When you’re ready, tell me what the problem is asking and what you’d clarify first.",
-        true,
+        false,
       );
     } catch (failure) {
       setError(
@@ -181,9 +209,13 @@ export default function PracticeCompanion({
             <>
               <LiveTabCoach voice={voice} />
               <div className={styles.tools}>
-                <HoldToTalk setMuted={voice.setMuted} />
+                {micControl}
                 <button onClick={() => window.close()}>End session</button>
               </div>
+              <small>
+                Mic {voice.isMuted ? "muted" : "on"} · Option/Alt + Shift + M to
+                toggle
+              </small>
               <p aria-live="polite">
                 {
                   voice.transcript.filter((m) => m.role === "agent").at(-1)
@@ -195,8 +227,8 @@ export default function PracticeCompanion({
             <>
               <h1>{title}</h1>
               <p>
-                Connect Sam, then share your coding tab. Sam will tell you what
-                he can read.
+                Your microphone opens when you connect. Share your coding tab
+                when you’re ready.
               </p>
               <button
                 className={styles.action}
@@ -296,7 +328,7 @@ export default function PracticeCompanion({
                 />
                 <div className={styles.tools}>
                   {connected ? (
-                    <HoldToTalk setMuted={voice.setMuted} />
+                    micControl
                   ) : (
                     <button onClick={connect} disabled={connecting || ending}>
                       {connecting ? "Connecting…" : "Connect Sam"}
@@ -313,7 +345,7 @@ export default function PracticeCompanion({
                       : voice.isMuted
                         ? "Microphone muted"
                         : "Microphone open"
-                    : "Written prompts"}
+                    : "Connecting Sam opens your microphone."}
                 </small>
                 {connected && !ending && <LiveTabCoach voice={voice} />}
                 {(error || voice.error) && (

@@ -137,7 +137,11 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
         ).data;
         const now = Date.now();
         const sam = latest.current;
-        if (changed(previous, current) || sam.isSpeaking || !sam.isMuted) {
+        if (
+          changed(previous, current) ||
+          sam.isSpeaking ||
+          (!sam.isMuted && sam.recentlySpoke())
+        ) {
           previous = current;
           lastChange = now;
           return;
@@ -173,7 +177,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
           if (
             track.muted ||
             latest.current.status !== "connected" ||
-            !latest.current.isMuted ||
+            (!latest.current.isMuted && latest.current.recentlySpoke()) ||
             latest.current.isSpeaking ||
             changed(current, fresh)
           ) {

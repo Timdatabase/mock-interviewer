@@ -1,4 +1,16 @@
 if (new URL(location.href).searchParams.get("widget") === "1") {
+  window.addEventListener("signal-mic", (event) => {
+    const { connected, muted } = event.detail || {};
+    void chrome.runtime.sendMessage({
+      type: "sam-mic",
+      connected: connected === true,
+      muted: muted === true,
+    });
+  });
+  chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === "sam-toggle")
+      window.dispatchEvent(new Event("signal-toggle-mic"));
+  });
   window.addEventListener("signal-status", (event) => {
     const { status, live } = event.detail || {};
     if (typeof status === "string" && status.length <= 50)

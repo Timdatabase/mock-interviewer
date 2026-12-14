@@ -1,4 +1,5 @@
 "use client";
+import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 import Link from "next/link";
 import styles from "./Room.module.css";
 import Form from "next/form";
@@ -156,7 +157,8 @@ function InterviewSession({
   const [checkpoints, setCheckpoints] = useState<CoachingCheckpoint[]>([]);
   const [hintIndex, setHintIndex] = useState(0);
   const [coachReply, setCoachReply] = useState("");
-  const [handsFree, setHandsFree] = useState(false);
+  const [handsFree, setHandsFree] = useState(true);
+  useMicShortcut(handsFree && voice.status === "connected", voice.toggleMute);
   const busy = useRef(false);
   const transcriptPanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -793,6 +795,8 @@ function InterviewSession({
                 {handsFree ? (
                   <button
                     className="secondary"
+                    title="Option/Alt + Shift + M"
+                    aria-keyshortcuts="Alt+Shift+M"
                     onClick={voice.toggleMute}
                     aria-pressed={voice.isMuted}
                   >

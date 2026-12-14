@@ -12,6 +12,7 @@ export interface TranscriptMessage {
 export interface VoiceProvider {
   status: VoiceConnectionStatus;
   isSpeaking: boolean;
+  recentlySpoke: () => boolean;
   transcript: TranscriptMessage[];
   error?: string;
   start: (
