@@ -133,15 +133,16 @@ test("Sam's opening explains the interview and approach submissions contain the 
     const { buildInterviewOpening, buildApproachMessage } = await import(
       pathToFileURL(join(directory, "opening.mjs"))
     );
-    const opening = buildInterviewOpening(
-      { interviewType: "technical", duration: 30 },
-      "Find a pair of prices that sums to the budget.",
-    );
+    const opening = buildInterviewOpening({
+      interviewType: "technical",
+      duration: 30,
+    });
     assert.match(opening, /Sam/);
     assert.match(opening, /30 minutes/);
     assert.match(opening, /clarify/);
     assert.match(opening, /test cases/);
-    assert.match(opening, /Find a pair/);
+    assert.match(opening, /introduce yourself/);
+    assert.equal(opening.match(/\?/g)?.length, 1);
     const notes =
       "I will track previous values in a hash map and look for the complement.";
     const message = buildApproachMessage(notes);
@@ -232,6 +233,7 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
     rejectHandshake(new Error("overrides disabled"));
     await rejection;
     const messages = [];
+    const context = [];
     const volumes = [];
     let ended = false;
     sdk.VoiceConversation.startSession = async (options) => {
@@ -241,13 +243,16 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
       return {
         setVolume: ({ volume }) => volumes.push(volume),
         sendUserMessage: (text) => messages.push(text),
-        sendContextualUpdate() {},
+        sendContextualUpdate: (text) => context.push(text),
         async endSession() {
           ended = true;
         },
       };
     };
     await voice.start("Interview prompt", "Hi, I am Sam");
+    voice.sendContext("Silent editor update");
+    assert.deepEqual(context, ["Silent editor update"]);
+    assert.deepEqual(messages, []);
     voice.sendMessage("My approach is to use a hash map.");
     assert.deepEqual(messages, ["My approach is to use a hash map."]);
     assert.deepEqual(volumes, [1]);
