@@ -9,6 +9,13 @@
   <body>
     <header><strong>Signal</strong><em>Coding companion</em></header>
     <main>
+      <div id="liveStart">
+        <button id="startVoice">Live commentary with Sam ↗</button>
+        <p>
+          Open the voice window, start a round, connect Sam and share your
+          practice tab.
+        </p>
+      </div>
       <form id="setup">
         <h1>Practice here.</h1>
         <p id="status">Use any problem from your editor.</p>
@@ -25,7 +32,7 @@
           <option value="45">45 minutes</option>
           <option value="60">60 minutes</option>
         </select>
-        <button>Start mock interview →</button>
+        <button>Start written round →</button>
       </form>
       <section id="round" hidden>
         <h1 id="title"></h1>
@@ -35,7 +42,12 @@
             ><button id="end" class="plain">End &amp; review</button>
           </div>
           <section class="screen">
-            <button id="share">Share a Chrome tab</button>
+            <button id="liveSam">Live commentary with Sam ↗</button>
+            <small
+              >In the voice window, start a round, connect Sam and choose Share
+              tab with Sam.</small
+            >
+            <button id="share">Manual snapshot review</button>
             <div id="sharing" hidden>
               <video id="preview" muted playsinline></video>
               <button id="freeze">Preview snapshot</button>

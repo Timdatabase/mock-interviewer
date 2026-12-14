@@ -212,3 +212,24 @@
     font-size: 13px;
   }
 }
+.live {
+  display: grid;
+  gap: 10px;
+  padding-block: 16px;
+  border-block: 1px solid var(--rule);
+}
+.live h2 {
+  font-size: 22px;
+}
+.live video {
+  width: 100%;
+  max-height: 160px;
+  background: #243929;
+}
+.live button {
+  background: var(--forest);
+  color: #fff9ea;
+}
+.live button:hover:not(:disabled) {
+  background: #153428;
+}

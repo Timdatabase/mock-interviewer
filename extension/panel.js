@@ -63,6 +63,7 @@ function renderHint() {
 function render() {
   clearInterval(timer);
   get("setup").hidden = Boolean(round);
+  get("liveStart").hidden = Boolean(round);
   get("round").hidden = !round;
   if (!round) {
     void detectProblem();
@@ -182,6 +183,11 @@ async function launch(compact) {
       "Could not open Signal. Check the HTTPS or localhost address.";
   }
 }
+get("startVoice").onclick = () => launch(true);
+get("liveSam").onclick = () => {
+  stopSharing();
+  void launch(true);
+};
 get("window").onclick = () => launch(true);
 get("tab").onclick = () => launch(false);
 chrome.tabs.onActivated.addListener(() => {

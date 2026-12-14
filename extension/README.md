@@ -18,3 +18,9 @@ Start a round, choose **Share a Chrome tab**, then select the tab containing you
 Configure the address under **Signal settings & voice**. The server needs OPENAI_API_KEY and optionally OPENAI_SCREEN_MODEL (default gpt-4.1-mini). The separate voice session receives no screenshots. The panel keeps feedback in memory until you retake or stop sharing.
 
 To update an unpacked installation, replace its files with the new ZIP contents and press Reload on Signal in chrome://extensions.
+
+## Live voice commentary
+
+Choose **Live commentary with Sam** to open the web companion. Start a round, connect Sam, then select **Share tab with Sam** and choose your coding tab. Signal detects visual changes and waits for a four-second pause. It reads on-screen text in the browser and automatically shares recognized text with ElevenLabs at least 25 seconds apart. This can include any visible text in the tab, including after navigation. Keep the tab dedicated to practice. Stop sharing from the companion or Chrome.
+
+Live commentary requires Signal’s ElevenLabs configuration. Screenshots stay in the browser during this mode. Text recognition can miss small characters and punctuation. Zoom in for better results. The separate manual snapshot option uses the OpenAI configuration described above.
