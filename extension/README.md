@@ -22,7 +22,9 @@ To update an unpacked installation, replace its files with the new ZIP contents 
 
 ## Live voice commentary
 
-Choose **Live commentary with Sam** to open the web companion. Start a round, connect Sam, then select **Share tab with Sam** and choose your coding tab. Signal detects visual changes and waits for a four-second pause. It reads on-screen text in the browser and automatically shares recognized text with ElevenLabs at least 25 seconds apart. This can include any visible text in the tab, including after navigation. Keep the tab dedicated to practice. Stop sharing from the companion or Chrome.
+Choose **Live commentary with Sam** to open the web companion. Start a round, connect Sam, then select **Share tab with Sam** and choose your coding tab. The default reading area is the right half below the top toolbar. Choose the left half or full tab before sharing if needed. Signal recognizes text locally and sends it to ElevenLabs at least 25 seconds apart after edits settle. Any visible text in that region can be included, even after navigation. Keep the tab dedicated to practice. Stop sharing from the companion or Chrome.
+
+The widget confirms updates visually. Edits never request spoken feedback. Sam starts with introductions, waits for your approach and discusses tests when you finish. Say “hold on” for thinking time. Configure the ElevenLabs agent with a 30-second turn timeout, patient turn eagerness and the skip_turn system tool so Sam can wait silently.
 
 Connecting Sam opens your microphone for hands-free conversation. Click **Mic on** or **Muted** in the widget, or press **Option + Shift + M** on Mac (**Alt + Shift + M** on Windows/Linux) to toggle your microphone. The shortcut also works in the companion window. Muting leaves screen sharing active.
 
