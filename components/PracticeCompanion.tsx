@@ -23,7 +23,13 @@ const coachPrompt = [
   "Provide the requested amount of help without giving a complete solution.",
 ].join(" ");
 
-export default function PracticeCompanion({ problem }: { problem?: string }) {
+export default function PracticeCompanion({
+  problem,
+  compact,
+}: {
+  problem?: string;
+  compact?: boolean;
+}) {
   const voice = useElevenLabsProvider();
   const [subject, setSubject] = useState(problem?.replaceAll("-", " ") ?? "");
   const [minutes, setMinutes] = useState(30);
@@ -57,12 +63,26 @@ export default function PracticeCompanion({ problem }: { problem?: string }) {
     if (list) list.scrollTop = list.scrollHeight;
   }, [voice.transcript.length]);
 
+  useEffect(() => {
+    if (!compact) return;
+    const status = connected
+      ? "Ready to share"
+      : connecting
+        ? "Connecting…"
+        : "Connect Sam";
+    window.dispatchEvent(
+      new CustomEvent("signal-status", { detail: { status } }),
+    );
+  }, [compact, connected, connecting]);
+
   async function connect() {
     setError("");
     try {
       await voice.start(
         coachPrompt,
-        "Hi, I’m Sam. When you’re ready, tell me what the problem is asking and what you’d clarify first.",
+        compact
+          ? "Hi, I’m Sam. Share your practice tab and I’ll confirm when I can read it."
+          : "Hi, I’m Sam. When you’re ready, tell me what the problem is asking and what you’d clarify first.",
         true,
       );
     } catch (failure) {
@@ -150,6 +170,47 @@ export default function PracticeCompanion({ problem }: { problem?: string }) {
     setCheckpoints([]);
   }
 
+  if (compact)
+    return (
+      <main className={styles.panel}>
+        <header className={styles.header}>
+          <SignalLogo /> Sam · Voice coach
+        </header>
+        <section className={styles.summary}>
+          {connected ? (
+            <>
+              <LiveTabCoach voice={voice} />
+              <div className={styles.tools}>
+                <HoldToTalk setMuted={voice.setMuted} />
+                <button onClick={() => window.close()}>End session</button>
+              </div>
+              <p aria-live="polite">
+                {
+                  voice.transcript.filter((m) => m.role === "agent").at(-1)
+                    ?.text
+                }
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>{title}</h1>
+              <p>
+                Connect Sam, then share your coding tab. Sam will tell you what
+                he can read.
+              </p>
+              <button
+                className={styles.action}
+                onClick={connect}
+                disabled={connecting}
+              >
+                {connecting ? "Connecting…" : "Connect Sam"}
+              </button>
+            </>
+          )}
+          {(error || voice.error) && <p role="alert">{error || voice.error}</p>}
+        </section>
+      </main>
+    );
   const remaining = Math.max(0, minutes * 60 - elapsed);
   const time = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
   const testing = page === "test";

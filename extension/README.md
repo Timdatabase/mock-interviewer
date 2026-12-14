@@ -2,12 +2,13 @@
 
 1. Open chrome://extensions in Chrome 116 or newer and enable Developer mode.
 2. Choose **Load unpacked** and select this folder, or the extracted contents of the ZIP downloaded from Signal.
-3. Select Signal from Chrome’s Extensions menu beside a coding problem. On LeetCode, the extension uses temporary activeTab access to suggest a title from the problem URL. You can type any title.
-4. Choose a duration and start a round. Use the hints and write down your approach and test results. End the round to review your notes.
+3. Reload your LeetCode problem page. A small **Sam** button appears near the bottom right. Drag it to move it. The extension adds controls without reading the editor DOM.
+4. For live voice, run Signal at http://localhost:3000, click **Sam**, choose **Connect Sam**, then **Share tab with Sam**. Select the same LeetCode tab. The voice window stays open behind the browser. Click the widget to return to voice controls or × to end the session.
+5. For the optional written notebook, open Signal from Chrome’s Extensions menu. Choose a duration and start a written round.
 
-Written practice runs locally. The panel saves notes for the current window so you can close and reopen the panel. Clear a round from its review. The extension reads no editor content.
+Written practice runs locally. The panel saves notes for the current window so you can close and reopen the panel. Clear a round from its review. Live commentary reads visible text only after you start sharing.
 
-For voice, expand **Open the voice companion** and enter your Signal site’s HTTPS address or run Signal at http://localhost:3000. Choose a compact window or tab. This starts a separate web session with the detected problem slug. Configure ElevenLabs on the Signal server.
+For voice, expand **Signal settings & voice** and enter your Signal site’s HTTPS address or run Signal at http://localhost:3000. Choose a compact window or tab. This starts a separate web session with the detected problem slug. Configure ElevenLabs on the Signal server.
 
 After editing the extension, run npm run package:chrome at the repository root to rebuild the download with zip.
 

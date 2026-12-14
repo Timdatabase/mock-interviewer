@@ -7,6 +7,12 @@ import styles from "./PracticeCompanion.module.css";
 const pause = 4000;
 const interval = 25000;
 
+function notifyWidget(status: string, live = false) {
+  window.dispatchEvent(
+    new CustomEvent("signal-status", { detail: { status, live } }),
+  );
+}
+
 // Downsample locally so caret blinks and small cursor movements don't trigger a turn.
 function changed(
   before: Uint8ClampedArray | undefined,
@@ -38,6 +44,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
     session.current = null;
     setActive(false);
     setStatus(message);
+    notifyWidget("Sharing off");
   }
 
   useEffect(() => {
@@ -56,6 +63,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
     session.current = controller;
     const { signal } = controller;
     setActive(true);
+    nextTurn.current = 0;
     setStatus("Choose your coding tab.");
     try {
       const stream = await navigator.mediaDevices.getDisplayMedia({
@@ -89,6 +97,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
       video.srcObject = stream;
       await video.play();
       if (signal.aborted) return;
+      notifyWidget("Reading tab…", true);
       setStatus("Preparing local text recognition…");
       const { createWorker, OEM } = await import("tesseract.js");
       if (signal.aborted) return;
@@ -112,6 +121,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
       const pixels = sample.getContext("2d", { willReadFrequently: true })!;
       const frame = document.createElement("canvas");
       let lastChange = Date.now();
+      let first = true;
       let previous: Uint8ClampedArray | undefined;
       let delivered: Uint8ClampedArray | undefined;
       let busy = false;
@@ -133,7 +143,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
           return;
         }
         if (
-          now - lastChange < pause ||
+          now - lastChange < (first ? 1000 : pause) ||
           now < nextTurn.current ||
           !changed(delivered, current)
         )
@@ -174,6 +184,7 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
           delivered = current;
           const text = data.text.trim().slice(0, 9000);
           if (text.length < 12 || data.confidence < 30) {
+            notifyWidget("Zoom in to read", true);
             setStatus("Text is hard to read. Zoom in on the editor.");
             return;
           }
@@ -186,9 +197,13 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
               text,
           );
           sam.sendMessage(
-            "Live coding checkpoint. Comment briefly on one specific change, bug or test outcome in the latest tab reading. Ask one question without giving the solution. If unclear, ask me to zoom in.",
+            first
+              ? "Confirm out loud that you can read my shared tab. Name one detail you actually see, such as the function name or a test case. Say you’ll follow changes as I code. If unclear, say what is unreadable instead. Do not suggest a solution."
+              : "Acknowledge the latest edit aloud. Compare this reading with the previous one and name one specific change to the code or tests. If the change is unclear, say so. Ask at most one follow-up and avoid giving the solution.",
           );
+          first = false;
           lastText = text;
+          notifyWidget("Sent to Sam · " + (count.current + 1), true);
           setSent(++count.current);
           nextTurn.current = Date.now() + interval;
           setStatus("Shared visible text. Watching for changes.");

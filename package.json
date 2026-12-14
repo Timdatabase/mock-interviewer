@@ -12,7 +12,7 @@
     "predev": "node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs",
     "prebuild": "node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs",
     "test:assistant": "node scripts/test-assistant.mjs",
-    "package:chrome": "cd extension && zip -X -q ../public/signal-chrome.zip manifest.json panel.html panel.css panel.js screen.js coaching.mjs service-worker.js"
+    "package:chrome": "cd extension && zip -X -q ../public/signal-chrome.zip manifest.json panel.html panel.css panel.js screen.js coaching.mjs service-worker.js widget.js bridge.js"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.20.0",

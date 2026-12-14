@@ -1,11 +1,40 @@
 {
   "manifest_version": 3,
   "name": "Signal Coding Companion",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Run a timed coding interview with hints, notes and a debrief beside your editor.",
   "minimum_chrome_version": "116",
-  "permissions": ["sidePanel", "activeTab"],
-  "background": { "service_worker": "service-worker.js" },
-  "action": { "default_title": "Open Signal coding companion" },
-  "side_panel": { "default_path": "panel.html" }
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "service-worker.js"
+  },
+  "action": {
+    "default_title": "Open Signal coding companion"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://leetcode.com/*",
+        "https://www.leetcode.com/*"
+      ],
+      "js": [
+        "widget.js"
+      ]
+    },
+    {
+      "matches": [
+        "http://localhost/companion*"
+      ],
+      "js": [
+        "bridge.js"
+      ]
+    }
+  ]
 }
