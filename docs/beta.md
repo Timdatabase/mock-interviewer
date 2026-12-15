@@ -16,3 +16,18 @@ Keep the paper and pine palette, clear type hierarchy, visible focus and a singl
 ## Release boundaries
 
 Local development, a hosted private beta and public distribution are separate releases. Confirm the stable production origin, auth callback, provider budgets, data disclosure, deletion flow and real microphone behavior before store submission. Delay subscriptions, company personas, and model replacement until repeat usage and costs are measured.
+
+## Hosting checklist
+
+1. Choose a dedicated Signal Supabase project. Run [database/beta.sql](../database/beta.sql) in its SQL editor. The server uses the secret key only to reserve paid attempts. Verify an anonymous and an authenticated user cannot invoke the function directly.
+2. Set `SIGNAL_ORIGIN` to the stable HTTPS origin without a path. Vercel's production URL is the fallback. Use the same address for the Supabase Site URL and allow the Signal `/auth/callback` redirect with its return query. Configure [Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) with the Supabase provider callback in Google Cloud.
+3. Set server environment variables from [.env.example](../.env.example). Supply the Supabase URL, publishable and secret keys, a comma-separated list of confirmed beta emails, and provider credentials. Leave `SIGNAL_LOCAL_ONLY` unset. An empty invite list admits nobody. Configure the voice agent's maximum duration and provider spending alerts separately.
+4. Build with `npm run build`. The package step writes the site-specific ZIP. Check its homepage, bridge and permissions before distribution. Preview builds default to the production origin. Use a separate origin and credentials for isolated staging.
+5. Load the downloaded ZIP after extraction. For optional snapshot feedback set `SIGNAL_EXTENSION_ID` to the trusted Chrome extension ID and redeploy. Unpacked IDs can differ by machine. A stable store ID is needed for general distribution of that feature. Voice uses the Signal window directly.
+6. Verify sign-in, sign-out, denied access, first voice connection, mute, review, saving and deletion with a test account. Repeat on a machine without a local server. Verify no credentials or transcripts appear in the ZIP or saved summaries.
+
+Daily limits reset at midnight UTC. The defaults in the SQL function are three voice starts, thirty coding requests and ten snapshots per account. Attempts count before the upstream call, including provider failures. These limits do not cap minutes per voice conversation.
+
+## Local checks
+
+Run `npm run dev` without Supabase configured for local practice. For a local production build, use `SIGNAL_LOCAL_ONLY=1 npm run start -- --hostname 127.0.0.1`. Keep this mode on a private machine. Run `npm run test:beta`, `npm run test:voice`, `npm run test:assistant`, `npm run test:runner`, `npm run lint` and `npm run build` before release.

@@ -2,6 +2,8 @@
 
 Voice-based coding, AI-assisted coding, behavioral, and system design interview practice, built with Next.js 16 and ElevenLabs.
 
+See the [private beta plan and hosting checklist](docs/beta.md) for Google sign-in, access limits and extension packaging.
+
 ## Run locally
 
 ```bash
@@ -79,7 +81,7 @@ Coding questions include JavaScript starter functions and editable visible tests
 - Phase controls guide clarification, approach, work, and reflection. The timer is advisory and does not abruptly disconnect voice.
 - Review includes saved work, candidate transcript excerpts, type-specific self-review prompts, and export. It is guided self-assessment, not automated grading.
 - Recent question IDs stay in local storage. Session work stays in memory until exported; refreshing or leaving loses it.
-- Research extraction remains an unconnected stub. There is no authentication, database, or live import. Add authentication and usage controls before making a credential-backed voice deployment broadly available.
+- Research extraction remains an unconnected stub. Hosted voice, snapshots and coding requests require an invited account and a daily allowance. The compact Sam review uses local keyword matching. Optional summaries stay in browser storage, separated by account.
 
 ## Architecture
 

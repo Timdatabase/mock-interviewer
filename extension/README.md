@@ -3,7 +3,7 @@
 1. Open chrome://extensions in Chrome 116 or newer and enable Developer mode.
 2. Choose **Load unpacked** and select this folder, or the extracted contents of the ZIP downloaded from Signal.
 3. Reload your LeetCode problem page. A small **Sam** button appears near the bottom right. Drag it to move it. The extension adds controls without reading the editor DOM.
-4. For live voice, click **Sam**, choose **Connect Sam**, then **Share tab with Sam**. Select the same LeetCode tab. The voice window stays open behind the browser. Click the widget to return to voice controls or × to end the session.
+4. For live voice, click **Sam**, choose **Connect Sam**, then **Share tab with Sam**. Select the same LeetCode tab. The voice window stays open behind the browser. Click the widget to return to voice controls. During voice, × ends the round and opens the review.
 5. For the optional written notebook, open Signal from Chrome’s Extensions menu. Choose a duration and start a written round.
 
 Written practice runs locally. The panel saves notes for the current window so you can close and reopen the panel. Clear a round from its review. Live commentary reads visible text only after you start sharing.
@@ -11,6 +11,10 @@ Written practice runs locally. The panel saves notes for the current window so y
 The widget, side panel and snapshot preview use the site packaged with this build. Check the address under **Signal settings & voice** before sharing. For a different host, install the ZIP downloaded from that site. Existing custom addresses are ignored.
 
 Run `npm run package:chrome` to rebuild the download. Local builds use http://localhost:3000 by default. Hosted builds use SIGNAL_ORIGIN or the Vercel production URL. Loading the source directory directly always selects local development.
+
+## Session review
+
+Choose **End & review** to see timestamped excerpts and a practice exercise. Matching uses keywords in your spoken answers and does not establish correctness. **Save summary** keeps up to 20 problem titles, dates, durations and exercises in this browser. Anyone with access to this browser profile may be able to read local storage. Open **Saved on this browser** before connecting to remove entries. Closing the popup directly discards unsaved work.
 
 ## Tab review
 
