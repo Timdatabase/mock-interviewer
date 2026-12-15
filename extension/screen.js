@@ -71,22 +71,10 @@ get("share").onclick = async () => {
 let destination;
 get("freeze").onclick = () => {
   if (!video.videoWidth || !video.videoHeight) return;
-  try {
-    const site = new URL(get("site").value);
-    if (
-      site.protocol !== "https:" &&
-      !(
-        site.protocol === "http:" &&
-        ["localhost", "127.0.0.1"].includes(site.hostname)
-      )
-    )
-      throw new Error();
-    destination = new URL("/api/screen", site.origin);
-  } catch {
-    get("feedback").textContent =
-      "Enter an HTTPS or localhost address in Signal settings below.";
-    return;
-  }
+  destination = new URL(
+    "/api/screen",
+    chrome.runtime.getManifest().homepage_url,
+  );
   const scale = Math.min(1, 1920 / video.videoWidth, 1440 / video.videoHeight);
   canvas.width = Math.round(video.videoWidth * scale);
   canvas.height = Math.round(video.videoHeight * scale);
@@ -114,7 +102,7 @@ get("send").onclick = async () => {
     const response = await fetch(destination, {
       method: "POST",
       body: image,
-      credentials: "omit",
+      credentials: "include",
       redirect: "error",
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(50000)]),
     });

@@ -3,14 +3,14 @@
 1. Open chrome://extensions in Chrome 116 or newer and enable Developer mode.
 2. Choose **Load unpacked** and select this folder, or the extracted contents of the ZIP downloaded from Signal.
 3. Reload your LeetCode problem page. A small **Sam** button appears near the bottom right. Drag it to move it. The extension adds controls without reading the editor DOM.
-4. For live voice, run Signal at http://localhost:3000, click **Sam**, choose **Connect Sam**, then **Share tab with Sam**. Select the same LeetCode tab. The voice window stays open behind the browser. Click the widget to return to voice controls or × to end the session.
+4. For live voice, click **Sam**, choose **Connect Sam**, then **Share tab with Sam**. Select the same LeetCode tab. The voice window stays open behind the browser. Click the widget to return to voice controls or × to end the session.
 5. For the optional written notebook, open Signal from Chrome’s Extensions menu. Choose a duration and start a written round.
 
 Written practice runs locally. The panel saves notes for the current window so you can close and reopen the panel. Clear a round from its review. Live commentary reads visible text only after you start sharing.
 
-For voice, expand **Signal settings & voice** and enter your Signal site’s HTTPS address or run Signal at http://localhost:3000. Choose a compact window or tab. This starts a separate web session with the detected problem slug. Configure ElevenLabs on the Signal server.
+The widget, side panel and snapshot preview use the site packaged with this build. Check the address under **Signal settings & voice** before sharing. For a different host, install the ZIP downloaded from that site. Existing custom addresses are ignored.
 
-After editing the extension, run npm run package:chrome at the repository root to rebuild the download with zip.
+Run `npm run package:chrome` to rebuild the download. Local builds use http://localhost:3000 by default. Hosted builds use SIGNAL_ORIGIN or the Vercel production URL. Loading the source directory directly always selects local development.
 
 ## Tab review
 

@@ -1,4 +1,9 @@
-if (new URL(location.href).searchParams.get("widget") === "1") {
+if (
+  location.origin ===
+    new URL(chrome.runtime.getManifest().homepage_url).origin &&
+  location.pathname === "/companion" &&
+  new URL(location.href).searchParams.get("widget") === "1"
+) {
   window.addEventListener("signal-mic", (event) => {
     const { connected, muted } = event.detail || {};
     void chrome.runtime.sendMessage({

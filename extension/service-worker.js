@@ -1,3 +1,7 @@
+const companion = new URL(
+  "/companion",
+  chrome.runtime.getManifest().homepage_url,
+);
 chrome.runtime.onInstalled.addListener(() => {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
 });
@@ -15,8 +19,7 @@ async function handle(message, tab) {
     const entry = Object.entries(sessions).find(
       ([, s]) => s.companion === tab.id,
     );
-    if (!entry || tab.url?.split("?")[0] !== "http://localhost:3000/companion")
-      return;
+    if (!entry || tab.url?.split("?")[0] !== companion.href) return;
     const [key, s] = entry;
     if (message.type === "sam-mic") {
       await chrome.tabs.sendMessage(s.source, message);
@@ -54,7 +57,7 @@ async function handle(message, tab) {
     }
   }
   const popup = await chrome.windows.create({
-    url: "http://localhost:3000/companion?widget=1&problem=" + problem[1],
+    url: companion.href + "?widget=1&problem=" + problem[1],
     type: "popup",
     width: 390,
     height: 500,

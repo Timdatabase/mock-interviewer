@@ -1,7 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Signal Coding Companion",
-  "version": "0.6.0",
+  "version": "0.7.0",
+  "homepage_url": "http://localhost:3000/",
+  "host_permissions": ["http://localhost/*"],
   "description": "Run a timed coding interview with hints, notes and a debrief beside your editor.",
   "minimum_chrome_version": "116",
   "permissions": [

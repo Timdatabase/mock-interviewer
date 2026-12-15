@@ -153,23 +153,15 @@ get("reset").onclick = () => {
   render();
 };
 
-get("site").value = localStorage.getItem("signal.site") || get("site").value;
+const site = new URL(chrome.runtime.getManifest().homepage_url);
+get("site").textContent = site.origin;
 async function launch(compact) {
   get("launchError").textContent = "";
   try {
-    const site = new URL(get("site").value);
-    if (
-      site.protocol !== "https:" &&
-      !(
-        site.protocol === "http:" &&
-        ["localhost", "127.0.0.1"].includes(site.hostname)
-      )
-    )
-      throw new Error();
     const url = new URL("/companion", site.origin);
     const problem = round?.slug ?? slug;
     if (problem) url.searchParams.set("problem", problem);
-    localStorage.setItem("signal.site", site.origin);
+
     if (compact)
       await chrome.windows.create({
         url: url.href,
@@ -180,7 +172,7 @@ async function launch(compact) {
     else await chrome.tabs.create({ url: url.href });
   } catch {
     get("launchError").textContent =
-      "Could not open Signal. Check the HTTPS or localhost address.";
+      "Could not open Signal. Reopen the panel and retry.";
   }
 }
 get("startVoice").onclick = () => launch(true);
