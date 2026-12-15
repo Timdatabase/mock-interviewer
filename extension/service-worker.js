@@ -21,6 +21,8 @@ async function handle(message, tab) {
     );
     if (!entry || tab.url?.split("?")[0] !== companion.href) return;
     const [key, s] = entry;
+    if (message.status === "View review")
+      await chrome.storage.session.set({ [key]: { ...s, returned: false } });
     if (message.type === "sam-mic") {
       await chrome.tabs.sendMessage(s.source, message);
       return;
@@ -37,6 +39,12 @@ async function handle(message, tab) {
   const session = sessions[key];
   if (message.type === "sam-toggle" && session) {
     await chrome.tabs.sendMessage(session.companion, { type: "sam-toggle" });
+    return;
+  }
+  if (message.type === "sam-finish" && session) {
+    await chrome.tabs.sendMessage(session.companion, { type: "sam-finish" });
+    const popup = await chrome.tabs.get(session.companion);
+    await chrome.windows.update(popup.windowId, { focused: true });
     return;
   }
   if (message.type === "sam-end") {

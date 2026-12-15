@@ -13,6 +13,8 @@ if (
     });
   });
   chrome.runtime.onMessage.addListener((message) => {
+    if (message.type === "sam-finish")
+      window.dispatchEvent(new Event("signal-finish"));
     if (message.type === "sam-toggle")
       window.dispatchEvent(new Event("signal-toggle-mic"));
   });

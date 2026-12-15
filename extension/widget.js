@@ -101,7 +101,10 @@
     }
   };
   end.onclick = (event) => {
-    if (event.isTrusted) void chrome.runtime.sendMessage({ type: "sam-end" });
+    if (event.isTrusted)
+      void chrome.runtime.sendMessage({
+        type: mic.hidden ? "sam-end" : "sam-finish",
+      });
   };
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "sam-mic") {

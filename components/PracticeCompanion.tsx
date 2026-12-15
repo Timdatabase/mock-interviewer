@@ -1,4 +1,5 @@
 "use client";
+import VoiceRecap, { PastSessions } from "./VoiceRecap";
 import { Account } from "./Account";
 import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 
@@ -48,15 +49,17 @@ export default function PracticeCompanion({
   const connected = voice.status === "connected";
   const connecting = voice.status === "connecting";
   useMicShortcut(connected, voice.toggleMute);
+  const showReview =
+    compact && (review || Boolean(startedAt && !connected && !connecting));
 
   useEffect(() => {
-    if (!startedAt || review) return;
+    if (!startedAt || review || showReview) return;
     function tick() {
       setElapsed(Math.floor((Date.now() - startedAt!) / 1000));
     }
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
-  }, [review, startedAt]);
+  }, [review, startedAt, showReview]);
 
   useEffect(() => {
     const list = transcriptEnd.current?.parentElement;
@@ -65,15 +68,17 @@ export default function PracticeCompanion({
 
   useEffect(() => {
     if (!compact) return;
-    const status = connected
-      ? "Ready to share"
-      : connecting
-        ? "Connecting…"
-        : "Connect Sam";
+    const status = showReview
+      ? "View review"
+      : connected
+        ? "Ready to share"
+        : connecting
+          ? "Connecting…"
+          : "Connect Sam";
     window.dispatchEvent(
       new CustomEvent("signal-status", { detail: { status } }),
     );
-  }, [compact, connected, connecting]);
+  }, [compact, connected, connecting, showReview]);
 
   useEffect(() => {
     if (!compact) return;
@@ -104,11 +109,13 @@ export default function PracticeCompanion({
   async function connect() {
     setError("");
     try {
+      const start = Date.now();
       await voice.start(
         coachPrompt,
         "Hi, I’m Sam, your interviewer. Could you briefly introduce yourself?",
         false,
       );
+      if (compact) setStartedAt(start);
     } catch (failure) {
       setError(
         failure instanceof Error ? failure.message : "Could not connect Sam.",
@@ -194,24 +201,43 @@ export default function PracticeCompanion({
     setCheckpoints([]);
   }
 
+  useEffect(() => {
+    if (!compact || !connected) return;
+    function endRound() {
+      if (!ending) void finish();
+    }
+    window.addEventListener("signal-finish", endRound);
+    return () => window.removeEventListener("signal-finish", endRound);
+  });
+
   if (compact)
     return (
-      <main className={styles.panel}>
+      <main className={styles.panel + " " + styles.compact}>
         <header className={styles.header}>
           <SignalLogo /> Sam · Voice coach
         </header>
         <section className={styles.summary}>
-          {connected ? (
+          {showReview && startedAt ? (
+            <VoiceRecap
+              title={title}
+              transcript={voice.transcript}
+              start={startedAt}
+              elapsed={elapsed}
+              restart={reset}
+            />
+          ) : connected ? (
             <>
-              <LiveTabCoach voice={voice} />
               <div className={styles.tools}>
                 {micControl}
-                <button onClick={() => window.close()}>End session</button>
+                <button onClick={finish} disabled={ending}>
+                  End &amp; review
+                </button>
               </div>
               <small>
                 Mic {voice.isMuted ? "muted" : "on"} · Option/Alt + Shift + M to
                 toggle
               </small>
+              <LiveTabCoach voice={voice} />
               <p aria-live="polite">
                 {
                   voice.transcript.filter((m) => m.role === "agent").at(-1)
@@ -235,6 +261,7 @@ export default function PracticeCompanion({
                   {connecting ? "Connecting…" : "Connect Sam"}
                 </button>
               </Account>
+              <PastSessions />
             </>
           )}
           {(error || voice.error) && <p role="alert">{error || voice.error}</p>}

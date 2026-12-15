@@ -233,3 +233,43 @@
 .live button:hover:not(:disabled) {
   background: #153428;
 }
+
+.compact {
+  --forest: var(--signal-pine);
+  max-width: 34rem;
+}
+.compact .summary {
+  padding-block: 16px;
+}
+.compact .tools {
+  gap: 8px;
+}
+.compact .tools button {
+  padding: 9px 12px;
+}
+.compact .live {
+  padding-block: 10px;
+}
+.compact .live video {
+  max-height: 86px;
+}
+.moments {
+  font-size: 14px;
+}
+.moments summary {
+  cursor: pointer;
+  color: var(--signal-pine);
+  padding-block: 8px;
+}
+.moments blockquote,
+.moments article {
+  border-top: 1px solid var(--rule);
+  margin-top: 10px;
+  padding-block: 10px 2px;
+}
+.moments strong {
+  color: var(--signal-rust);
+}
+.moments p {
+  margin-block: 4px;
+}
