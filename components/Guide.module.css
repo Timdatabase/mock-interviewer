@@ -1,10 +1,10 @@
 .guide {
-  --pine: #213e33;
-  --rust: #9b4426;
+  --pine: var(--signal-pine);
+  --rust: var(--signal-rust);
   --rule: #b5af99;
   --serif: Georgia, "Times New Roman", serif;
   color: var(--pine);
-  background: #f7f3e8;
+  background: var(--signal-paper);
   flex: 1;
   padding: 0 max(6vw, calc((100% - 1130px) / 2)) 64px;
   font:

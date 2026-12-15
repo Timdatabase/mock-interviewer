@@ -1,4 +1,5 @@
 "use client";
+import { Account } from "./Account";
 import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 
 import { useEffect, useRef, useState } from "react";
@@ -225,13 +226,15 @@ export default function PracticeCompanion({
                 Your microphone opens when you connect. Share your coding tab
                 when you’re ready.
               </p>
-              <button
-                className={styles.action}
-                onClick={connect}
-                disabled={connecting}
-              >
-                {connecting ? "Connecting…" : "Connect Sam"}
-              </button>
+              <Account>
+                <button
+                  className={styles.action}
+                  onClick={connect}
+                  disabled={connecting}
+                >
+                  {connecting ? "Connecting…" : "Connect Sam"}
+                </button>
+              </Account>
             </>
           )}
           {(error || voice.error) && <p role="alert">{error || voice.error}</p>}
@@ -249,6 +252,7 @@ export default function PracticeCompanion({
           <SignalLogo />
         </Link>
         <span>Coding companion</span>
+        <Account />
         <Link href="/">Interview setup ↗</Link>
       </header>
       {!startedAt ? (

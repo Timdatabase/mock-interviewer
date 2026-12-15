@@ -1,0 +1,23 @@
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font:
+    14px/1.4 var(--font-geist-sans),
+    sans-serif;
+  color: var(--signal-pine);
+}
+.account a,
+.account button {
+  background: var(--signal-pine);
+  color: var(--signal-paper);
+  border: 1px solid var(--signal-pine);
+  padding: 10px 14px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.account :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

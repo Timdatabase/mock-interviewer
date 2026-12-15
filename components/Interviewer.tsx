@@ -1,4 +1,5 @@
 "use client";
+import { Account } from "./Account";
 import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 import Link from "next/link";
 import styles from "./Room.module.css";
@@ -781,15 +782,17 @@ function InterviewSession({
           </div>
           <div className="ide-session-controls">
             {voice.status !== "connected" ? (
-              <button
-                className="primary"
-                onClick={startVoice}
-                disabled={
-                  !question || starting || voice.status === "connecting"
-                }
-              >
-                {starting ? "Connecting…" : "Connect Sam"}
-              </button>
+              <Account>
+                <button
+                  className="primary"
+                  onClick={startVoice}
+                  disabled={
+                    !question || starting || voice.status === "connecting"
+                  }
+                >
+                  {starting ? "Connecting…" : "Connect Sam"}
+                </button>
+              </Account>
             ) : (
               <>
                 {handsFree ? (

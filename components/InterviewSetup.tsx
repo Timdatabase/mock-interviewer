@@ -1,4 +1,5 @@
 "use client";
+import { Account } from "./Account";
 import { useState, useSyncExternalStore } from "react";
 import Form from "next/form";
 import Link from "next/link";
@@ -73,6 +74,7 @@ export default function InterviewSetup() {
             Chrome extension
           </a>
           <Link href="/companion">Companion ↗</Link>
+        <Account />
         </nav>
       </header>
       {format ? (
