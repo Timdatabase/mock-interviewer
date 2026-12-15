@@ -12,7 +12,7 @@ test("voice authorization reports permission failures, protects credentials, and
   const oldKey = process.env.ELEVENLABS_API_KEY;
   const oldAgent = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID;
   try {
-    const source = await readFile("app/api/voice/session/route.ts", "utf8");
+    const source = await readFile("lib/voice/authorize.ts", "utf8");
     await writeFile(
       join(directory, "route.mjs"),
       ts.transpileModule(source, {
@@ -22,7 +22,7 @@ test("voice authorization reports permission failures, protects credentials, and
         },
       }).outputText,
     );
-    const { POST } = await import(pathToFileURL(join(directory, "route.mjs")));
+    const { authorizeVoice: POST } = await import(pathToFileURL(join(directory, "route.mjs")));
     process.env.ELEVENLABS_API_KEY = " sk_dummy_private_value ";
     process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID = " agent_dummy ";
     for (const [status, code, expected] of [

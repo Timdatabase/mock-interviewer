@@ -1,3 +1,4 @@
+import { checkAccess } from "@/lib/account/access";
 const maximumBytes = 2_000_000;
 function allowedOrigin(request: Request) {
   const origin = request.headers.get("origin");
@@ -8,6 +9,7 @@ function allowedOrigin(request: Request) {
 function headers(request: Request) {
   return {
     "Cache-Control": "no-store",
+    "Access-Control-Allow-Credentials": "true",
     Vary: "Origin",
     "Access-Control-Allow-Origin":
       request.headers.get("origin") || new URL(request.url).origin,
@@ -29,6 +31,8 @@ export async function POST(request: Request) {
   ) {
     return Response.json(body, { status, headers: headers(request) });
   }
+  const denied = await checkAccess(request, "screen");
+  if (denied) return reply({ error: denied.error }, denied.status);
   const key = process.env.OPENAI_API_KEY?.trim();
   if (!key)
     return reply(

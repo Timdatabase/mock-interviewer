@@ -1,5 +1,9 @@
+import { checkAccess } from "@/lib/account/access";
 import { handleAssistant } from "@/lib/assistant/service";
 export async function POST(request: Request) {
+  const denied = await checkAccess(request, "assistant");
+  if (denied)
+    return Response.json({ error: denied.error }, { status: denied.status });
   return handleAssistant(request, {
     apiKey: process.env.OPENAI_API_KEY,
     model: process.env.OPENAI_ASSISTANT_MODEL,
