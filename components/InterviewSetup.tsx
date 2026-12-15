@@ -74,7 +74,7 @@ export default function InterviewSetup() {
             Chrome extension
           </a>
           <Link href="/companion">Companion ↗</Link>
-        <Account />
+          <Account />
         </nav>
       </header>
       {format ? (
@@ -100,7 +100,8 @@ export default function InterviewSetup() {
               containing <code>manifest.json</code>.
             </li>
             <li>
-              Open a problem and select Signal from Chrome’s Extensions menu.
+              Open a LeetCode problem. Click Sam for voice or open the Signal
+              side panel for written practice.
             </li>
           </ol>
           <a className={styles.start} href="/signal-chrome.zip" download>

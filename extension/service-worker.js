@@ -21,7 +21,7 @@ async function handle(message, tab) {
     );
     if (!entry || tab.url?.split("?")[0] !== companion.href) return;
     const [key, s] = entry;
-    if (message.status === "View review")
+    if (message.review === true)
       await chrome.storage.session.set({ [key]: { ...s, returned: false } });
     if (message.type === "sam-mic") {
       await chrome.tabs.sendMessage(s.source, message);

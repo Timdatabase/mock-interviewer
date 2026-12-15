@@ -31,7 +31,12 @@ export default function PracticeCompanion({
   compact?: boolean;
 }) {
   const voice = useElevenLabsProvider();
-  const [subject, setSubject] = useState(problem?.replaceAll("-", " ") ?? "");
+  const [subject, setSubject] = useState(
+    problem
+      ?.split("-")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ") ?? "",
+  );
   const [minutes, setMinutes] = useState(30);
   const [page, setPage] = useState<"approach" | "test" | "journal">("approach");
   const title = subject.trim() || "Coding practice";
@@ -76,7 +81,9 @@ export default function PracticeCompanion({
           ? "Connecting…"
           : "Connect Sam";
     window.dispatchEvent(
-      new CustomEvent("signal-status", { detail: { status } }),
+      new CustomEvent("signal-status", {
+        detail: { status, review: showReview },
+      }),
     );
   }, [compact, connected, connecting, showReview]);
 
@@ -260,8 +267,8 @@ export default function PracticeCompanion({
                 >
                   {connecting ? "Connecting…" : "Connect Sam"}
                 </button>
+                <PastSessions />
               </Account>
-              <PastSessions />
             </>
           )}
           {(error || voice.error) && <p role="alert">{error || voice.error}</p>}

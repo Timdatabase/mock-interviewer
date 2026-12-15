@@ -19,12 +19,13 @@ if (
       window.dispatchEvent(new Event("signal-toggle-mic"));
   });
   window.addEventListener("signal-status", (event) => {
-    const { status, live } = event.detail || {};
+    const { status, live, review } = event.detail || {};
     if (typeof status === "string" && status.length <= 50)
       void chrome.runtime.sendMessage({
         type: "sam-status",
         status,
         live: live === true,
+        review: review === true,
       });
   });
 }
