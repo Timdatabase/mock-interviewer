@@ -9,17 +9,20 @@ export function Account({ children }: { children?: React.ReactNode }) {
   const [next, setNext] = useState("/");
   const [error, setError] = useState("");
   useEffect(() => {
-    const url = new URL(location.href);
-    if (url.searchParams.get("signin") === "failed") {
-      setError("Sign-in didn’t finish. Please try again.");
-      url.searchParams.delete("signin");
-      history.replaceState(history.state, "", url);
-    }
-    setNext(url.pathname + url.search);
     const controller = new AbortController();
     fetch("/auth/status", { signal: controller.signal, cache: "no-store" })
       .then((r) => r.json())
-      .then((data) => setState(data.state))
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const url = new URL(location.href);
+        if (url.searchParams.get("signin") === "failed") {
+          setError("Sign-in didn’t finish. Please try again.");
+          url.searchParams.delete("signin");
+          history.replaceState(history.state, "", url);
+        }
+        setNext(url.pathname + url.search);
+        setState(data.state);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setState("unavailable");
       });
