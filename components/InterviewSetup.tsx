@@ -10,7 +10,7 @@ import {
 } from "@/lib/interview/config";
 import styles from "./Guide.module.css";
 import SessionPreview from "./SessionPreview";
-const formats = [
+const allFormats = [
   {
     value: "technical",
     label: "Coding",
@@ -41,7 +41,14 @@ function currentPage() {
   return window.location.hash.slice(1);
 }
 
-export default function InterviewSetup() {
+export default function InterviewSetup({
+  codingPartner,
+}: {
+  codingPartner: boolean;
+}) {
+  const formats = allFormats.filter(
+    (f) => codingPartner || f.value !== "ai-assisted",
+  );
   const page = useSyncExternalStore(subscribe, currentPage, () => "");
   const format = formats.find((item) => item.value === page);
   return (
@@ -109,7 +116,7 @@ export default function InterviewSetup() {
           </a>
         </section>
       ) : page === "preview" ? (
-        <Sample />
+        <Sample formats={formats} />
       ) : (
         <>
           <section className={styles.cover}>
@@ -142,7 +149,11 @@ export default function InterviewSetup() {
   );
 }
 
-function Sample() {
+function Sample({
+  formats,
+}: {
+  formats: readonly (typeof allFormats)[number][];
+}) {
   const [type, setType] = useState<SessionConfig["interviewType"]>("technical");
   return (
     <section className={styles.sample}>
@@ -170,7 +181,7 @@ function Sample() {
   );
 }
 
-function Setup({ format }: { format: (typeof formats)[number] }) {
+function Setup({ format }: { format: (typeof allFormats)[number] }) {
   const type = format.value;
   const [tags, setTags] = useState<string[]>([]);
   const [duration, setDuration] = useState(

@@ -31,3 +31,13 @@ Daily limits reset at midnight UTC. The defaults in the SQL function are three v
 ## Local checks
 
 Run `npm run dev` without Supabase configured for local practice. For a local production build, use `SIGNAL_LOCAL_ONLY=1 npm run start -- --hostname 127.0.0.1`. Keep this mode on a private machine. Run `npm run test:beta`, `npm run test:voice`, `npm run test:assistant`, `npm run test:runner`, `npm run lint` and `npm run build` before release.
+
+## Current invitation beta
+
+Production runs at https://signal-mock-interviewer.vercel.app. The Git repo and Vercel are independent. Deploy from the linked workspace with `vercel deploy --prod` after testing. Keep local credentials and invitations outside the build.
+
+With Supabase unset, production uses the comma-separated SHA-256 digests in `SIGNAL_INVITE_HASHES`. Generate each code with 16 random bytes encoded as lowercase hex. Hash that string without a trailing newline. Removing a digest and redeploying revokes its code. The cookie lasts 14 days and the code remains usable until revoked. Each code shares its own daily allowance across devices.
+
+The private Vercel Blob store uses one object per reserved attempt, containing only a marker. Paths record the UTC date, pseudonymous invitation ID, feature and slot. Each code allows three voice starts per UTC day. Disable unused codes after the trial and clear usage markers when no longer needed. The Google and Supabase instructions above apply when switching to individual accounts.
+
+OpenAI features are unavailable until a valid production key is configured. To enable snapshot review, also configure a stable Chrome extension ID and rebuild the ZIP.

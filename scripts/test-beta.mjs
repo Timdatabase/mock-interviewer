@@ -96,3 +96,26 @@ test("paid requests require a member, trusted origin and a successful quota chec
   globalThis.result = { data: true };
   assert.equal(await call(), null);
 });
+
+test("a daily invitation budget never grants the same slot twice", async () => {
+  const { reserveAttempt } = await load(
+    "lib/account/budget.ts",
+    (code) =>
+      code.replace(/^import .*;$/gm, "") +
+      `
+const used=new Map();
+async function list({prefix}){return {blobs:[...used.values()].filter(b=>b.pathname.startsWith(prefix))}}
+async function put(path,body,opts){
+ if(opts.allowOverwrite!==false || opts.addRandomSuffix!==false || opts.access!=="private") throw Error("bad storage settings");
+ if(used.has(path))throw Error("taken");
+ used.set(path,{pathname:path});
+}
+`,
+  );
+  const attempts = await Promise.all(
+    Array.from({ length: 10 }, () => reserveAttempt("beta-1", "voice")),
+  );
+  assert.equal(attempts.filter(Boolean).length, 3);
+  assert.equal(await reserveAttempt("beta-2", "voice"), true);
+  assert.equal(await reserveAttempt("beta-1", "assistant"), true);
+});

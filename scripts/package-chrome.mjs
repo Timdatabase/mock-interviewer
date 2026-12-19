@@ -32,6 +32,19 @@ for (const name of [
 ]) {
   files[name] = await readFile("extension/" + name);
 }
+if (
+  site.protocol === "https:" &&
+  (!process.env.SIGNAL_EXTENSION_ID || !process.env.OPENAI_API_KEY)
+) {
+  files["panel.html"] = Buffer.from(
+    files["panel.html"]
+      .toString()
+      .replace(
+        '<button id="share">',
+        '<button id="share" hidden style="display:none">',
+      ),
+  );
+}
 const manifest = JSON.parse(files["manifest.json"].toString());
 manifest.homepage_url = site.origin + "/";
 const match = site.protocol + "//" + site.hostname;
