@@ -21,3 +21,59 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.dialog {
+  margin: auto;
+  width: min(400px, 92vw);
+  padding: 24px;
+  border: 1px solid #b5af99;
+  border-radius: 12px;
+  background: var(--signal-paper);
+  color: var(--signal-pine);
+  text-align: left;
+  white-space: normal;
+}
+.dialog::backdrop {
+  background: rgb(12 31 24 / 52%);
+}
+.dialog form {
+  display: grid;
+  gap: 16px;
+}
+.dialog h2 {
+  font:
+    28px/1.1 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.dialog label {
+  font-weight: 600;
+}
+.dialog input {
+  display: block;
+  margin-top: 6px;
+  padding: 10px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #807f70;
+  background: #fffdf6;
+  color: var(--signal-pine);
+  font-size: 16px;
+  border-radius: 5px;
+}
+.dialog [role="alert"] {
+  color: var(--signal-rust);
+}
+.dialog form div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.dialog button[type="button"] {
+  background: transparent;
+  color: var(--signal-pine);
+}
+.dialog button[type="submit"] {
+  background: var(--signal-pine);
+  color: var(--signal-paper);
+}

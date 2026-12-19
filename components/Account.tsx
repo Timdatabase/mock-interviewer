@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
+import { BetaAccess } from "./BetaAccess";
 import styles from "./Account.module.css";
 
 type State =
   "guest" | "member" | "waiting" | "local" | "unavailable" | "loading";
 export function Account({ children }: { children?: React.ReactNode }) {
   const [state, setState] = useState<State>("loading");
+  const [invite, setInvite] = useState(false);
   const [next, setNext] = useState("/");
   const [error, setError] = useState("");
   useEffect(() => {
@@ -21,6 +23,7 @@ export function Account({ children }: { children?: React.ReactNode }) {
           history.replaceState(history.state, "", url);
         }
         setNext(url.pathname + url.search);
+        setInvite(data.invite === true);
         setState(data.state);
       })
       .catch(() => {
@@ -49,6 +52,8 @@ export function Account({ children }: { children?: React.ReactNode }) {
       )}
       {state === "unavailable" ? (
         <span>Sign-in unavailable</span>
+      ) : state === "guest" && invite ? (
+        <BetaAccess />
       ) : state === "guest" ? (
         <a href={"/auth/start?next=" + encodeURIComponent(next)}>
           Sign in with Google
