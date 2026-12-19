@@ -601,3 +601,17 @@
     padding-bottom: 24px;
   }
 }
+.empty {
+  font-size: 14px;
+  margin-top: 18px;
+  color: #e2e6e7;
+}
+.empty button {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guide button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

@@ -1,6 +1,6 @@
 "use client";
 import { Account } from "./Account";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CodeXml,
   MessagesSquare,
@@ -193,6 +193,38 @@ function Setup({
   const [duration, setDuration] = useState("30");
   const [level, setLevel] = useState("mid");
   const [difficulty, setDifficulty] = useState("any");
+  const [company, setCompany] = useState("Generic");
+  const [result, setResult] = useState<{ filter: string; count: number }>();
+  const filter = JSON.stringify({
+    interviewType: type,
+    tags,
+    company,
+    problemDifficulty: isCodingInterview(type) ? difficulty : "any",
+  });
+  const count = result?.filter === filter ? result.count : undefined;
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/interview/count", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: filter,
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!controller.signal.aborted)
+          setResult({ filter, count: data.count });
+      } catch {
+        /* The room still handles selection if the preview is offline. */
+      }
+    }, 180);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [filter]);
   return (
     <section className={styles.setup}>
       <div className={styles.heading}>
@@ -345,7 +377,8 @@ function Setup({
                     Company focus
                     <input
                       name="company"
-                      defaultValue="Generic"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
                       maxLength={80}
                     />
                     <small>Generic uses general practice questions.</small>
@@ -400,10 +433,37 @@ function Setup({
                 <dd>{duration} minutes</dd>
               </div>
             </dl>
-            <button className={styles.start} type="submit">
+            {count === 0 && (
+              <div className={styles.empty} role="status">
+                No questions match these filters.{" "}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompany("Generic");
+                    setDifficulty("any");
+                    setSelection({ ...selection, [type]: [] });
+                  }}
+                >
+                  Reset filters
+                </button>
+              </div>
+            )}
+            <button
+              className={styles.start}
+              type="submit"
+              disabled={count === 0}
+            >
               Start interview <ArrowRight size={19} />
             </button>
-            <p>Voice is optional. You can also practice solo.</p>
+            <p aria-live="polite">
+              {count
+                ? count +
+                  " matching question" +
+                  (count === 1 ? "" : "s") +
+                  " · "
+                : ""}
+              Voice is optional
+            </p>
           </div>
         </aside>
       </Form>
