@@ -1,8 +1,8 @@
 :global(:root) body .desk:global(.room.shell) {
-  --pine: #233f35;
-  --paper: #faf7ee;
-  --ink: #2f3229;
-  --line: #cfc7b7;
+  --pine: var(--signal-green);
+  --paper: #151719;
+  --ink: #f3f4f5;
+  --line: #303336;
   display: grid;
   grid-template-columns: 160px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -63,7 +63,7 @@
   > :is(button, details > summary) {
   font-size: 12px;
   padding: 8px 10px;
-  border-radius: 3px;
+  border-radius: 8px;
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line);
@@ -76,15 +76,16 @@
   > button:last-child {
   background: var(--pine);
   color: var(--paper);
-  border-color: var(--pine);
+  border-color: var(--ink);
 }
 
 .rail {
   grid-area: 2 / 1;
   overflow: auto;
   padding: 20px 12px;
-  background: var(--pine);
-  color: #fff8e9;
+  background: #101213;
+  border-right: 1px solid var(--line);
+  color: #f5f6f7;
 }
 
 .rail h2 {
@@ -94,7 +95,7 @@
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #ced8c3;
+  color: #a1a6ab;
 }
 .rail h2:not(:first-child) {
   padding-top: 24px;
@@ -115,11 +116,11 @@
   padding: 10px 8px;
   text-align: left;
   background: transparent;
-  color: #fffaeb;
+  color: #d5dbde;
   font-size: 13px;
   line-height: 1.3;
   border: 0;
-  border-radius: 2px;
+  border-radius: 6px;
   white-space: nowrap;
 }
 
@@ -140,9 +141,9 @@
   :global(.workspace-actions)
   button:is(:hover, [aria-pressed="true"]),
 .phases button:is(:hover, [aria-current="step"]) {
-  background: #fff9e91e;
+  background: #50ef9617;
   color: white;
-  box-shadow: inset 2px 0 #e9bf79;
+  box-shadow: inset 2px 0 #50ef96;
   opacity: 1;
 }
 
@@ -160,7 +161,7 @@
 }
 :global(:root) body .desk:global(.room) :global(.workspace) {
   height: 100%;
-  background: #ede8dc;
+  background: #0a0b0c;
 }
 :global(:root)
   body
@@ -181,14 +182,14 @@
 :global(:root) body .desk:global(.room) :global(.problem) h2 {
   font: 500 clamp(26px, 2.5vw, 38px)/1.1 var(--display-serif);
   letter-spacing: -0.04em;
-  color: var(--pine);
+  color: var(--ink);
 }
 :global(:root)
   body
   .desk:global(.room)
   :global(.problem)
   :is(p, li, h3, a, small, :global(.difficulty)) {
-  color: #414739;
+  color: #c7cdd0;
   background: transparent;
 }
 :global(:root)
@@ -223,7 +224,7 @@
   .desk:global(.room)
   :is(:global(.session-menu-content), :global(.ide-audio-options))
   button:hover {
-  background: #eae7d9;
+  background: #25292c;
 }
 :global(:root)
   body
@@ -294,8 +295,8 @@
   background: transparent;
 }
 .index nav button[aria-pressed="true"] {
-  background: #233f35;
-  color: #fff9eb;
+  background: #183825;
+  color: #50ef96;
 }
 .index a {
   text-decoration: underline;
@@ -303,7 +304,7 @@
 }
 .sheet {
   padding: clamp(20px, 4vw, 52px);
-  background: #faf7ee;
+  background: #151719;
   border: 1px solid var(--line);
   min-width: 0;
 }
@@ -394,4 +395,64 @@
   .index nav {
     grid-template-columns: 1fr 1fr;
   }
+}
+:global(:root)
+  body
+  .desk:global(.coding-ide)
+  :global(.coding-panel)
+  :is(:global(.cm-editor), :global(.cm-gutters), :global(.editor-loading)) {
+  background: #101214;
+}
+:global(:root)
+  body
+  .desk:global(.coding-ide)
+  :is(:global(.code-titlebar), :global(.output-panel), :global(.output-tabs)) {
+  background: #191b1e;
+}
+:global(:root) body .desk:global(.coding-ide) :global(.file-tab) {
+  color: #e4e8e8;
+  background: #25282b;
+  border-top-color: var(--signal-green);
+}
+:global(:root)
+  body
+  .desk:global(.room)
+  :is(:global(.timer), :global(.problem) button) {
+  background: #212427;
+  border-color: #373c3e;
+  color: var(--ink);
+}
+:global(:root) body .desk:global(.room) :global(.editor-actions .run-button) {
+  background: var(--signal-green);
+  color: #08170c;
+  font-weight: 600;
+}
+:global(:root)
+  body
+  .desk:global(.room)
+  :global(.editor-actions .run-button:hover) {
+  background: #8cffbd;
+}
+.voice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  background: #183425;
+  border: 1px solid #2c6646;
+  color: var(--signal-green);
+}
+.voice i {
+  width: 2px;
+  background: currentColor;
+  border-radius: 4px;
+  transition: height 0.1s;
+}
+.voice[data-state="idle"] {
+  background: #242729;
+  border-color: #363a3c;
+  color: #a4ada9;
 }

@@ -1,10 +1,10 @@
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   font:
     14px/1.5 system-ui,
     sans-serif;
-  color: #243929;
-  background: #eee9de;
+  color: #ebeff1;
+  background: #0a0b0c;
 }
 * {
   box-sizing: border-box;
@@ -18,40 +18,39 @@ header {
   align-items: baseline;
   flex-wrap: wrap;
   gap: 10px;
-  border-bottom: 3px double #274636;
+  border-bottom: 1px solid #34383b;
   padding-bottom: 14px;
 }
 header strong {
   font:
-    bold 30px Georgia,
-    serif;
+    bold 30px system-ui,
+    sans-serif;
   letter-spacing: -0.05em;
 }
 header em {
   font:
-    italic 16px Georgia,
-    serif;
+    16px system-ui,
+    sans-serif;
 }
 main {
   margin: 32px 0 24px;
-  background: #fbf8ef;
-  border-block: 1px solid #b8b29f;
+  background: #151719;
+  border-block: 1px solid #383c40;
   padding: 22px 16px;
-  box-shadow:
-    0 4px 0 -1px #f6f1e6,
-    0 5px 0 -1px #b8b29f;
+  border-radius: 14px;
+  border: 1px solid #303336;
 }
 h1 {
   margin: 0;
   font:
-    normal 34px/1.1 Georgia,
-    serif;
+    600 30px/1.1 system-ui,
+    sans-serif;
   letter-spacing: -0.04em;
   overflow-wrap: anywhere;
 }
 #status,
 small {
-  color: #57574a;
+  color: #acb1b6;
 }
 fieldset {
   padding: 10px 0 20px;
@@ -68,20 +67,21 @@ label {
   cursor: pointer;
 }
 input {
-  accent-color: #254838;
+  accent-color: #50ef96;
 }
 button {
   width: 100%;
   border: 0;
-  border-radius: 2px;
-  background: #254838;
-  color: #fbf8ef;
+  border-radius: 9px;
+  background: #50ef96;
+  color: #07150d;
   cursor: pointer;
   font: inherit;
+  font-weight: 600;
   padding: 12px;
 }
 button:hover {
-  background: #153428;
+  background: #7affb3;
 }
 button:disabled {
   opacity: 0.5;
@@ -96,7 +96,7 @@ a {
   text-underline-offset: 4px;
 }
 :focus-visible {
-  outline: 2px solid #254838;
+  outline: 2px solid #50ef96;
   outline-offset: 3px;
 }
 input,
@@ -104,11 +104,11 @@ select,
 textarea {
   width: 100%;
   padding: 10px;
-  background: #fffdf6;
+  background: #101214;
   color: inherit;
   font: inherit;
-  border: 1px solid #b8b29f;
-  border-radius: 3px;
+  border: 1px solid #383c40;
+  border-radius: 8px;
   margin-bottom: 12px;
 }
 textarea {
@@ -122,16 +122,16 @@ summary {
   cursor: pointer;
 }
 header strong {
-  font-style: italic;
+  color: #50ef96;
 }
 .plain {
   background: transparent;
-  color: #254838;
-  border: 1px solid #b8b29f;
+  color: #50ef96;
+  border: 1px solid #383c40;
   margin-top: 6px;
 }
 .plain:hover {
-  background: #e2e7d9;
+  background: #183825;
 }
 .clock {
   display: flex;
@@ -139,7 +139,7 @@ header strong {
   justify-content: space-between;
   gap: 8px;
   margin: 14px 0;
-  border-block: 1px solid #b8b29f;
+  border-block: 1px solid #383c40;
   padding: 8px 0;
 }
 .clock button {
@@ -152,8 +152,8 @@ time {
 #prompt,
 #next {
   font:
-    italic 18px/1.4 Georgia,
-    serif;
+    18px/1.4 system-ui,
+    sans-serif;
 }
 #notes p {
   white-space: pre-wrap;
@@ -163,11 +163,11 @@ p:empty {
   display: none;
 }
 [role="alert"] {
-  color: #903c21;
+  color: #ffacac;
 }
 .screen {
   padding: 12px 0;
-  border-bottom: 1px solid #b8b29f;
+  border-bottom: 1px solid #383c40;
   margin-bottom: 12px;
 }
 .screen small {
@@ -186,6 +186,6 @@ p:empty {
 }
 #feedback {
   font:
-    italic 18px/1.45 Georgia,
-    serif;
+    18px/1.45 system-ui,
+    sans-serif;
 }

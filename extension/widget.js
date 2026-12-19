@@ -6,16 +6,17 @@
   shadow.innerHTML = `
     <style>
       :host {all:initial;position:fixed;bottom:66px;right:18px;z-index:2147483646}
-      section {display:flex;gap:6px;align-items:center;background:#203f34;color:#fff9e8;
-        padding:4px;border:1px solid #b6c9b6;border-radius:28px;box-shadow:0 3px 12px #0004;
+      section {display:flex;gap:6px;align-items:center;background:#121416;color:#f2f4f5;
+        padding:4px;border:1px solid #414548;border-radius:28px;box-shadow:0 3px 12px #0004;
         font:13px system-ui,sans-serif;user-select:none}
       button {color:inherit;border:0;background:none;font:inherit;cursor:pointer;padding:5px}
-      button:focus-visible {outline:2px solid #efbd84;border-radius:16px}
+      button:focus-visible {outline:2px solid #50ef96;border-radius:16px}
       #sam {display:flex;align-items:center;gap:8px;touch-action:none;padding:0 7px 0 0;cursor:grab}
-      #face {display:grid;place-items:center;background:#fff7df;color:#204534;
-        width:32px;height:32px;border-radius:50%;font:italic bold 21px Georgia,serif}
+      #face {display:grid;place-items:center;background:#50ef96;color:#06170d;
+        width:32px;height:32px;border-radius:50%;font:700 18px system-ui,sans-serif}
       #label {max-width:170px;text-align:left;line-height:1.25}
-      #sam[data-live=true] #face {background:#b5efba}
+      #sam[data-live=true] #face {background:#a0ffd1}
+      #mic:hover,#end:hover{color:#50ef96}
       #end {margin-right:4px;font-size:18px;line-height:1}
     </style>
     <section aria-label="Signal voice coach">

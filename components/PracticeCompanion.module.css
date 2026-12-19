@@ -1,10 +1,10 @@
 .panel {
-  --forest: #254838;
-  --rule: #b8b29f;
-  --book: Georgia, "Times New Roman", serif;
+  --forest: var(--signal-green);
+  --rule: #383c40;
+  --book: var(--font-geist-sans), sans-serif;
   width: min(1120px, 92%);
   margin: 0 auto;
-  color: #272d25;
+  color: #e3e7ea;
   padding-block: clamp(16px, 3vw, 40px);
   font:
     15px/1.5 var(--font-geist-sans),
@@ -22,10 +22,10 @@
 .header {
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 3px double var(--forest);
+  border-bottom: 1px solid var(--rule);
 }
 .header > span {
-  font: italic 18px var(--book);
+  font: 15px var(--book);
 }
 .header > a:last-child {
   margin-left: auto;
@@ -45,8 +45,8 @@
 .panel h3 {
   font-family: var(--book);
   letter-spacing: -0.04em;
-  color: var(--forest);
-  font-weight: 400;
+  color: #f4f5f6;
+  font-weight: 570;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -58,12 +58,15 @@
   align-self: center;
 }
 .intro em {
+  font-style: normal;
+  color: var(--forest);
   display: block;
 }
 .intro p {
   max-width: 39ch;
   margin-top: 1.4em;
-  font: 19px/1.55 var(--book);
+  color: #acb1b6;
+  font: 17px/1.55 var(--book);
 }
 .panel h2,
 .panel h3 {
@@ -78,12 +81,9 @@
   overflow-wrap: anywhere;
 }
 .sheet {
-  background: #fbf8ef;
-  border-block: 1px solid var(--rule);
-  box-shadow:
-    0 4px 0 -1px #f6f1e6,
-    0 5px 0 -1px var(--rule),
-    0 10px 24px #42351c0c;
+  background: var(--signal-panel);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
   padding: clamp(18px, 4vw, 46px);
 }
 .panel label,
@@ -105,50 +105,48 @@
 .sheet textarea {
   width: 100%;
   margin-top: -9px;
-  padding: 8px 0;
-  color: #242c22;
-  border-radius: 0;
+  padding: 10px 12px;
+  color: #e6e9ec;
+  border-radius: 8px;
   border: none;
-  border-bottom: 1px solid var(--rule);
-  background: transparent;
+  border: 1px solid var(--rule);
+  background: #101213;
   font: 20px/1.5 var(--book);
-  color-scheme: light;
+  color-scheme: dark;
 }
 .sheet textarea {
   resize: vertical;
   min-height: 164px;
   line-height: 30px;
-  padding-top: 0;
-  background: repeating-linear-gradient(transparent 0 29px, #dcd7c8 29px 30px);
 }
 .panel button {
-  border-radius: 2px;
+  border-radius: 8px;
   border: 1px solid var(--rule);
   padding: 11px 14px;
-  color: var(--forest);
+  color: #e1e5e7;
   background: transparent;
   font-size: 14px;
   font-weight: 500;
 }
 .panel button:hover:not(:disabled),
 .panel button[aria-pressed="true"] {
-  background: #e2e7d9;
+  background: #162f22;
   border-color: var(--forest);
 }
 .panel button.action {
   background: var(--forest);
   border-color: var(--forest);
-  color: #fff9ea;
+  color: #07170f;
 }
 .panel button.action:hover:not(:disabled) {
-  background: #153428;
+  background: #7affb3;
 }
 .lengths button {
   flex: auto;
 }
 .panel small {
   font-size: 13px;
-  color: #535949;
+  color: #a9b0b5;
 }
 .summary time {
   font:
@@ -202,7 +200,7 @@
   .summary h1 {
     font-size: 30px;
   }
-  .header > span {
+  .header > span:not(:first-child) {
     display: none;
   }
   .sheet nav {
@@ -224,18 +222,17 @@
 .live video {
   width: 100%;
   max-height: 160px;
-  background: #243929;
+  background: #0a0b0c;
 }
 .live button {
   background: var(--forest);
-  color: #fff9ea;
+  color: #07170f;
 }
 .live button:hover:not(:disabled) {
-  background: #153428;
+  background: #7affb3;
 }
 
 .compact {
-  --forest: var(--signal-pine);
   max-width: 34rem;
 }
 .compact .summary {
@@ -258,7 +255,7 @@
 }
 .moments summary {
   cursor: pointer;
-  color: var(--signal-pine);
+  color: var(--signal-green);
   padding-block: 8px;
 }
 .moments blockquote,
@@ -268,8 +265,28 @@
   padding-block: 10px 2px;
 }
 .moments strong {
-  color: var(--signal-rust);
+  color: var(--signal-green);
 }
 .moments p {
   margin-block: 4px;
+}
+.panel button.action,
+.live button {
+  font-weight: 620;
+}
+.panel button[aria-pressed="true"] {
+  color: var(--forest);
+}
+.compact .summary {
+  padding-top: 22px;
+  gap: 16px;
+}
+.panel .intro h1 {
+  font-size: clamp(42px, 5vw, 64px);
+}
+.panel .header {
+  color: #adb3b8;
+}
+.panel .lengths button {
+  padding-inline: 8px;
 }
