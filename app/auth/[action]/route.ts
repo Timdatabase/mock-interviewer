@@ -1,3 +1,5 @@
+import { usingInvites, invitation, inviteCookie } from "@/lib/account/invites";
+import { cookies } from "next/headers";
 import { accountClient, identity, siteOrigin } from "@/lib/account/server";
 import { NextResponse } from "next/server";
 
@@ -26,6 +28,7 @@ export async function GET(request: Request, context: Context) {
       return Response.json({ state: "unavailable" }, { headers, status: 503 });
     }
   }
+  if (usingInvites()) return new Response(null, { status: 404 });
   if (action !== "start" && action !== "callback")
     return new Response(null, { status: 404 });
   const destination = target(params.get("next"));
@@ -56,11 +59,33 @@ export async function GET(request: Request, context: Context) {
 }
 
 export async function POST(request: Request, context: Context) {
-  if (
-    (await context.params).action !== "logout" ||
-    request.headers.get("origin") !== siteOrigin()
-  )
+  const { action } = await context.params;
+  if (request.headers.get("origin") !== siteOrigin())
     return new Response(null, { status: 403 });
+  if (usingInvites()) {
+    const jar = await cookies();
+    const options = {
+      httpOnly: true,
+      secure: true,
+      sameSite: "lax" as const,
+      path: "/",
+    };
+    if (action === "logout") {
+      jar.set(inviteCookie, "", { ...options, maxAge: 0 });
+      return new Response(null, { status: 204, headers });
+    }
+    if (action !== "invite") return new Response(null, { status: 404 });
+    if (
+      !request.headers.get("content-type")?.startsWith("text/plain") ||
+      Number(request.headers.get("content-length")) > 128
+    )
+      return new Response(null, { status: 400 });
+    const code = (await request.text()).trim().toLowerCase();
+    if (!invitation(code)) return new Response(null, { status: 401, headers });
+    jar.set(inviteCookie, code, { ...options, maxAge: 14 * 86400 });
+    return new Response(null, { status: 204, headers });
+  }
+  if (action !== "logout") return new Response(null, { status: 404 });
   const client = await accountClient();
   const { error } = await client.auth.signOut({ scope: "local" });
   return new Response(null, { status: error ? 503 : 204, headers });

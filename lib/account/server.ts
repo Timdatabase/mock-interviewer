@@ -1,3 +1,4 @@
+import { usingInvites, invitation, inviteCookie } from "./invites";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -41,6 +42,12 @@ export async function accountClient() {
 }
 
 export async function identity() {
+  if (usingInvites()) {
+    const id = invitation((await cookies()).get(inviteCookie)?.value ?? "");
+    return id
+      ? ({ state: "member", id, invite: true } as const)
+      : ({ state: "guest", invite: true } as const);
+  }
   if (localPractice()) return { state: "local" } as const;
   const client = await accountClient();
   const {

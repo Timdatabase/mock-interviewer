@@ -1,3 +1,4 @@
+import { reserveAttempt } from "./budget";
 import { createClient } from "@supabase/supabase-js";
 import { identity, siteOrigin } from "./server";
 
@@ -20,6 +21,17 @@ export async function checkAccess(
       return { error: "Sign in to Signal and try again.", status: 401 };
     if (account.state === "waiting")
       return { error: "This account isn't on the beta list.", status: 403 };
+    if ("invite" in account && account.invite) {
+      return (await reserveAttempt(account.id, feature))
+        ? null
+        : {
+            error:
+              "Daily " +
+              feature +
+              " limit reached. Try again after midnight UTC.",
+            status: 429,
+          };
+    }
     const database = createClient(
       process.env.SUPABASE_URL!,
       process.env.SUPABASE_SECRET_KEY!,
