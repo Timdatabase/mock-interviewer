@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --signal-pine: #213e33;
-  --signal-paper: #f7f3e8;
-  --signal-rust: #9b4426;
+  --signal-green: #50ef96;
+  --signal-panel: #151719;
+  --signal-line: #303336;
   --background: #f5f4ef;
   --foreground: #18201e;
 }

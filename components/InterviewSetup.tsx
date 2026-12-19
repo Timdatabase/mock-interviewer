@@ -1,6 +1,23 @@
 "use client";
 import { Account } from "./Account";
 import { useState, useSyncExternalStore } from "react";
+import {
+  CodeXml,
+  MessagesSquare,
+  Network,
+  Sparkles,
+  Clock3,
+  ChartNoAxesColumn,
+  SlidersHorizontal,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  Check,
+  Layers,
+  Gauge,
+} from "lucide-react";
+import SignalLogo from "./SignalLogo";
+import MicPreview from "./MicPreview";
 import Form from "next/form";
 import Link from "next/link";
 import {
@@ -14,22 +31,26 @@ const allFormats = [
   {
     value: "technical",
     label: "Coding",
-    detail: "Solve a problem, run tests and explain your reasoning.",
+    icon: CodeXml,
+    detail: "Algorithms and data structures",
   },
   {
     value: "ai-assisted",
     label: "AI-assisted coding",
-    detail: "Pair with Patch to build, review and verify a solution.",
+    icon: Sparkles,
+    detail: "Pair with a coding assistant",
   },
   {
     value: "behavioral",
     label: "Behavioral",
-    detail: "Tell a story about your work and handle follow-up questions.",
+    icon: MessagesSquare,
+    detail: "Stories and soft skills",
   },
   {
     value: "system-design",
     label: "System design",
-    detail: "Plan an architecture and weigh the tradeoffs.",
+    icon: Network,
+    detail: "Architecture and scale",
   },
 ] as const;
 
@@ -55,15 +76,13 @@ export default function InterviewSetup({
     <main className={styles.guide}>
       <header className={styles.mast}>
         <a href="#" className={styles.logo}>
-          Signal
+          <SignalLogo />
         </a>
         <nav aria-label="Main">
           <a
             href="#"
             aria-current={
-              !format && page !== "preview" && page !== "chrome"
-                ? "page"
-                : undefined
+              page !== "preview" && page !== "chrome" ? "page" : undefined
             }
           >
             Practice
@@ -72,21 +91,23 @@ export default function InterviewSetup({
             href="#preview"
             aria-current={page === "preview" ? "page" : undefined}
           >
-            Sample round
+            Sample<span className={styles.long}> round</span>
           </a>
           <a
             href="#chrome"
             aria-current={page === "chrome" ? "page" : undefined}
           >
-            Chrome extension
+            Chrome<span className={styles.long}> extension</span>
           </a>
-          <Link href="/companion">Companion ↗</Link>
-          <Account />
+          <Link href="/companion">
+            Companion <ArrowUpRight size={14} />
+          </Link>
         </nav>
+        <div className={styles.account}>
+          <Account />
+        </div>
       </header>
-      {format ? (
-        <Setup key={format.value} format={format} />
-      ) : page === "chrome" ? (
+      {page === "chrome" ? (
         <section className={styles.setup}>
           <a href="#" className={styles.back}>
             ← All formats
@@ -118,32 +139,7 @@ export default function InterviewSetup({
       ) : page === "preview" ? (
         <Sample formats={formats} />
       ) : (
-        <>
-          <section className={styles.cover}>
-            <div>
-              <p className={styles.kicker}>The interview field guide</p>
-              <h1>
-                What would you
-                <br />
-                like to <em>practice?</em>
-              </h1>
-              <p>
-                Choose a round to work through on your own or talk it over with
-                Sam, your voice interviewer.
-              </p>
-            </div>
-            <div className={styles.landscape} aria-hidden="true" />
-          </section>
-          <nav className={styles.index} aria-label="Choose an interview format">
-            {formats.map((item) => (
-              <a href={"#" + item.value} key={item.value}>
-                <strong>{item.label}</strong>
-                <span>{item.detail}</span>
-                <b aria-hidden="true">→</b>
-              </a>
-            ))}
-          </nav>
-        </>
+        <Setup formats={formats} format={format ?? allFormats[0]} />
       )}
     </main>
   );
@@ -181,145 +177,235 @@ function Sample({
   );
 }
 
-function Setup({ format }: { format: (typeof allFormats)[number] }) {
+type Format = (typeof allFormats)[number];
+function Setup({
+  format,
+  formats,
+}: {
+  format: Format;
+  formats: readonly Format[];
+}) {
   const type = format.value;
-  const [tags, setTags] = useState<string[]>([]);
-  const [duration, setDuration] = useState(
-    type === "ai-assisted" ? "45" : "30",
-  );
+  const [selection, setSelection] = useState<
+    Partial<Record<Format["value"], string[]>>
+  >({});
+  const tags = selection[type] ?? [];
+  const [duration, setDuration] = useState("30");
   const [level, setLevel] = useState("mid");
+  const [difficulty, setDifficulty] = useState("any");
   return (
     <section className={styles.setup}>
-      <a href="#" className={styles.back}>
-        ← All formats
-      </a>
-      <h1>{format.label}</h1>
-      <p>{format.detail}</p>
-      <Form action="/interview">
-        <input type="hidden" name="interviewType" value={type} />
-        <input type="hidden" name="tags" value={tags.join(",")} />
-        <input type="hidden" name="difficulty" value={level} />
-        <input type="hidden" name="duration" value={duration} />
-        <fieldset>
-          <legend>Experience level</legend>
-          <div className={styles.choices}>
-            {["junior", "mid", "senior"].map((value, index) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={level === value}
-                onClick={() => setLevel(value)}
-              >
-                {["Junior", "Mid-level", "Senior"][index]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Session length</legend>
-          <div className={styles.choices}>
-            {["15", "30", "45", "60"].map((value) => (
-              <button
-                type="button"
-                key={value}
-                aria-pressed={duration === value}
-                onClick={() => setDuration(value)}
-              >
-                {value} min
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        {isCodingInterview(type) && (
-          <label className={styles.difficulty}>
-            Problem difficulty
-            <select name="problemDifficulty" defaultValue="any">
-              <option value="any">Surprise me · any difficulty</option>
-              <option value="easy">Easy · build momentum</option>
-              <option value="medium">Medium · stretch your thinking</option>
-              <option value="hard">Hard · take on a challenge</option>
-            </select>
-          </label>
-        )}
-        <details>
-          <summary>
-            Topics & preferences{" "}
-            <span>{tags.length ? `${tags.length} selected` : "Optional"}</span>
-            <i aria-hidden="true">＋</i>
-          </summary>
-          <div>
+      <div className={styles.heading}>
+        <h1>
+          Set up your interview<span>.</span>
+        </h1>
+        <p>Choose a format and customize your practice session.</p>
+      </div>
+      <Form action="/interview" className={styles.studio}>
+        <div className={styles.controls}>
+          <fieldset>
+            <legend>Interview type</legend>
+            <div className={styles.formats}>
+              {formats.map((f) => (
+                <a
+                  key={f.value}
+                  href={"#" + f.value}
+                  aria-current={f.value === type ? "true" : undefined}
+                >
+                  <f.icon size={26} strokeWidth={1.7} />
+                  <i>
+                    {f.value === type && <Check size={13} strokeWidth={3} />}
+                  </i>
+                  <strong>{f.label}</strong>
+                  <span>{f.detail}</span>
+                </a>
+              ))}
+            </div>
+          </fieldset>
+          <input type="hidden" name="interviewType" value={type} />
+          <input type="hidden" name="tags" value={tags.join(",")} />
+          <input type="hidden" name="difficulty" value={level} />
+          <input type="hidden" name="duration" value={duration} />
+          <fieldset>
+            <legend>
+              <ChartNoAxesColumn size={18} />
+              Experience level
+            </legend>
+            <div className={styles.choices}>
+              {["junior", "mid", "senior"].map((value, index) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={level === value}
+                  onClick={() => setLevel(value)}
+                >
+                  {["Junior", "Mid-level", "Senior"][index]}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>
+              <Clock3 size={17} />
+              Session length
+            </legend>
+            <div className={styles.choices}>
+              {["15", "30", "45", "60"].map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={duration === value}
+                  onClick={() => setDuration(value)}
+                >
+                  {value} min
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          {isCodingInterview(type) && (
             <fieldset>
               <legend>
-                Pick your topics <span>Optional</span>
+                <Gauge size={18} />
+                Problem difficulty
               </legend>
+              <input
+                type="hidden"
+                name="problemDifficulty"
+                value={difficulty}
+              />
               <div className={styles.choices}>
-                {topicOptions[type].map((tag) => (
+                {["any", "easy", "medium", "hard"].map((item) => (
                   <button
                     type="button"
-                    key={tag}
-                    aria-pressed={tags.includes(tag)}
-
-                    onClick={() =>
-                      setTags((previous) =>
-                        previous.includes(tag)
-                          ? previous.filter((value) => value !== tag)
-                          : [...previous, tag],
-                      )
-                    }
+                    key={item}
+                    aria-pressed={difficulty === item}
+                    onClick={() => setDifficulty(item)}
                   >
-                    {tags.includes(tag) && <span aria-hidden="true">✓ </span>}
-                    {tag.replaceAll("-", " ")}
+                    {item[0].toUpperCase() + item.slice(1)}
                   </button>
                 ))}
               </div>
-              <p>
-                Leave these open for a random question. You can bring your own
-                questions inside.
-              </p>
             </fieldset>
-            <details>
-              <summary>
-                Role & company <span>Personalize your conversation</span>
-                <i aria-hidden="true">＋</i>
-              </summary>
-              <div className={styles.fields}>
-                <label>
-                  Target role
-                  <input
-                    name="role"
-                    defaultValue="Software Engineer"
-                    required
-                    maxLength={100}
-                  />
-                </label>
-                <label>
-                  Company focus
-                  <input name="company" defaultValue="Generic" maxLength={80} />
-                  <small>Generic uses general practice questions.</small>
-                </label>
-              </div>
-            </details>
-            <label className={styles.check}>
-              <input type="hidden" name="avoidRecent" value="false" />
-              <input
-                type="checkbox"
-                name="avoidRecent"
-                value="true"
-                defaultChecked
-              />
+          )}
+          <details>
+            <summary>
+              <SlidersHorizontal size={17} />
+              Topics & preferences{" "}
               <span>
-                Keep it fresh{" "}
-                <small>Prefer questions I haven’t practiced recently.</small>
+                {tags.length ? `${tags.length} selected` : "Optional"}
               </span>
-            </label>
-          </div>
-        </details>
-        <div className={styles.submit}>
-          <p>Voice is optional. You can add your own questions in the room.</p>
-          <button className={styles.start} type="submit">
-            Enter interview room →
-          </button>
+              <ChevronDown size={18} />
+            </summary>
+            <div>
+              <fieldset>
+                <legend>
+                  Pick your topics <span>Optional</span>
+                </legend>
+                <div className={styles.choices}>
+                  {topicOptions[type].map((tag) => (
+                    <button
+                      type="button"
+                      key={tag}
+                      aria-pressed={tags.includes(tag)}
+                      onClick={() =>
+                        setSelection({
+                          ...selection,
+                          [type]: tags.includes(tag)
+                            ? tags.filter((t) => t !== tag)
+                            : [...tags, tag],
+                        })
+                      }
+                    >
+                      {tags.includes(tag) && <span aria-hidden="true">✓ </span>}
+                      {tag.replaceAll("-", " ")}
+                    </button>
+                  ))}
+                </div>
+                <p>
+                  Leave these open for a random question. You can bring your own
+                  questions inside.
+                </p>
+              </fieldset>
+              <details>
+                <summary>
+                  Role & company <span>Personalize your conversation</span>
+                  <ChevronDown size={18} />
+                </summary>
+                <div className={styles.fields}>
+                  <label>
+                    Target role
+                    <input
+                      name="role"
+                      defaultValue="Software Engineer"
+                      required
+                      maxLength={100}
+                    />
+                  </label>
+                  <label>
+                    Company focus
+                    <input
+                      name="company"
+                      defaultValue="Generic"
+                      maxLength={80}
+                    />
+                    <small>Generic uses general practice questions.</small>
+                  </label>
+                </div>
+              </details>
+              <label className={styles.check}>
+                <input type="hidden" name="avoidRecent" value="false" />
+                <input
+                  type="checkbox"
+                  name="avoidRecent"
+                  value="true"
+                  defaultChecked
+                />
+                <span>
+                  Keep it fresh{" "}
+                  <small>Prefer questions I haven’t practiced recently.</small>
+                </span>
+              </label>
+            </div>
+          </details>
         </div>
+        <aside className={styles.overview}>
+          <MicPreview />
+          <div className={styles.summary}>
+            <dl aria-live="polite">
+              <div>
+                <dt>
+                  <Layers size={16} />
+                  Interview type
+                </dt>
+                <dd>{format.label}</dd>
+              </div>
+              <div>
+                <dt>
+                  <ChartNoAxesColumn size={17} />
+                  Level
+                </dt>
+                <dd>
+                  {level === "mid"
+                    ? "Mid-level"
+                    : level === "junior"
+                      ? "Junior"
+                      : "Senior"}
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Clock3 size={16} />
+                  Duration
+                </dt>
+                <dd>{duration} minutes</dd>
+              </div>
+            </dl>
+            <button className={styles.start} type="submit">
+              Start interview <ArrowRight size={19} />
+            </button>
+            <p>Voice is optional. You can also practice solo.</p>
+          </div>
+        </aside>
       </Form>
     </section>
   );

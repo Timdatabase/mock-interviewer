@@ -6,13 +6,13 @@
   font:
     14px/1.4 var(--font-geist-sans),
     sans-serif;
-  color: var(--signal-pine);
+  color: #e6e9ec;
 }
 .account a,
 .account button {
-  background: var(--signal-pine);
-  color: var(--signal-paper);
-  border: 1px solid var(--signal-pine);
+  background: var(--signal-green);
+  color: #09150e;
+  border: 1px solid transparent;
   padding: 10px 14px;
   border-radius: 6px;
   white-space: nowrap;
@@ -25,10 +25,10 @@
   margin: auto;
   width: min(400px, 92vw);
   padding: 24px;
-  border: 1px solid #b5af99;
+  border: 1px solid var(--signal-line);
   border-radius: 12px;
-  background: var(--signal-paper);
-  color: var(--signal-pine);
+  background: var(--signal-panel);
+  color: #e6e9ec;
   text-align: left;
   white-space: normal;
 }
@@ -41,8 +41,8 @@
 }
 .dialog h2 {
   font:
-    28px/1.1 Georgia,
-    serif;
+    600 25px/1.2 var(--font-geist-sans),
+    sans-serif;
   letter-spacing: -0.035em;
 }
 .dialog label {
@@ -54,14 +54,14 @@
   padding: 10px;
   width: 100%;
   min-width: 0;
-  border: 1px solid #807f70;
-  background: #fffdf6;
-  color: var(--signal-pine);
+  border: 1px solid #41464a;
+  background: #090a0b;
+  color: #e6e9ec;
   font-size: 16px;
   border-radius: 5px;
 }
 .dialog [role="alert"] {
-  color: var(--signal-rust);
+  color: #ffaaaa;
 }
 .dialog form div {
   display: flex;
@@ -71,9 +71,24 @@
 }
 .dialog button[type="button"] {
   background: transparent;
-  color: var(--signal-pine);
+  color: #e6e9ec;
 }
 .dialog button[type="submit"] {
-  background: var(--signal-pine);
-  color: var(--signal-paper);
+  background: var(--signal-green);
+  color: #09150e;
+}
+.account > button,
+.account > a {
+  background: #181b1d;
+  color: #edf0ef;
+  border: 1px solid #393e40;
+  border-radius: 9px;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 9px 15px;
+}
+.account > button:hover,
+.account > a:hover {
+  border-color: var(--signal-green);
+  text-decoration: none;
 }

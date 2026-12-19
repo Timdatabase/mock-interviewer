@@ -1,36 +1,35 @@
-/* Field Notes. Warm paper, precise rules, and a restrained workshop palette. */
 :root {
-  --background: #eee9de;
-  --foreground: #292920;
-  --ink: #292920;
-  --muted: #777365;
-  --line: #cfc7b7;
-  --accent: #51634b;
-  --field-surface: #f8f5ed;
-  --field-border: #c9c1b2;
-  --field-hover: #3f5039;
-  --paper: #f7f3e9;
-  --paper-raised: #fbf9f3;
-  --wood: #6b4c36;
-  --rule: #b8ad99;
-  --display-serif:
-    "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  color-scheme: dark;
+  --background: #0a0b0c;
+  --foreground: #f4f5f6;
+  --ink: #f4f5f6;
+  --muted: #a9afb4;
+  --line: #303336;
+  --accent: #50ef96;
+  --field-surface: #151719;
+  --field-border: #414448;
+  --field-hover: #21372c;
+  --paper: #151719;
+  --paper-raised: #1c1e21;
+  --wood: #50ef96;
+  --rule: #303336;
+  --display-serif: var(--font-geist-sans), sans-serif;
 }
 html,
 body {
   background: var(--background) !important;
   color: var(--ink) !important;
-  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
 }
 ::selection {
-  background: #51634b33;
-  color: #292920;
+  background: #50ef9633;
+  color: #f4f5f6;
 }
 a {
   color: inherit;
 }
 :root :is(button, a, summary, select, input, textarea):focus-visible {
-  outline: 2px solid #51634b;
+  outline: 2px solid #50ef96;
   outline-offset: 3px;
 }
 :root .signal-logo {
@@ -55,9 +54,9 @@ a {
   font-weight: 600;
 }
 :root .primary:hover:not(:disabled) {
-  color: white;
-  background: #3e4d39;
-  border-color: #3e4d39;
+  color: #08170c;
+  background: #71ffac;
+  border-color: #71ffac;
   transform: none;
   box-shadow: none;
 }
@@ -68,235 +67,16 @@ a {
   border-radius: 3px;
 }
 :root .secondary:hover:not(:disabled) {
-  background: #51634b10;
+  background: #50ef9610;
   border-color: var(--accent);
   transform: none;
   box-shadow: none;
-}
-
-/* Setup reads like a quiet, well-kept field journal. */
-:root .welcome-page {
-  min-height: 100svh;
-  max-width: 1540px;
-  margin-inline: auto;
-  padding: 30px clamp(20px, 5vw, 76px);
-  background:
-    radial-gradient(ellipse at 15% 35%, #fff9eb99, transparent 58%),
-    var(--background);
-}
-:root .welcome-page::before,
-:root .welcome-page::after {
-  display: none;
-}
-:root .welcome-header {
-  border-color: var(--rule);
-  padding-bottom: 17px;
-}
-:root .workspace-label {
-  color: var(--muted);
-  letter-spacing: 0.07em;
-}
-:root .workspace-label i {
-  background: var(--accent);
-  box-shadow: none;
-}
-.welcome-grid {
-  grid-template-columns: minmax(0, 1.02fr) minmax(390px, 0.88fr);
-  gap: clamp(28px, 6vw, 92px);
-  padding: clamp(32px, 5vw, 70px) 0 40px;
-  align-items: start;
-}
-.welcome-story {
-  padding-top: 8px;
-}
-:root .welcome-story h1 {
-  max-width: 10ch;
-  margin: 0 0 22px;
-  color: var(--ink);
-  font-family: var(--display-serif);
-  font-size: clamp(44px, 5.1vw, 72px);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.052em;
-}
-:root .welcome-story h1 em {
-  color: var(--accent);
-  font-family: inherit;
-  font-style: italic;
-  font-weight: 500;
-}
-:root .welcome-description {
-  max-width: 38ch;
-  color: #625f54;
-  font-size: 15px;
-  line-height: 1.8;
-}
-.welcome-capabilities {
-  gap: 12px 20px;
-}
-:root .welcome-capabilities > span {
-  color: #59574d;
-  font-size: 11px;
-}
-:root .welcome-capabilities i {
-  color: var(--accent);
-  background: transparent;
-  border-color: var(--rule);
-  border-radius: 50%;
-}
-:root .interactive-preview,
-:root .welcome-form {
-  color: var(--ink);
-  background: var(--paper);
-  border: 1px solid var(--rule);
-  border-radius: 4px;
-  box-shadow: 3px 4px 0 #6b4c3610;
-}
-:root .interactive-preview {
-  max-width: 540px;
-  margin-top: 25px;
-}
-:root .interactive-preview .preview-topline {
-  color: var(--muted);
-  background: transparent;
-  border-color: var(--line);
-}
-:root .preview-live-label {
-  color: var(--accent);
-}
-.interactive-preview .preview-conversation {
-  background: #f2eee3;
-  border-block-color: var(--line);
-}
-:root .preview-overline {
-  color: var(--muted);
-}
-:root .interactive-preview .preview-dialogue p {
-  color: var(--ink);
-  font-family: var(--display-serif);
-  font-size: 20px;
-  line-height: 1.45;
-}
-:root .preview-person-tag {
-  color: var(--ink);
-}
-:root .preview-steps button {
-  color: var(--muted);
-  border-color: var(--line);
-  border-radius: 2px;
-  background: transparent;
-}
-:root .preview-steps button[aria-pressed="true"] {
-  color: var(--accent);
-  background: #51634b0d;
-  border-color: var(--accent);
-}
-:root .interactive-preview .preview-code {
-  color: var(--ink);
-  background: #f8f5ed;
-  border-color: var(--line);
-}
-:root .preview-code pre {
-  color: #3b4939;
-}
-:root .preview-code-label {
-  color: var(--muted);
-}
-:root .preview-demo-footer {
-  border-color: var(--line);
-  color: var(--muted);
-}
-:root .preview-demo-footer button {
-  color: var(--accent);
-}
-:root .welcome-form {
-  padding: clamp(20px, 3vw, 34px);
-}
-.welcome-form h2 {
-  margin: 0 0 9px;
-  color: var(--ink);
-  font-family: var(--display-serif);
-  font-size: 30px;
-  font-weight: 500;
-  letter-spacing: -0.035em;
-}
-:root .welcome-form :is(label, legend) {
-  color: #4d4b41;
-  font-size: 12px;
-}
-:root .welcome-form .format-options button {
-  min-height: 76px;
-  border-color: var(--line);
-  border-radius: 3px;
-  background: var(--paper-raised);
-  color: var(--ink);
-  box-shadow: none;
-}
-:root .welcome-form .format-options button:hover {
-  border-color: var(--wood);
-  transform: none;
-}
-:root .welcome-form .format-options button[aria-pressed="true"] {
-  background: #e8ecdf;
-  border-color: var(--accent);
-  box-shadow: inset 3px 0 var(--accent);
-}
-:root .format-icon {
-  color: var(--accent);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-}
-.format-copy strong {
-  font-family: var(--display-serif);
-  font-size: 14px;
-}
-.format-copy small,
-:root .format-description {
-  color: var(--muted);
-  font-size: 11px;
-}
-.format-check {
-  color: var(--accent);
-}
-:root .welcome-form :is(input:not([type="checkbox"]), select) {
-  color: var(--ink);
-  background: var(--paper-raised);
-  border: 1px solid var(--field-border);
-  border-radius: 3px;
-}
-:root .welcome-form :is(input, select):hover {
-  border-color: var(--wood);
-}
-:root .practice-preferences {
-  border-color: var(--line);
-}
-:root .practice-preferences > summary {
-  color: var(--ink);
-}
-.session-summary {
-  border-color: var(--line);
-}
-.session-summary strong {
-  color: var(--ink);
-}
-:root .welcome-form .enter-room {
-  border-radius: 3px;
-  box-shadow: none;
-}
-:root .welcome-form .enter-room:hover {
-  transform: none;
-  box-shadow: none;
-}
-:root .welcome-footer {
-  border-color: var(--rule);
-  color: var(--muted);
 }
 
 /* Interview workspace. Keep the code editor dark as a focused tool surface. */
 :root .room.coding-ide.shell {
   color: var(--ink);
-  background: #e7e1d5;
+  background: #0a0b0c;
 }
 :root .coding-ide .interview-header {
   color: var(--ink);
@@ -347,20 +127,20 @@ a {
   border-color: var(--rule);
 }
 :root .coding-ide .workspace-actions button {
-  color: #625f54;
+  color: #c5cbce;
 }
 :root .coding-ide .workspace-actions button:hover {
   color: var(--ink);
-  background: #51634b0d;
+  background: #50ef960d;
 }
 :root .coding-ide .workspace-actions button[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--rule);
-  background: #51634b0d;
+  background: #50ef960d;
 }
 :root .room .workspace,
 :root .room .room-grid {
-  background: #e7e1d5;
+  background: #0a0b0c;
 }
 :root .room .workspace > .problem,
 :root .room :is(.notes-panel, .transcript, .assistant-panel),
@@ -382,11 +162,11 @@ a {
 :root .room .problem li,
 :root .room .notes-panel label,
 :root .room .transcript {
-  color: #3e3c33;
+  color: #c5cbce;
 }
 :root .room .problem pre {
-  color: #373d32;
-  background: #eeeadd;
+  color: #d5dbde;
+  background: #0a0b0c;
   border-color: var(--line);
 }
 :root .room .work-tabs,
@@ -407,23 +187,23 @@ a {
 :root .room .partner-composer textarea,
 :root .room .test-editor textarea {
   color: var(--ink);
-  background: #fbf9f3;
+  background: #1c1e21;
   border: 1px solid var(--field-border);
   border-radius: 3px;
 }
 :root .room .code-titlebar,
 :root .room .execution-toolbar {
-  color: #ded8cc;
-  background: #34362f;
-  border-color: #24251f;
+  color: #d7dadd;
+  background: #191b1e;
+  border-color: #35393c;
 }
 :root .room .file-tab {
-  background: #41433a;
-  color: #eee9de;
+  background: #26292c;
+  color: #0a0b0c;
 }
 :root .room .run-button {
-  color: #f5f1e6;
-  background: #51634b;
+  color: #08170c;
+  background: #50ef96;
   border-radius: 3px;
 }
 :root .room .messages > div,
@@ -431,10 +211,10 @@ a {
   border-radius: 3px;
 }
 :root .room .messages > .user {
-  background: #e5eadf;
+  background: #152b20;
 }
 :root .room .ide-splitter {
-  background: #cfc7b7;
+  background: #303336;
 }
 
 /* Review and standalone companion use the same paper stock. */
@@ -476,33 +256,34 @@ a {
 }
 
 :root body .guide-wordmark {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font:
-    bold italic 32px/1 Georgia,
-    serif;
-  letter-spacing: -0.065em;
-  text-transform: none;
-  color: #213e33;
+    650 27px/1 var(--font-geist-sans),
+    sans-serif;
+  letter-spacing: -0.06em;
+  color: #f5f6f7;
 }
 :root body .room .guide-wordmark {
-  font-size: 26px;
+  font-size: 23px;
 }
 :root:root
   body
   main
   :is(select, input[type="text"], input:not([type]), textarea) {
-  color-scheme: light;
-  color: #243b30;
-  background-color: #fffdf6;
-  -webkit-text-fill-color: #243b30;
+  color-scheme: dark;
+  color: #e8ebed;
+  background-color: #17191b;
+  -webkit-text-fill-color: #e8ebed;
 }
 :root:root body main :is(input, textarea)::placeholder {
-  color: #676859;
-  -webkit-text-fill-color: #676859;
+  color: #91979c;
+  -webkit-text-fill-color: #91979c;
 }
 :root:root body main select option {
-  background: #fffdf6;
-  color: #243b30;
+  background: #17191b;
+  color: #e8ebed;
 }
 :root:root
   body
@@ -514,5 +295,5 @@ a {
     .sam-presence strong,
     .ide-session-controls > details > summary
   ) {
-  color: #35483c;
+  color: #e2e5e7;
 }
