@@ -18,7 +18,6 @@ export async function readGuide(file: File) {
   pdf.GlobalWorkerOptions.workerSrc = "/_pdf/pdf.worker.min.mjs";
   const task = pdf.getDocument({
     data: await file.arrayBuffer(),
-    isEvalSupported: false,
     useSystemFonts: true,
   });
   try {

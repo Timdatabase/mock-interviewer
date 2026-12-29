@@ -68,6 +68,7 @@ function InterviewSession({
   initialSeen = [],
   initialError = "",
 }: InterviewerProps) {
+  const fromPlan = initialQuestion?.id.startsWith("custom-prep-");
   const voice = useElevenLabsProvider();
   const aiMode = config.interviewType === "ai-assisted";
   const steps = aiMode
@@ -505,7 +506,10 @@ function InterviewSession({
     return (
       <main className={`shell review-page ${styles.review}`}>
         <header className="brand">
-          <Link href="/" aria-label="Signal home">
+          <Link
+            href={fromPlan ? "/#prep" : "/"}
+            aria-label={fromPlan ? "Return to prep plan" : "Signal home"}
+          >
             <SignalLogo />
           </Link>
           <span>SESSION REVIEW</span>
@@ -550,7 +554,11 @@ function InterviewSession({
                 Session record
               </button>
             </nav>
-            <Link href="/">Start a new interview ↗</Link>
+            {fromPlan ? (
+              <Link href="/#prep">Return to prep plan ↗</Link>
+            ) : (
+              <Link href="/">Start a new interview ↗</Link>
+            )}
           </aside>
           <section className={styles.sheet} hidden={!showRecord}>
             <h2>Session record</h2>
@@ -719,7 +727,10 @@ function InterviewSession({
     >
       <header className="interview-header">
         <div className="brand">
-          <Link href="/" aria-label="Signal home">
+          <Link
+            href={fromPlan ? "/#prep" : "/"}
+            aria-label={fromPlan ? "Return to prep plan" : "Signal home"}
+          >
             <SignalLogo />
           </Link>
           <span>

@@ -1,3 +1,4 @@
+import PrepRoom from "@/components/PrepRoom";
 import { randomInt } from "node:crypto";
 import { matchingQuestions, publicQuestion } from "@/lib/interview/questions";
 import Interviewer from "@/components/Interviewer";
@@ -7,6 +8,7 @@ export default async function InterviewPage({ searchParams }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
     const params = await searchParams;
+    if (typeof params.prep === "string") return <PrepRoom key={params.prep} slot={params.prep} />;
     const raw = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === 'string'));
     const result = configSchema.safeParse({ ...raw, tags: typeof raw.tags === 'string' ? raw.tags.split(',').filter(Boolean) : [], avoidRecent: Array.isArray(params.avoidRecent) ? params.avoidRecent.includes('true') : params.avoidRecent !== 'false' });
     if (!result.success)
