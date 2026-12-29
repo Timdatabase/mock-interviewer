@@ -449,7 +449,7 @@ function InterviewSession({
     setStartedAt(Date.now());
     markPracticed(question.id);
   }
-  async function startVoice() {
+  async function startVoice(demo = false) {
     if (!question) return;
     setStarting(true);
     setStartupFailed(false);
@@ -457,9 +457,10 @@ function InterviewSession({
     setError("");
     try {
       await voice.start(
-        `${interviewerSystemPrompt}\nYou are Sam. Run a ${config.duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
-        buildInterviewOpening(config),
+        `${interviewerSystemPrompt}\nYou are Sam. Run a ${demo ? 5 : config.duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
+        buildInterviewOpening(demo ? { ...config, duration: 5 } : config),
         !handsFree,
+        demo,
       );
       setWriting(false);
       if (!startedAt) beginPractice();
@@ -803,10 +804,22 @@ function InterviewSession({
           </div>
           <div className="ide-session-controls">
             {voice.status !== "connected" ? (
-              <Account>
+              <Account
+                trial={
+                  <button
+                    type="button"
+                    disabled={
+                      !question || starting || voice.status === "connecting"
+                    }
+                    onClick={() => startVoice(true)}
+                  >
+                    {starting ? "Connecting…" : "Try Sam · 5 min"}
+                  </button>
+                }
+              >
                 <button
                   className="primary"
-                  onClick={startVoice}
+                  onClick={() => startVoice()}
                   disabled={
                     !question || starting || voice.status === "connecting"
                   }
@@ -1508,7 +1521,9 @@ function InterviewSession({
                       (voice.status === "connected" && !notes.trim())
                     }
                     onClick={
-                      voice.status === "connected" ? sendApproach : startVoice
+                      voice.status === "connected"
+                        ? sendApproach
+                        : () => startVoice()
                     }
                   >
                     {starting

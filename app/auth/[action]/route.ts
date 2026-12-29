@@ -1,3 +1,4 @@
+import { demoEnabled } from "@/lib/voice/demo";
 import { admin, betaCapacity } from "@/lib/account/membership";
 import { usingInvites, invitation, inviteCookie } from "@/lib/account/invites";
 import { cookies } from "next/headers";
@@ -29,7 +30,11 @@ export async function GET(request: Request, context: Context) {
     try {
       const account = await identity();
       return Response.json(
-        { state: account.state, invite: "invite" in account && account.invite },
+        {
+          state: account.state,
+          demo: demoEnabled(),
+          invite: "invite" in account && account.invite,
+        },
         { headers },
       );
     } catch {

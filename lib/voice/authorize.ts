@@ -5,9 +5,10 @@ function failure(error: string, status = 502) {
   );
 }
 
-export async function authorizeVoice() {
+export async function authorizeVoice(demoAgent?: string) {
   const key = process.env.ELEVENLABS_API_KEY?.trim();
-  const agentId = process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID?.trim();
+  const agentId =
+    demoAgent ?? process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID?.trim();
   if (!key || !agentId) {
     return failure(
       "Voice needs ELEVENLABS_API_KEY and NEXT_PUBLIC_ELEVENLABS_AGENT_ID in .env.local. You can still practice without voice.",

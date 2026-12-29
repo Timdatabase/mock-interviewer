@@ -51,7 +51,12 @@ export function useElevenLabsProvider(
   }, [status]);
 
   const start = useCallback(
-    async (prompt: string, firstMessage: string, startMuted = false) => {
+    async (
+      prompt: string,
+      firstMessage: string,
+      startMuted = false,
+      demo = false,
+    ) => {
       if (pending.current || session.current)
         throw new Error("A voice session is already starting or connected.");
       const supportError = microphoneSupportError(
@@ -69,10 +74,13 @@ export function useElevenLabsProvider(
       setIsSpeaking(false);
       setIsMuted(false);
       try {
-        const response = await fetch("/api/voice/session", {
-          method: "POST",
-          signal: AbortSignal.timeout(15000),
-        });
+        const response = await fetch(
+          demo ? "/api/voice/session?demo=1" : "/api/voice/session",
+          {
+            method: "POST",
+            signal: AbortSignal.timeout(15000),
+          },
+        );
         const data = await response.json();
         if (!response.ok)
           throw new Error(data.error || "Voice authorization failed.");

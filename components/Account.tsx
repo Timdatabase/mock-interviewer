@@ -5,8 +5,15 @@ import styles from "./Account.module.css";
 
 type State =
   "guest" | "member" | "waiting" | "local" | "unavailable" | "loading";
-export function Account({ children }: { children?: React.ReactNode }) {
+export function Account({
+  children,
+  trial,
+}: {
+  children?: React.ReactNode;
+  trial?: React.ReactNode;
+}) {
   const [state, setState] = useState<State>("loading");
+  const [demo, setDemo] = useState(false);
   const [invite, setInvite] = useState(false);
   const [next, setNext] = useState("/");
   const [error, setError] = useState("");
@@ -23,6 +30,7 @@ export function Account({ children }: { children?: React.ReactNode }) {
           history.replaceState(history.state, "", url);
         }
         setNext(url.pathname + url.search);
+        setDemo(data.demo === true);
         setInvite(data.invite === true);
         setState(data.state);
       })
@@ -44,12 +52,12 @@ export function Account({ children }: { children?: React.ReactNode }) {
     return <>{children}</>;
   if (state === "loading")
     return children ? <span role="status">Checking access…</span> : null;
+  if (demo && trial && (state === "guest" || state === "waiting"))
+    return <div className={styles.account}>{trial}</div>;
   return (
     <div className={styles.account}>
       {error && <span role="alert">{error}</span>}
-      {state === "waiting" && (
-        <span>This account isn’t on the beta list yet.</span>
-      )}
+      {state === "waiting" && <a href="/plans">Join beta</a>}
       {state === "unavailable" ? (
         <span>Sign-in unavailable</span>
       ) : state === "guest" && invite ? (
