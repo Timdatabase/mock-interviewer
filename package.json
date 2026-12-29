@@ -13,7 +13,8 @@
     "prebuild": "node scripts/prepare-pdf.mjs && node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs && npm run package:chrome",
     "test:assistant": "node scripts/test-assistant.mjs",
     "package:chrome": "node scripts/package-chrome.mjs",
-    "test:beta": "node scripts/test-beta.mjs"
+    "test:beta": "node scripts/test-beta.mjs",
+    "test:prep": "node scripts/test-prep.mjs"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.20.0",
