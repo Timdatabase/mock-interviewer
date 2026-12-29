@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadPlan, type PrepSession } from "@/lib/prep/session";
 import { schedule } from "@/lib/prep/plan";
@@ -20,7 +21,7 @@ export default function PrepRoom({ slot }: { slot: string }) {
     return (
       <main className="shell">
         <p>This practice session needs a plan in this tab.</p>
-        <a href="/#prep">Return to prep →</a>
+        <Link href="/#prep">Return to prep →</Link>
       </main>
     );
   const drill = plan.drills[round.index];

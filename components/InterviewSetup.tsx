@@ -1,4 +1,5 @@
 "use client";
+import dynamic from "next/dynamic";
 import { Account } from "./Account";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
@@ -27,6 +28,7 @@ import {
 } from "@/lib/interview/config";
 import styles from "./Guide.module.css";
 import SessionPreview from "./SessionPreview";
+const PrepPlanner = dynamic(() => import("./PrepPlanner"), { ssr: false });
 const allFormats = [
   {
     value: "technical",
@@ -82,10 +84,15 @@ export default function InterviewSetup({
           <a
             href="#"
             aria-current={
-              page !== "preview" && page !== "chrome" ? "page" : undefined
+              page !== "prep" && page !== "preview" && page !== "chrome"
+                ? "page"
+                : undefined
             }
           >
             Practice
+          </a>
+          <a href="#prep" aria-current={page === "prep" ? "page" : undefined}>
+            Prep<span className={styles.long}> plan</span>
           </a>
           <a
             href="#preview"
@@ -107,7 +114,9 @@ export default function InterviewSetup({
           <Account />
         </div>
       </header>
-      {page === "chrome" ? (
+      {page === "prep" ? (
+        <PrepPlanner aiAvailable={codingPartner} />
+      ) : page === "chrome" ? (
         <section className={styles.setup}>
           <a href="#" className={styles.back}>
             ← All formats
@@ -231,7 +240,12 @@ function Setup({
         <h1>
           Set up your interview<span>.</span>
         </h1>
-        <p>Choose a format and customize your practice session.</p>
+        <p>
+          Choose a format or{" "}
+          <a className={styles.back} href="#prep">
+            build a plan from your prep guide →
+          </a>
+        </p>
       </div>
       <Form action="/interview" className={styles.studio}>
         <div className={styles.controls}>

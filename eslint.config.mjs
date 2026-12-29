@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "public/_python/**",
     "public/_ocr/**",
+    "public/_pdf/**",
   ]),
 ]);
 
