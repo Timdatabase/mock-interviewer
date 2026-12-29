@@ -36,6 +36,7 @@ export default function PrepRoom({ slot }: { slot: string }) {
   return (
     <Interviewer
       config={config}
+      prepFollowUp={drill.followUp}
       initialQuestion={{ ...question, title: drill.title }}
       initialTotal={1}
       initialSeen={[question.id]}

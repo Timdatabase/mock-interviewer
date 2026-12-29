@@ -55,6 +55,7 @@ function recentQuestions(): string[] {
 }
 
 interface InterviewerProps {
+  prepFollowUp?: string;
   config: SessionConfig;
   initialQuestion?: PublicQuestion;
   initialTotal?: number;
@@ -62,6 +63,7 @@ interface InterviewerProps {
   initialError?: string;
 }
 function InterviewSession({
+  prepFollowUp,
   config,
   initialQuestion,
   initialTotal = 0,
@@ -69,7 +71,10 @@ function InterviewSession({
   initialError = "",
 }: InterviewerProps) {
   const fromPlan = initialQuestion?.id.startsWith("custom-prep-");
-  const voice = useElevenLabsProvider();
+  const voice = useElevenLabsProvider(true);
+  const notesField = useRef<HTMLTextAreaElement>(null);
+  const [writing, setWriting] = useState(false);
+  const [startupFailed, setStartupFailed] = useState(false);
   const aiMode = config.interviewType === "ai-assisted";
   const steps = aiMode
     ? ["Clarify", "Delegate", "Verify", "Debrief"]
@@ -338,6 +343,7 @@ function InterviewSession({
         { question: question.title, notes, code },
       ]);
     setQuestion(next);
+    setWriting(false);
     setTotal(total);
     setSeen((previous) => [...previous, next.id]);
     const nextCode = starterFor(language, next);
@@ -446,6 +452,8 @@ function InterviewSession({
   async function startVoice() {
     if (!question) return;
     setStarting(true);
+    setStartupFailed(false);
+    setDismissedVoiceError("");
     setError("");
     try {
       await voice.start(
@@ -453,8 +461,10 @@ function InterviewSession({
         buildInterviewOpening(config),
         !handsFree,
       );
+      setWriting(false);
       if (!startedAt) beginPractice();
     } catch (e) {
+      setStartupFailed(true);
       setError(e instanceof Error ? e.message : "Unable to start voice.");
     } finally {
       setStarting(false);
@@ -1140,6 +1150,26 @@ function InterviewSession({
         {bannerError && (
           <p className="alert" role="alert">
             {bannerError}
+            {question &&
+              voice.status === "disconnected" &&
+              (startupFailed || (!error && voice.error)) && (
+                <button
+                  className={styles.writeInstead}
+                  type="button"
+                  onClick={() => {
+                    setWriting(true);
+                    setStartupFailed(false);
+                    setError("");
+                    setDismissedVoiceError(voice.error || "");
+                    setMobileProblemOpen(false);
+                    setWorkTab("approach");
+                    if (!startedAt) beginPractice();
+                    requestAnimationFrame(() => notesField.current?.focus());
+                  }}
+                >
+                  Continue in writing →
+                </button>
+              )}
             <button
               type="button"
               aria-label="Dismiss error"
@@ -1433,7 +1463,20 @@ function InterviewSession({
                   {config.interviewType === "behavioral"
                     ? "Your story · situation, task, action, result"
                     : "Approach & notes"}
+                  {writing && (
+                    <span className={styles.followUp}>
+                      Written follow-up ·{" "}
+                      {question?.id === initialQuestion?.id && prepFollowUp
+                        ? prepFollowUp
+                        : config.interviewType === "behavioral"
+                          ? "What did you personally change, and how did you measure the result?"
+                          : config.interviewType === "system-design"
+                            ? "Which component fails first at ten times the load, and how would you recover?"
+                            : "Trace your solution on a tricky input. What are its time and space costs?"}
+                    </span>
+                  )}
                   <textarea
+                    ref={notesField}
                     rows={4}
                     value={notes}
                     aria-label="Your approach"
@@ -1452,7 +1495,9 @@ function InterviewSession({
                       ? "✓ Approach sent"
                       : notes.trim()
                         ? "Draft · not sent"
-                        : "Write your reasoning, then send it to Sam."}
+                        : writing
+                          ? "Use your notes to answer."
+                          : "Write your reasoning, then send it to Sam."}
                   </span>
                   <button
                     type="button"
@@ -1478,8 +1523,7 @@ function InterviewSession({
                 className="ask-sam"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  if (message.trim()) {
-                    askSam(message);
+                  if (message.trim() && askSam(message)) {
                     setMessage("");
                   }
                 }}

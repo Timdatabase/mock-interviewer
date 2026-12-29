@@ -8,7 +8,9 @@ import type {
   VoiceConnectionStatus,
 } from "./types";
 
-export function useElevenLabsProvider(): VoiceProvider {
+export function useElevenLabsProvider(
+  preserveTranscript = false,
+): VoiceProvider {
   const session = useRef<VoiceConversation | null>(null);
   const generation = useRef(0);
   const pending = useRef(false);
@@ -62,7 +64,7 @@ export function useElevenLabsProvider(): VoiceProvider {
       pending.current = true;
       setError(undefined);
       setStatus("connecting");
-      setTranscript([]);
+      if (!preserveTranscript) setTranscript([]);
       setHasAudio(false);
       setIsSpeaking(false);
       setIsMuted(false);
@@ -110,13 +112,12 @@ export function useElevenLabsProvider(): VoiceProvider {
           },
           onDisconnect: (details) => {
             if (!current()) return;
+            generation.current++;
             session.current = null;
             setStatus("disconnected");
             setIsSpeaking(false);
-            if (details.reason === "error")
-              setError(
-                "Sam disconnected unexpectedly. Check the agent settings and try reconnecting.",
-              );
+            if (details.reason !== "user")
+              setError("Sam disconnected. Your workspace is still open.");
           },
         });
         if (!current()) {
@@ -142,7 +143,7 @@ export function useElevenLabsProvider(): VoiceProvider {
         pending.current = false;
       }
     },
-    [],
+    [preserveTranscript],
   );
   const end = useCallback(async () => {
     const active = session.current;

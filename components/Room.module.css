@@ -456,3 +456,22 @@
   border-color: #363a3c;
   color: #a4ada9;
 }
+:global(:root) body .desk:global(.room) button.writeInstead {
+  position: static;
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 6px 0;
+  color: inherit;
+}
+.followUp {
+  display: block;
+  margin: 8px 0;
+  font:
+    14px/1.5 var(--font-geist-sans),
+    sans-serif;
+  color: var(--signal-green);
+  text-transform: none;
+  letter-spacing: normal;
+}
