@@ -20,6 +20,7 @@ export interface VoiceProvider {
     firstMessage: string,
     startMuted?: boolean,
     demo?: boolean,
+    textOnly?: boolean,
   ) => Promise<void>;
   sendMessage: (text: string) => void;
   sendContext: (text: string) => void;

@@ -22,7 +22,9 @@ test("voice authorization reports permission failures, protects credentials, and
         },
       }).outputText,
     );
-    const { authorizeVoice: POST } = await import(pathToFileURL(join(directory, "route.mjs")));
+    const { authorizeVoice: POST } = await import(
+      pathToFileURL(join(directory, "route.mjs"))
+    );
     process.env.ELEVENLABS_API_KEY = " sk_dummy_private_value ";
     process.env.NEXT_PUBLIC_ELEVENLABS_AGENT_ID = " agent_dummy ";
     for (const [status, code, expected] of [
@@ -166,7 +168,7 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
   try {
     await writeFile(
       join(directory, "sdk.mjs"),
-      "export const VoiceConversation = { startSession: null };",
+      "export const Conversation = { startSession: null };",
     );
     const sdk = await import(pathToFileURL(join(directory, "sdk.mjs")));
     const microphone = ts.transpileModule(
@@ -219,7 +221,7 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
     }
     renderToString(React.createElement(Probe));
     let rejectHandshake;
-    sdk.VoiceConversation.startSession = () =>
+    sdk.Conversation.startSession = () =>
       new Promise((_resolve, reject) => {
         rejectHandshake = reject;
       });
@@ -236,7 +238,7 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
     const context = [];
     const volumes = [];
     let ended = false;
-    sdk.VoiceConversation.startSession = async (options) => {
+    sdk.Conversation.startSession = async (options) => {
       assert.equal(options.textOnly, false);
       assert.equal(options.connectionType, "websocket");
       assert.equal(options.overrides.agent.firstMessage, "Hi, I am Sam");
@@ -258,6 +260,21 @@ test("voice startup awaits the real handshake, surfaces rejection, and sends can
     assert.deepEqual(volumes, [1]);
     await voice.end();
     assert(ended);
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: {},
+    });
+    sdk.Conversation.startSession = async (options) => {
+      assert.equal(options.textOnly, true);
+      return {
+        sendUserMessage: (text) => messages.push(text),
+        async endSession() {},
+      };
+    };
+    await voice.start("Interview prompt", "Hi", false, false, true);
+    voice.sendMessage("Any constraints?");
+    assert.equal(messages.at(-1), "Any constraints?");
+    await voice.end();
     assert.throws(() => voice.sendMessage("late"), /Connect Sam/);
   } finally {
     globalThis.fetch = originalFetch;

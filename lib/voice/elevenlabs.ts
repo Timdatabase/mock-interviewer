@@ -1,5 +1,5 @@
 "use client";
-import { VoiceConversation } from "@elevenlabs/react";
+import { Conversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { microphoneSupportError, microphoneStartupError } from "./microphone";
 import type {
@@ -11,7 +11,7 @@ import type {
 export function useElevenLabsProvider(
   preserveTranscript = false,
 ): VoiceProvider {
-  const session = useRef<VoiceConversation | null>(null);
+  const session = useRef<Conversation | null>(null);
   const generation = useRef(0);
   const pending = useRef(false);
   const messageId = useRef(0);
@@ -36,7 +36,7 @@ export function useElevenLabsProvider(
     [],
   );
   useEffect(() => {
-    if (status !== "connected") return;
+    if (status !== "connected" || session.current?.type === "text") return;
     const timer = setInterval(() => {
       try {
         setLevels({
@@ -56,6 +56,7 @@ export function useElevenLabsProvider(
       firstMessage: string,
       startMuted = false,
       demo = false,
+      textOnly = false,
     ) => {
       if (pending.current || session.current)
         throw new Error("A voice session is already starting or connected.");
@@ -63,7 +64,7 @@ export function useElevenLabsProvider(
         window.isSecureContext,
         typeof navigator.mediaDevices?.getUserMedia === "function",
       );
-      if (supportError) throw new Error(supportError);
+      if (!textOnly && supportError) throw new Error(supportError);
       const attempt = ++generation.current;
       const current = () => generation.current === attempt;
       pending.current = true;
@@ -86,10 +87,10 @@ export function useElevenLabsProvider(
           throw new Error(data.error || "Voice authorization failed.");
         // Use the client's real promise. This installed React hook's startSession
         // is fire-and-forget, so awaiting it cannot catch a rejected connection.
-        const connected = await VoiceConversation.startSession({
+        const connected = await Conversation.startSession({
           signedUrl: data.signedUrl,
           connectionType: "websocket",
-          textOnly: false,
+          textOnly,
           overrides: { agent: { prompt: { prompt }, firstMessage } },
           onStatusChange: ({ status }) => {
             if (current() && status === "connecting") setStatus("connecting");
@@ -133,11 +134,11 @@ export function useElevenLabsProvider(
           throw new Error("Voice startup was cancelled.");
         }
         session.current = connected;
-        if (startMuted) connected.setMicMuted(true);
+        if (!textOnly && startMuted) connected.setMicMuted(true);
         muted.current = startMuted;
         lastSpeech.current = 0;
         setIsMuted(startMuted);
-        connected.setVolume({ volume: 1 });
+        if (!textOnly) connected.setVolume({ volume: 1 });
         setVolume(1);
         setStatus("connected");
       } catch (failure) {

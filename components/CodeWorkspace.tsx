@@ -1,4 +1,5 @@
 "use client";
+import styles from "./Cases.module.css";
 import dynamic from "next/dynamic";
 import PaneDivider from "./PaneDivider";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -26,8 +27,6 @@ export default function CodeWorkspace({
   onCursor,
   onRun,
   onAsk,
-  voiceConnected,
-  compactTests = false,
 }: {
   question: PublicQuestion;
   language: CodeLanguage;
@@ -36,17 +35,63 @@ export default function CodeWorkspace({
   onChange: (code: string) => void;
   onCursor: (line: number) => void;
   onRun: (run: RunRecord) => void;
-  onAsk: (message: string) => void;
-  voiceConnected: boolean;
-  compactTests?: boolean;
+  onAsk: () => void;
 }) {
-  const [consoleOpen, setConsoleOpen] = useState(!compactTests);
-  const [tab, setTab] = useState<"tests" | "output" | "errors">("tests");
-  const [consoleSize, setConsoleSize] = useState(28);
+  const [consoleOpen, setConsoleOpen] = useState(true);
+  const [tab, setTab] = useState<"tests" | "output">("tests");
+  const [consoleSize, setConsoleSize] = useState(41);
   const panelElement = useRef<HTMLElement>(null);
-  const [tests, setTests] = useState(
-    JSON.stringify(question.testCases, null, 2),
-  );
+  const params =
+    question.starterCode
+      .match(/function solve\(([^)]*)\)/)?.[1]
+      ?.split(",")
+      .map((p) => p.trim()) ?? [];
+  const initial = () =>
+    question.testCases.map((t) => ({
+      name: t.name,
+      fields: [...t.args, t.expected].map((v) => JSON.stringify(v)),
+    }));
+  const [tests, setTests] = useState(initial);
+  const [selected, select] = useState(0);
+  const current = tests[selected];
+  function edit(next: typeof tests, index = selected) {
+    setTests(next);
+    select(index);
+    setRun(undefined);
+    setError("");
+    setTab("tests");
+  }
+  function fieldName(i: number, n: number) {
+    return i === n - 1
+      ? "Expected"
+      : params[i] && !params[i].startsWith("...")
+        ? params[i]
+        : "Argument " + (i + 1);
+  }
+  function parse() {
+    if (!tests.length) throw Error("Add a case before running tests.");
+    return parseTests(
+      JSON.stringify(
+        tests.map(({ fields, name }, index) => {
+          const args = fields.map((value, i) => {
+            try {
+              return JSON.parse(value);
+            } catch {
+              select(index);
+              throw Error(
+                "Case " +
+                  (index + 1) +
+                  " · " +
+                  fieldName(i, fields.length) +
+                  ' needs a value like 2, [1,2] or "hello".',
+              );
+            }
+          });
+          return { name, expected: args.pop(), args };
+        }),
+      ),
+    );
+  }
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<RunRecord>();
   const [error, setError] = useState("");
@@ -64,7 +109,8 @@ export default function CodeWorkspace({
     setError("");
     setConsoleOpen(true);
     try {
-      const parsed = parseTests(tests);
+      setRun(undefined);
+      const parsed = parse();
       setRunning(true);
       setTab("output");
       const task = startRun({
@@ -78,10 +124,16 @@ export default function CodeWorkspace({
       if (!mounted.current) return;
       const record = { questionId: question.id, language, code, result };
       setRun(record);
-      if (result.error) setTab("errors");
+      select(
+        Math.max(
+          0,
+          result.cases.findIndex((t) => !t.passed),
+        ),
+      );
+      setTab("output");
       onRun(record);
     } catch (failure) {
-      setTab("errors");
+      setTab("tests");
       setError(
         failure instanceof Error ? failure.message : "Unable to run code.",
       );
@@ -90,23 +142,25 @@ export default function CodeWorkspace({
       if (mounted.current) setRunning(false);
     }
   }
+  const result = run?.result;
+  const item = result?.cases[selected];
+  const file = languages.find((l) => l.id === language)?.file;
   const passed = run?.result.cases.filter((test) => test.passed).length ?? 0;
   return (
     <section
       className={`coding-panel ${consoleOpen ? "" : "console-collapsed"}`}
+      onKeyDownCapture={(event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          void executeCode();
+        }
+      }}
       ref={panelElement}
       style={{ "--console-size": `${consoleSize}%` } as CSSProperties}
     >
       <div className="code-titlebar">
         <div className="file-tab">
-          <span>
-            {language === "python"
-              ? "PY"
-              : language === "typescript"
-                ? "TS"
-                : "JS"}
-          </span>{" "}
-          {languages.find((item) => item.id === language)?.file}
+          <span>{file?.split(".").pop()?.toUpperCase()}</span> {file}
         </div>
         <label className="language-select">
           <span className="sr-only">Programming language</span>
@@ -133,20 +187,20 @@ export default function CodeWorkspace({
               ■ Stop
             </button>
           ) : (
-            <button className="run-button" onClick={executeCode}>
+            <button
+              className="run-button"
+              title="Run tests (⌘ / Ctrl + Enter)"
+              onClick={executeCode}
+            >
               ▶ Run tests
             </button>
           )}
           <button
             className="discuss-button"
-            disabled={!voiceConnected || running}
-            onClick={() =>
-              onAsk(
-                "Review my current solution and the latest test run. Ask me one useful follow-up about a bug, edge case, or complexity. Do not give me the solution.",
-              )
-            }
+            disabled={running}
+            onClick={onAsk}
           >
-            Discuss with Sam ↗
+            Sam chat ↗
           </button>
         </div>
       </div>
@@ -189,7 +243,7 @@ export default function CodeWorkspace({
               setConsoleOpen(true);
             }}
           >
-            Test cases <span>{question.testCases.length || "Custom"}</span>
+            Test cases
           </button>
           <button
             aria-pressed={tab === "output"}
@@ -198,177 +252,208 @@ export default function CodeWorkspace({
               setConsoleOpen(true);
             }}
           >
-            Output{" "}
-            {run && (
+            Results{" "}
+            {result && !result.error && (
               <span
                 className={
-                  passed === run.result.cases.length && !run.result.error
-                    ? "success-text"
-                    : "failure-text"
+                  passed === tests.length ? "success-text" : "failure-text"
                 }
               >
-                {passed}/{run.result.cases.length}
+                {passed}/{tests.length}
               </span>
             )}
           </button>
           <button
-            aria-pressed={tab === "errors"}
-            onClick={() => {
-              setTab("errors");
-              setConsoleOpen(true);
-            }}
-          >
-            Errors{" "}
-            <span>
-              {(error ? 1 : 0) +
-                (run?.result.error ? 1 : 0) +
-                (run?.result.cases.filter((test) => test.error).length ?? 0)}
-            </span>
-          </button>
-          <button
-            type="button"
             className="console-toggle"
-            aria-label={
-              consoleOpen
-                ? "Collapse tests and output"
-                : "Expand tests and output"
-            }
             aria-expanded={consoleOpen}
             onClick={() => setConsoleOpen(!consoleOpen)}
           >
             {consoleOpen ? "⌄ Hide" : "⌃ Show"}
           </button>
-          <span className="output-help">
-            Visible tests only · not a complete correctness proof
-          </span>
         </div>
-        {tab === "tests" ? (
-          <div className="test-editor">
-            <label htmlFor="test-input">Edit or add tests · JSON array</label>
-            <textarea
-              id="test-input"
-              spellCheck={false}
-              value={tests}
-              onChange={(event) => setTests(event.target.value)}
-              rows={8}
-              maxLength={50000}
-            />
-            <p>
-              Each case:{" "}
-              <code>{'{"name":"Example","args":[4],"expected":5}'}</code>.
-              Values in <code>args</code> become separate arguments to{" "}
-              <code>solve</code>.
-            </p>
-          </div>
-        ) : tab === "errors" ? (
-          <div
-            className="run-output error-output"
-            role="status"
-            aria-live="polite"
-          >
-            {error && <pre className="failure-text">{error}</pre>}
-            {run?.result.error && (
-              <pre className="failure-text">{run.result.error}</pre>
+        {consoleOpen && (
+          <div className={styles.body} key={tab}>
+            {error && (
+              <p role="alert" className="failure-text">
+                {error}
+              </p>
             )}
-            {run?.result.cases
-              .filter((test) => test.error)
-              .map((test, index) => (
-                <div key={index}>
-                  <h3>{test.name}</h3>
-                  <pre className="failure-text">{test.error}</pre>
-                </div>
-              ))}
-            {!error &&
-              !run?.result.error &&
-              !run?.result.cases.some((test) => test.error) && (
-                <p className="run-empty">
-                  No runtime errors
-                  {run
-                    ? " in the latest run."
-                    : " yet. Run your code to check."}
-                </p>
-              )}
-          </div>
-        ) : (
-          <div className="run-output" role="status" aria-live="polite">
-            {running ? (
-              <div className="run-empty">
-                <span className="running-dot" /> Running your code in a fresh
-                sandbox…
-              </div>
-            ) : run ? (
-              <>
-                {(run.code !== code || run.language !== language) && (
-                  <p className="stale-run">
-                    Code has changed since this run. Run again for current
-                    results.
-                  </p>
-                )}
-                <div className="run-summary">
-                  <strong
-                    className={
-                      passed === run.result.cases.length && !run.result.error
-                        ? "success-text"
-                        : "failure-text"
-                    }
-                  >
-                    {run.result.error
-                      ? "Run incomplete"
-                      : `${passed} of ${run.result.cases.length} tests passed`}
-                  </strong>
-                  <span>{run.result.durationMs} ms</span>
-                </div>
-                {run.result.error && (
-                  <pre className="failure-text">{run.result.error}</pre>
-                )}
-                {run.result.cases.map((test, index) => (
-                  <details
-                    className="test-result"
-                    key={index}
-                    open={!test.passed}
-                  >
-                    <summary>
-                      <span
+            {tab === "output" && (
+              <div role="status">
+                {running ? (
+                  "Running tests…"
+                ) : !result ? (
+                  "Run tests to compare your output with each expected value."
+                ) : (
+                  <>
+                    {(run?.code !== code || run.language !== language) && (
+                      <p>Solution changed. Run again for current results.</p>
+                    )}
+                    {result.error ? (
+                      <pre className="failure-text">{result.error}</pre>
+                    ) : (
+                      <strong
                         className={
-                          test.passed ? "success-text" : "failure-text"
+                          passed === tests.length
+                            ? "success-text"
+                            : "failure-text"
                         }
                       >
-                        {test.passed ? "✓" : "×"}
-                      </span>{" "}
-                      {test.name}
-                      <span>{test.passed ? "Passed" : "Failed"}</span>
-                    </summary>
-                    <div className="test-values">
-                      <div>
-                        <small>INPUT ARGUMENTS</small>
-                        <pre>{JSON.stringify(test.args)}</pre>
-                      </div>
-                      <div>
-                        <small>EXPECTED</small>
-                        <pre>{JSON.stringify(test.expected)}</pre>
-                      </div>
-                      <div>
-                        <small>ACTUAL</small>
-                        <pre>
-                          {test.error ||
-                            JSON.stringify(test.actual) ||
-                            "undefined"}
-                        </pre>
-                      </div>
+                        {passed} of {tests.length} tests passed ·{" "}
+                        {result.durationMs} ms
+                      </strong>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+            {(tab === "tests" || item) && (
+              <>
+                <div className={styles.row}>
+                  {tests.map((t, i) => (
+                    <button
+                      key={i}
+                      title={t.name}
+                      aria-pressed={i === selected}
+                      onClick={() => select(i)}
+                    >
+                      {result?.cases[i] && (
+                        <span
+                          className={
+                            result.cases[i].passed
+                              ? "success-text"
+                              : "failure-text"
+                          }
+                        >
+                          {result.cases[i].passed ? "✓ " : "× "}
+                        </span>
+                      )}
+                      Case {i + 1}
+                    </button>
+                  ))}
+                  {tab === "tests" && !running && (
+                    <>
+                      {tests.length < 30 && (
+                        <button
+                          title="Add test case"
+                          onClick={() =>
+                            edit(
+                              [
+                                ...tests,
+                                {
+                                  name: "Custom",
+                                  fields: current
+                                    ? [...current.fields]
+                                    : ["", ""],
+                                },
+                              ],
+                              tests.length,
+                            )
+                          }
+                        >
+                          + {tests.length ? "" : "Add case"}
+                        </button>
+                      )}
+                      {current && selected >= question.testCases.length && (
+                        <button
+                          onClick={() =>
+                            edit(
+                              tests.filter((_, i) => i !== selected),
+                              Math.max(0, selected - 1),
+                            )
+                          }
+                        >
+                          Remove
+                        </button>
+                      )}
+                      {JSON.stringify(initial()) !== JSON.stringify(tests) && (
+                        <button onClick={() => edit(initial(), 0)}>
+                          Reset
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+                {current && (
+                  <>
+                    <div className={styles.fields}>
+                      {current.fields.map((v, i) => (
+                        <label key={i}>
+                          {fieldName(i, current.fields.length)}
+                          {tab === "tests" ? (
+                            <input
+                              value={v}
+                              spellCheck={false}
+                              maxLength={50000}
+                              disabled={running}
+                              onChange={(e) =>
+                                edit(
+                                  tests.map((t, j) =>
+                                    j !== selected
+                                      ? t
+                                      : {
+                                          ...t,
+                                          fields: t.fields.map((x, k) =>
+                                            i === k ? e.target.value : x,
+                                          ),
+                                        },
+                                  ),
+                                )
+                              }
+                            />
+                          ) : (
+                            <pre>{v}</pre>
+                          )}
+                        </label>
+                      ))}
+                      {item && tab === "output" && (
+                        <label>
+                          Your output
+                          <pre
+                            className={
+                              item.passed ? "success-text" : "failure-text"
+                            }
+                          >
+                            {item.error ||
+                              JSON.stringify(item.actual) ||
+                              "undefined"}
+                          </pre>
+                        </label>
+                      )}
                     </div>
-                  </details>
-                ))}
-                {run.result.logs.length > 0 && (
-                  <div className="console-output">
-                    <small>CONSOLE</small>
-                    <pre>{run.result.logs.join("\n")}</pre>
-                  </div>
+                    {!question.testCases.length &&
+                      tab === "tests" &&
+                      !running && (
+                        <div className={styles.row}>
+                          {[1, -1].map((d) => (
+                            <button
+                              key={d}
+                              disabled={d < 0 && current.fields.length === 1}
+                              onClick={() => {
+                                const fields = current.fields.slice();
+                                if (d > 0) fields.splice(-1, 0, "");
+                                else fields.splice(-2, 1);
+                                edit(
+                                  tests.map((t, i) =>
+                                    i === selected ? { ...t, fields } : t,
+                                  ),
+                                );
+                              }}
+                            >
+                              {d > 0 ? "+" : "−"} argument
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                  </>
                 )}
               </>
-            ) : (
-              <div className="run-empty">
-                Run your code to see test results, errors, and console output.
-              </div>
+            )}
+            {tab === "output" && !!result?.logs.length && (
+              <pre>
+                Console{"\n"}
+                {result.logs.join("\n")}
+              </pre>
             )}
           </div>
         )}

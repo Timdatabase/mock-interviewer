@@ -71,6 +71,7 @@ function InterviewSession({
   initialError = "",
 }: InterviewerProps) {
   const fromPlan = initialQuestion?.id.startsWith("custom-prep-");
+  const [chatOnly, setChatOnly] = useState(false);
   const voice = useElevenLabsProvider(true);
   const notesField = useRef<HTMLTextAreaElement>(null);
   const [writing, setWriting] = useState(false);
@@ -165,7 +166,10 @@ function InterviewSession({
   const [hintIndex, setHintIndex] = useState(0);
   const [coachReply, setCoachReply] = useState("");
   const [handsFree, setHandsFree] = useState(true);
-  useMicShortcut(handsFree && voice.status === "connected", voice.toggleMute);
+  useMicShortcut(
+    !chatOnly && handsFree && voice.status === "connected",
+    voice.toggleMute,
+  );
   const busy = useRef(false);
   const transcriptPanel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -252,7 +256,7 @@ function InterviewSession({
   }
   function askSam(message: string, evidence = snapshot) {
     if (voice.status !== "connected") {
-      setError("Connect the voice interviewer to ask Sam.");
+      setError("Open Sam chat and start a session first.");
       return false;
     }
     try {
@@ -272,9 +276,9 @@ function InterviewSession({
     if (!hint || !question) return;
     if (!startedAt) beginPractice();
     const sent = voice.status === "connected" && askSam(hint.prompt);
-    const detail = sent ? "Requested a voice hint from Sam." : hint.fallback;
+    const detail = sent ? "Requested a hint from Sam." : hint.fallback;
     setHintIndex(hintIndex + 1);
-    setCoachReply(sent ? "Sam’s hint will play in the conversation." : detail);
+    setCoachReply(sent ? "Check Sam chat for the hint." : detail);
     setCheckpoints((previous) => [
       ...previous,
       { kind: "hint", label: hint.label, detail },
@@ -449,8 +453,9 @@ function InterviewSession({
     setStartedAt(Date.now());
     markPracticed(question.id);
   }
-  async function startVoice(demo = false) {
+  async function startVoice(demo = false, textOnly = false) {
     if (!question) return;
+    setChatOnly(textOnly);
     setStarting(true);
     setStartupFailed(false);
     setDismissedVoiceError("");
@@ -459,8 +464,9 @@ function InterviewSession({
       await voice.start(
         `${interviewerSystemPrompt}\nYou are Sam. Run a ${demo ? 5 : config.duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
         buildInterviewOpening(demo ? { ...config, duration: 5 } : config),
-        !handsFree,
+        !textOnly && !handsFree,
         demo,
+        textOnly,
       );
       setWriting(false);
       if (!startedAt) beginPractice();
@@ -501,9 +507,7 @@ function InterviewSession({
       ]);
       setWorkTab("conversation");
       setShowTranscript(true);
-      setNotice(
-        "Approach sent to Sam. His response will appear in Conversation and play through your speakers.",
-      );
+      setNotice("Approach sent to Sam. Open Sam chat to see the reply.");
     } catch (failure) {
       setError(
         failure instanceof Error
@@ -783,21 +787,25 @@ function InterviewSession({
                   {starting || voice.status === "connecting"
                     ? "Connecting…"
                     : voice.status === "connected"
-                      ? voice.isSpeaking
-                        ? "Speaking"
-                        : voice.isMuted
-                          ? "Mic muted"
-                          : "Listening"
+                      ? chatOnly
+                        ? "Chat connected"
+                        : voice.isSpeaking
+                          ? "Speaking"
+                          : voice.isMuted
+                            ? "Mic muted"
+                            : "Listening"
                       : "Ready when you are"}
                 </p>
                 <span className="presence-context">
                   {voice.status === "connected"
-                    ? voice.isMuted
-                      ? "Microphone muted · unmute when you’re ready"
-                      : voice.isSpeaking
-                        ? "Take your time. Your next idea is worth hearing."
-                        : "The floor is yours. Think out loud."
-                    : "Your space to think. Sam is ready to listen."}
+                    ? chatOnly
+                      ? "Type in Sam chat · mic off"
+                      : voice.isMuted
+                        ? "Microphone muted · unmute when you’re ready"
+                        : voice.isSpeaking
+                          ? "Take your time. Your next idea is worth hearing."
+                          : "The floor is yours. Think out loud."
+                    : "Open Sam chat to type or start voice to speak."}
                 </span>
               </div>
             </div>
@@ -824,9 +832,20 @@ function InterviewSession({
                     !question || starting || voice.status === "connecting"
                   }
                 >
-                  {starting ? "Connecting…" : "Connect Sam"}
+                  {starting ? "Connecting…" : "Start voice"}
                 </button>
               </Account>
+            ) : chatOnly ? (
+              <button
+                className="secondary"
+                onClick={() =>
+                  void voice
+                    .end()
+                    .catch(() => setError("Could not disconnect chat."))
+                }
+              >
+                End chat
+              </button>
             ) : (
               <>
                 {handsFree ? (
@@ -1416,9 +1435,10 @@ function InterviewSession({
                   onChange={changeCode}
                   onCursor={setCursorLine}
                   onRun={recordRun}
-                  onAsk={askSam}
-                  voiceConnected={voice.status === "connected"}
-                  compactTests
+                  onAsk={() => {
+                    setMobileProblemOpen(false);
+                    setWorkTab("conversation");
+                  }}
                 />
               )}
               {aiMode && (
@@ -1534,33 +1554,39 @@ function InterviewSession({
                   </button>
                 </div>
               </section>
-              <form
-                className="ask-sam"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (message.trim() && askSam(message)) {
-                    setMessage("");
-                  }
-                }}
-              >
-                <label className="sr-only" htmlFor="ask-sam">
-                  Ask the interviewer
-                </label>
-                <input
-                  id="ask-sam"
-                  value={message}
-                  maxLength={2000}
-                  onChange={(event) => setMessage(event.target.value)}
-                  placeholder="Ask Sam a question, or just speak…"
-                  disabled={voice.status !== "connected"}
-                />
-                <button
-                  className="primary"
-                  disabled={voice.status !== "connected" || !message.trim()}
+              {voice.status === "connected" && (
+                <form
+                  className="ask-sam"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (message.trim() && askSam(message)) {
+                      setMessage("");
+                    }
+                  }}
                 >
-                  Send ↗
-                </button>
-              </form>
+                  <label className="sr-only" htmlFor="ask-sam">
+                    Ask the interviewer
+                  </label>
+                  <input
+                    id="ask-sam"
+                    value={message}
+                    maxLength={2000}
+                    onChange={(event) => setMessage(event.target.value)}
+                    placeholder={
+                      chatOnly
+                        ? "Ask Sam a question…"
+                        : "Type a question or speak…"
+                    }
+                    disabled={voice.status !== "connected"}
+                  />
+                  <button
+                    className="primary"
+                    disabled={voice.status !== "connected" || !message.trim()}
+                  >
+                    Send ↗
+                  </button>
+                </form>
+              )}
             </>
           )}
           <section className="card transcript">
@@ -1588,11 +1614,47 @@ function InterviewSession({
                   ))
                 ) : (
                   <p className="fine">
-                    The transcript appears here during a voice interview.
+                    {voice.status === "connected"
+                      ? "Sam is connected. Send your first question below."
+                      : "Ask for a hint, clarify a constraint or discuss your code."}
                   </p>
                 )}
               </div>
             )}
+            {(showTranscript || workTab === "conversation") &&
+              voice.status !== "connected" && (
+                <div className="chat-start">
+                  <strong>Chat with Sam</strong>
+                  <p>
+                    Text only · no microphone needed. Uses one interview
+                    session. Beta access required.
+                  </p>
+                  {starting ? (
+                    <p role="status">Connecting to Sam…</p>
+                  ) : (
+                    <Account
+                      trial={
+                        <button
+                          className="primary"
+                          disabled={!question}
+                          onClick={() => startVoice(true, true)}
+                        >
+                          Try chat · 5 min
+                        </button>
+                      }
+                    >
+                      <button
+                        className="primary"
+                        disabled={!question}
+                        onClick={() => startVoice(false, true)}
+                      >
+                        Start chat
+                      </button>
+                    </Account>
+                  )}
+                  {error && <p role="alert">{error}</p>}
+                </div>
+              )}
           </section>
         </section>
       </div>

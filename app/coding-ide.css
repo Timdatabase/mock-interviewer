@@ -859,3 +859,32 @@
 .coach-review p {
   overflow-wrap: anywhere;
 }
+
+:root
+  .coding-ide.tab-conversation
+  .workspace:not(:has(> .ask-sam))
+  > .transcript {
+  bottom: 8px;
+}
+.chat-start {
+  padding: 16px;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  background: #ffffff07;
+  font-size: 14px;
+}
+.chat-start p {
+  color: #bbc7da;
+  line-height: 1.5;
+  margin: 8px 0 14px;
+  font-size: 13px;
+}
+.chat-start button.primary {
+  width: 100%;
+}
+:root .coding-ide .transcript:has(.chat-start) .messages:has(> p:only-child) {
+  flex: 0 0 auto;
+}
+:root .coding-ide .output-tabs button {
+  font-size: 12px;
+}

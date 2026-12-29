@@ -1,0 +1,62 @@
+.body {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #acbcd0;
+  overscroll-behavior: contain;
+}
+.row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 12px;
+}
+.body .row button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: #ffffff08;
+  color: #aebfd4;
+  font-size: 12px;
+}
+.body .row button:is([aria-pressed="true"], :hover) {
+  color: #ecf6ff;
+  background: #263647;
+  border-color: #465e78;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 12px;
+}
+.body .fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font: 12px system-ui;
+  color: #b3c5da;
+}
+.body .fields input,
+.body pre {
+  font: 13px/1.5 monospace;
+  padding: 9px 11px;
+  border: 1px solid #ffffff10;
+  border-radius: 7px;
+  background: #ffffff08;
+  color: #edf3ff;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.body .fields input:focus {
+  outline: 1px solid #80bfff;
+}
+.body > pre {
+  margin-top: 12px;
+}
