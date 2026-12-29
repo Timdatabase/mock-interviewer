@@ -114,3 +114,17 @@ npm run build
 If Turbopack cannot spawn its CSS worker in a restricted environment, use `npm run build -- --webpack`. The existing Google font integration needs network access during the build.
 
 Runner tests exercise all built-in coding cases, alternative valid outputs, syntax/runtime failures, timeout recovery, memory/stack limits, isolation, logging, async rejection, and custom inputs. Verified through production HTTP checks: setup and interview rendering, topic/difficulty filters, behavioral and system design selection, within-session repeat prevention, recent-history preference, public-field projection, and invalid/empty configuration handling. Live microphone interaction requires manual verification with a configured ElevenLabs agent.
+
+## Interview prep plans
+
+Open [Prep plan](http://localhost:3000/#prep) or choose **Try an example**. Upload a text-based PDF (up to 50 pages), TXT or Markdown file, or paste notes. The browser reads files up to 10 MB. Check the extracted text before building a plan, especially for multi-column PDFs or pages with images. For scanned documents, paste a transcription. The guide must contain 20–40,000 characters.
+
+Choose 1–14 days and 15–90 minutes per day. Private mode uses local topic matching and prepared drills. It works without a beta code or an AI provider. The schedule prioritizes early drills when time is short and adds review sessions when time allows. Mark drills done manually, download the schedule as text, or open a specific question in the interview room. These custom questions have no built-in test cases.
+
+Signal keeps the edited guide, current plan and checklist in session storage in this tab. Rebuilding replaces the previous plan. **Clear plan** removes the saved copy. Downloaded files are independent. Opening a room passes a slot number in the URL, so sharing that URL does not transfer a guide or a plan.
+
+When OPENAI_API_KEY is configured, **Personalize with AI** sends the edited text and time budget to OpenAI through /api/prep. Hosted requests use the assistant access checks and allowance. The server requests structured output with storage disabled and rejects quotes missing from the guide. Remove sensitive information before sending. Starting voice separately shares the question and workspace context with the voice interviewer.
+
+If a voice start fails or Sam disconnects unexpectedly in an interview, choose **Continue in writing**. The notes panel provides a follow-up without a provider call. The existing timer, question, code, notes and transcript remain in the room. Reconnecting starts a new voice session and may use another voice attempt.
+
+Run `npm run test:prep` for planning and simulated model tests. The dev and build scripts copy the installed PDF.js worker to public/_pdf.
