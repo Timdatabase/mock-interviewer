@@ -41,3 +41,18 @@ With Supabase unset, production uses the comma-separated SHA-256 digests in `SIG
 The private Vercel Blob store uses one object per reserved attempt, containing only a marker. Paths record the UTC date, pseudonymous invitation ID, feature and slot. Each code allows three voice starts per UTC day. Disable unused codes after the trial and clear usage markers when no longer needed. The Google and Supabase instructions above apply when switching to individual accounts.
 
 OpenAI features are unavailable until a valid production key is configured. To enable snapshot review, also configure a stable Chrome extension ID and rebuild the ZIP.
+
+## Plans and Stripe sandbox
+
+Open `/plans` to see current options. Checkout is disabled on Vercel production and rejects live Stripe keys. No public payment endpoint is enabled by these steps.
+
+1. Use a dedicated Signal Supabase project. Run `database/beta.sql` then `database/memberships.sql`. Configure the Supabase keys, Google sign-in and callback from the hosting checklist. Set `SIGNAL_MEMBERSHIPS=1` and `SIGNAL_BETA_CAPACITY` to the total number of self-service seats. Setting capacity to 0 closes enrollment while preserving existing seats with memberships enabled. A signed-in user can join from Plans. Existing invitation codes still work. Sign out of a shared code before starting individual checkout.
+2. In a Stripe sandbox, put the server secret in `.env.local` as `STRIPE_SECRET_KEY`. Never send the key in chat or commit it. Run `npm run setup:stripe` to create or reuse the test product and monthly USD 10 price. Copy the printed price ID setting into the same file. Configure the sandbox customer portal for cancellation and payment method changes. Use a separate test database and test provider budgets.
+3. Restart the local app. Sign in, visit Plans and start a test checkout. Use Stripe test payment methods only. Return to Plans and verify Pro. Test cancellation, duplicate checkout and portal access. The server queries Stripe for active subscriptions on account checks. Return URLs cannot grant access. Failed Stripe lookups fall back to existing beta or free access. Pro and beta share daily counters. Current Pro limits are five voice starts, fifty assistant calls and ten snapshots per UTC day.
+4. Real payments require a separate launch decision, live onboarding, live and test customer isolation, verified billing event handling, and review of cancellation, refund and tax settings. Changing the key alone cannot enable charges.
+
+## Optional five-minute guest demo
+
+Use a separate private ElevenLabs agent. Require authentication, set maximum duration to 300 seconds, enable the same overrides as Sam, and set a positive daily call limit no higher than the total demo allowance. Configure provider spending controls separately. Set `SIGNAL_DEMO_AGENT_ID`, a random server-only `SIGNAL_DEMO_SALT` of at least 32 characters and `SIGNAL_DEMO_STARTS` (1–100) on Vercel with private Blob enabled. A value of 0 disables demos. The API checks agent settings before granting a URL. The regular interview timer continues after demo voice ends.
+
+The allowance counts signed URL attempts across the entire campaign, including upstream failures. It does not reset daily. Blob stores a keyed digest of the Vercel-reported IP and a numbered slot. Shared networks may share eligibility. A browser cookie also marks successful authorization. Clear campaign markers under demos/ only when intentionally resetting the campaign. This caps authorizations, not the provider invoice.
