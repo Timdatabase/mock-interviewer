@@ -43,10 +43,15 @@ export async function checkAccess(
         },
       },
     );
-    const { data, error } = await database.rpc("consume_signal_attempt", {
-      account: account.id,
-      kind: feature,
-    });
+    const { data, error } = await database.rpc(
+      "pro" in account && account.pro
+        ? "consume_signal_pro_attempt"
+        : "consume_signal_attempt",
+      {
+        account: account.id,
+        kind: feature,
+      },
+    );
     if (error || typeof data !== "boolean") throw Error("Quota unavailable");
     if (!data)
       return {

@@ -1,3 +1,4 @@
+import { admin, betaCapacity } from "@/lib/account/membership";
 import { usingInvites, invitation, inviteCookie } from "@/lib/account/invites";
 import { cookies } from "next/headers";
 import { accountClient, identity, siteOrigin } from "@/lib/account/server";
@@ -9,7 +10,11 @@ function target(raw: string | null) {
   const url = new URL("/", siteOrigin());
   if (raw?.startsWith("/")) {
     const next = new URL(url.origin + raw);
-    if (next.pathname === "/companion" || next.pathname === "/interview") {
+    if (
+      next.pathname === "/plans" ||
+      next.pathname === "/companion" ||
+      next.pathname === "/interview"
+    ) {
       url.pathname = next.pathname;
       url.search = next.search;
     }
@@ -23,7 +28,10 @@ export async function GET(request: Request, context: Context) {
   if (action === "status") {
     try {
       const account = await identity();
-      return Response.json(account, { headers });
+      return Response.json(
+        { state: account.state, invite: "invite" in account && account.invite },
+        { headers },
+      );
     } catch {
       return Response.json({ state: "unavailable" }, { headers, status: 503 });
     }
@@ -62,8 +70,32 @@ export async function POST(request: Request, context: Context) {
   const { action } = await context.params;
   if (request.headers.get("origin") !== siteOrigin())
     return new Response(null, { status: 403 });
-  if (usingInvites()) {
-    const jar = await cookies();
+  if (action === "join" && betaCapacity() && process.env.SUPABASE_URL) {
+    const account = await identity();
+    if (
+      !("id" in account) ||
+      !account.id ||
+      ("invite" in account && account.invite)
+    )
+      return new Response(null, { status: 401 });
+    const { error, data } = await admin().rpc("join_signal_beta", {
+      account: account.id,
+      capacity: betaCapacity(),
+    });
+    return NextResponse.redirect(
+      new URL(
+        "/plans?beta=" + (error ? "error" : data ? "joined" : "full"),
+        siteOrigin(),
+      ),
+      303,
+    );
+  }
+  const jar = await cookies();
+  if (
+    usingInvites() ||
+    (process.env.SIGNAL_INVITE_HASHES &&
+      (action === "invite" || (action === "logout" && jar.has(inviteCookie))))
+  ) {
     const options = {
       httpOnly: true,
       secure: true,
@@ -72,18 +104,21 @@ export async function POST(request: Request, context: Context) {
     };
     if (action === "logout") {
       jar.set(inviteCookie, "", { ...options, maxAge: 0 });
+      if (!process.env.SUPABASE_URL)
+        return new Response(null, { status: 204, headers });
+    } else {
+      if (action !== "invite") return new Response(null, { status: 404 });
+      if (
+        !request.headers.get("content-type")?.startsWith("text/plain") ||
+        Number(request.headers.get("content-length")) > 128
+      )
+        return new Response(null, { status: 400 });
+      const code = (await request.text()).trim().toLowerCase();
+      if (!invitation(code))
+        return new Response(null, { status: 401, headers });
+      jar.set(inviteCookie, code, { ...options, maxAge: 14 * 86400 });
       return new Response(null, { status: 204, headers });
     }
-    if (action !== "invite") return new Response(null, { status: 404 });
-    if (
-      !request.headers.get("content-type")?.startsWith("text/plain") ||
-      Number(request.headers.get("content-length")) > 128
-    )
-      return new Response(null, { status: 400 });
-    const code = (await request.text()).trim().toLowerCase();
-    if (!invitation(code)) return new Response(null, { status: 401, headers });
-    jar.set(inviteCookie, code, { ...options, maxAge: 14 * 86400 });
-    return new Response(null, { status: 204, headers });
   }
   if (action !== "logout") return new Response(null, { status: 404 });
   const client = await accountClient();

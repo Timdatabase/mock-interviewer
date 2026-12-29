@@ -37,6 +37,7 @@
     "quickjs-emscripten-core": "^0.32.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "stripe": "^23.4.0",
     "sucrase": "^3.35.1",
     "tesseract.js": "^7.0.0",
     "zod": "^4.6.5"
