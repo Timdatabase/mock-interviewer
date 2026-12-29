@@ -280,7 +280,7 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
   const agenda = schedule(drills, days, minutes);
   const slots = agenda.flat();
   const first = agenda.findIndex((group) =>
-    group.some((slot) => !done.includes(String(slots.indexOf(slot)))),
+    group.some((slot) => !done.includes(slot.id)),
   );
   const [day, setDay] = useState(Math.max(0, first));
   function download() {
@@ -291,12 +291,12 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
           ...group.map((slot) => {
             const d = drills[slot.index];
             return [
-              (done.includes(String(slots.indexOf(slot))) ? "[x] " : "[ ] ") +
+              (done.includes(slot.id) ? "[x] " : "[ ] ") +
                 d.title +
                 " · " +
                 slot.minutes +
                 " min",
-              d.task,
+              slot.task,
               d.question,
               d.followUp,
               "Self-check — " + d.check,
@@ -344,9 +344,7 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
               onClick={() => setDay(i)}
             >
               <strong>Day {i + 1}</strong>
-              {group.every((slot) =>
-                done.includes(String(slots.indexOf(slot))),
-              ) ? (
+              {group.every((slot) => done.includes(slot.id)) ? (
                 <Check size={17} />
               ) : (
                 <small>
@@ -358,7 +356,7 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
         </nav>
         <div className={styles.list}>
           {agenda[day].map((slot) => {
-            const id = String(slots.indexOf(slot)),
+            const id = slot.id,
               d = drills[slot.index],
               checked = done.includes(id);
             return (
@@ -391,11 +389,7 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
                 </div>
                 <h2>{d.title}</h2>
                 <blockquote>“{d.evidence}”</blockquote>
-                <p>
-                  {slot.review
-                    ? "Retry from memory. Compare with your first attempt and improve one weak point."
-                    : d.task}
-                </p>
+                <p>{slot.task}</p>
                 <div className={styles.prompt}>
                   <strong>Practice question</strong>
                   <p>{d.question}</p>

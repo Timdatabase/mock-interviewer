@@ -165,6 +165,7 @@ export function localDrills(guide: string): Drill[] {
     .map((s) => s.trim())
     .filter((s) => s.length >= 2);
   const matches: Drill[] = [];
+  const excluded = /(?:\bno\b|\bnot\b|won’t|won't|skip|exclude)[^.,;]{0,40}$/i;
   for (const [
     pattern,
     format,
@@ -175,11 +176,7 @@ export function localDrills(guide: string): Drill[] {
     check,
   ] of topics) {
     const line = lines.find(
-      (s) =>
-        pattern.test(s) &&
-        !/(?:\bno\b|\bnot\b|won’t|won't|skip|exclude)[^.,;]{0,40}$/i.test(
-          s.slice(0, s.search(pattern)),
-        ),
+      (s) => pattern.test(s) && !excluded.test(s.slice(0, s.search(pattern))),
     );
     if (!line) continue;
     const evidence = line.slice(
@@ -192,24 +189,43 @@ export function localDrills(guide: string): Drill[] {
   const focus = lines.filter(
     (s) => s.length >= 8 && !/https?:|@|^when:|^where:/i.test(s),
   );
-  const specific = focus.filter((s) => s.endsWith("?") && s.length <= 240);
+  const specific = focus.filter(
+    (s) =>
+      s.endsWith("?") &&
+      s.length <= 240 &&
+      !/availability|schedule a|confirm|available (on|at)|reschedule/i.test(s),
+  );
   for (const line of (matches.length ? specific : focus)
     .slice(0, 4)
     .reverse()) {
-    const evidence = line.slice(0, 200);
+    if (
+      !matches.length &&
+      topics.some(
+        ([pattern]) =>
+          pattern.test(line) &&
+          excluded.test(line.slice(0, line.search(pattern))),
+      )
+    )
+      continue;
+    const evidence = line.slice(0, 240);
+    const subject = matches.find((d) => d.evidence === line);
     matches.unshift({
-      title: "Guide walkthrough",
-      format: "behavioral",
+      title: subject?.title ?? "Guide walkthrough",
+      format: subject?.format ?? "behavioral",
       evidence,
-      task: "Identify the skill being tested in this excerpt. Prepare a concrete example and one alternative approach.",
+      task:
+        subject?.task ??
+        "Identify the skill being tested in this excerpt. Prepare a concrete example and one alternative approach.",
       question: evidence.endsWith("?")
         ? evidence
         : "Your guide mentions “" +
           evidence +
           "”. How have you applied this in practice?",
       followUp:
+        subject?.followUp ??
         "What was the hardest decision, and how did you verify the outcome?",
       check:
+        subject?.check ??
         "Connect your answer to the excerpt. Give a specific action, a tradeoff and evidence of the outcome.",
     });
   }
@@ -232,8 +248,17 @@ export function schedule(drills: Drill[], days: number, minutes: number) {
     return Array.from({ length: end - start }, (_, j) => {
       const i = start + j;
       return {
+        id: String(i),
         index: i % count,
         review: i >= count,
+        task:
+          i < count
+            ? drills[i].task
+            : [
+                "Retry from memory. Compare with your first attempt and improve one weak point.",
+                "Answer the follow-up first, then explain how it changes your original answer.",
+                "Rehearse under time pressure. Give a concise answer, then defend one decision.",
+              ][(Math.floor(i / count) - 1) % 3],
         minutes:
           Math.floor(minutes / (end - start)) +
           Number(j < minutes % (end - start)),

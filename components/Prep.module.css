@@ -236,3 +236,8 @@
     gap: 14px;
   }
 }
+
+.page h2,
+.page fieldset {
+  margin: 0;
+}
