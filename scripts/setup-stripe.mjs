@@ -9,7 +9,7 @@ if (!key?.startsWith("sk_test_")) {
   process.exitCode = 1;
 } else {
   const stripe = new Stripe(key);
-  const lookup = "signal_pro_usd_10_monthly_v1";
+  const lookup = "signal_pro_usd_9_monthly_v1";
   try {
     let [price] = (
       await stripe.prices.list({ lookup_keys: [lookup], limit: 1 })
@@ -22,7 +22,7 @@ if (!key?.startsWith("sk_test_")) {
       price = await stripe.prices.create(
         {
           currency: "usd",
-          unit_amount: 1000,
+          unit_amount: 900,
           recurring: { interval: "month" },
           product: product.id,
           lookup_key: lookup,
@@ -34,7 +34,7 @@ if (!key?.startsWith("sk_test_")) {
       price.livemode ||
       !price.active ||
       price.currency !== "usd" ||
-      price.unit_amount !== 1000 ||
+      price.unit_amount !== 900 ||
       price.recurring?.interval !== "month" ||
       price.recurring.interval_count !== 1 ||
       price.recurring.usage_type !== "licensed" ||

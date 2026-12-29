@@ -129,7 +129,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
           <article>
             <h2>Pro</h2>
             <strong>
-              $10 <small>USD / month</small>
+              $9 <small>USD / month</small>
             </strong>
             <Features
               items={[
@@ -143,7 +143,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
               <>
                 {!pro && (
                   <form action="/api/billing/checkout" method="post">
-                    <button>Test $10 monthly checkout</button>
+                    <button>Test $9 monthly checkout</button>
                   </form>
                 )}
                 {user.customer && (

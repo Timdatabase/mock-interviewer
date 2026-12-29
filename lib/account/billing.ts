@@ -20,7 +20,7 @@ export function validPrice(p: Stripe.Price) {
     !p.livemode &&
     p.active &&
     p.currency === "usd" &&
-    p.unit_amount === 1000 &&
+    p.unit_amount === 900 &&
     p.recurring?.interval === "month" &&
     p.recurring.interval_count === 1 &&
     p.recurring.usage_type === "licensed" &&

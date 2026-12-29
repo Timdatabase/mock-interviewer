@@ -25,7 +25,7 @@ const price = {
   active: true,
   livemode: false,
   currency: "usd",
-  unit_amount: 1000,
+  unit_amount: 900,
   billing_scheme: "per_unit",
   recurring: { interval: "month", interval_count: 1, usage_type: "licensed" },
 };
@@ -65,13 +65,13 @@ async function billing() {
   });
   return { lib, state, env };
 }
-test("only a monthly $10 USD sandbox price can be sold", async () => {
+test("only a monthly $9 USD sandbox price can be sold", async () => {
   const { lib, env } = await billing();
   assert.equal(lib.billingEnabled(), true);
   assert.equal(lib.validPrice(price), true);
   for (const change of [
     { livemode: true },
-    { unit_amount: 999 },
+    { unit_amount: 1000 },
     { currency: "eur" },
     { recurring: { ...price.recurring, interval_count: 2 } },
     { active: false },
