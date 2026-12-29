@@ -47,3 +47,4 @@ next-env.d.ts
 /public/_ocr/
 
 /public/_pdf/
+/public/_runner/

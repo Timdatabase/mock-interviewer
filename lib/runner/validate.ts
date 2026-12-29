@@ -8,7 +8,7 @@ export function matchesOutput(
 ): boolean {
   if (questionId === "pair-budget") {
     const [prices, target] = args as [number[], number];
-    if (!Array.isArray(actual)) return false;
+    if (!Array.isArray(prices) || !Array.isArray(actual)) return false;
     if (!actual.length) {
       const seen = new Set<number>();
       for (const price of prices) {
@@ -32,7 +32,13 @@ export function matchesOutput(
   }
   if (questionId === "dependency-order") {
     const [tasks, prerequisites] = args as [string[], [string, string][]];
-    if (!Array.isArray(actual)) return false;
+    if (
+      !Array.isArray(tasks) ||
+      !Array.isArray(prerequisites) ||
+      prerequisites.some((p) => !Array.isArray(p)) ||
+      !Array.isArray(actual)
+    )
+      return false;
     if (!actual.length) return Array.isArray(expected) && !expected.length;
     if (
       actual.length !== tasks.length ||

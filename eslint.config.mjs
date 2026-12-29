@@ -15,6 +15,7 @@ const eslintConfig = defineConfig([
     "public/_python/**",
     "public/_ocr/**",
     "public/_pdf/**",
+    "public/_runner/**",
   ]),
 ]);
 

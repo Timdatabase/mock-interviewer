@@ -16,7 +16,7 @@ export function startRun(request: RunRequest): {
       stop() {},
     };
   if (request.language === "python") return startPythonRun(request);
-  const worker = new Worker(new URL("./runner.worker.ts", import.meta.url));
+  const worker = new Worker("/_runner/runner.js");
   let finish: (result: RunResult) => void;
   let timer: ReturnType<typeof setTimeout>;
   const result = new Promise<RunResult>((resolve) => {
