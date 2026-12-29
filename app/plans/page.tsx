@@ -142,38 +142,40 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
             ) : null}
             {codesEnabled() && !member && <BetaAccess />}
           </article>
-          <article>
-            <h2>Pro</h2>
-            <strong>
-              $9 <small>USD / month</small>
-            </strong>
-            <Features
-              items={[
-                "Everything in Beta",
-                "Five voice starts per day",
-                "Monthly subscription",
-                "Manage or cancel through Stripe",
-              ]}
-            />
-            {checkout && verified ? (
-              <>
-                {!pro && (
-                  <form action="/api/billing/checkout" method="post">
-                    <button>Test $9 monthly checkout</button>
-                  </form>
-                )}
-                {user.customer && (
-                  <form action="/api/billing/portal" method="post">
-                    <button>Manage billing</button>
-                  </form>
-                )}
-              </>
-            ) : checkout && user.state === "guest" ? (
-              <a href={login}>Sign in for test checkout</a>
-            ) : (
-              <small>Coming soon · No charges</small>
-            )}
-          </article>
+          {checkout && (
+            <article>
+              <h2>Pro</h2>
+              <strong>
+                $9 <small>USD / month</small>
+              </strong>
+              <Features
+                items={[
+                  "Everything in Beta",
+                  "Five voice starts per day",
+                  "Monthly subscription",
+                  "Manage or cancel through Stripe",
+                ]}
+              />
+              {verified ? (
+                <>
+                  {!pro && (
+                    <form action="/api/billing/checkout" method="post">
+                      <button>Test $9 monthly checkout</button>
+                    </form>
+                  )}
+                  {user.customer && (
+                    <form action="/api/billing/portal" method="post">
+                      <button>Manage billing</button>
+                    </form>
+                  )}
+                </>
+              ) : user.state === "guest" ? (
+                <a href={login}>Sign in for test checkout</a>
+              ) : (
+                <small>Coming soon · No charges</small>
+              )}
+            </article>
+          )}
         </div>
         <footer>
           Voice limits reset at midnight UTC. Each connection attempt counts,
