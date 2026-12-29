@@ -177,3 +177,62 @@ test("guest demos reject unsafe agents, repeats and concurrent requests over bud
   assert.equal(attempts.filter((s) => s === 200).length, 1);
   assert.ok([...paths].every((path) => !path.includes("192.0.2")));
 });
+
+test("beta seat display counts only enrolled members and fails closed", async () => {
+  const env = {
+    SUPABASE_URL: "https://example.org",
+    SIGNAL_BETA_CAPACITY: "25",
+  };
+  let result = { count: 24, error: null };
+  const query = {
+    from(name) {
+      assert.equal(name, "signal_accounts");
+      return query;
+    },
+    select(field, options) {
+      assert.equal(field, "account_id");
+      assert.deepEqual(options, { head: true, count: "exact" });
+      return query;
+    },
+    not(column, operator, value) {
+      assert.deepEqual([column, operator, value], ["beta_since", "is", null]);
+      return result;
+    },
+  };
+  const { betaAvailability } = await load("lib/account/membership.ts", {
+    env,
+    "@supabase/supabase-js": { createClient: () => query },
+  });
+  assert.deepEqual(await betaAvailability(), {
+    state: "open",
+    capacity: 25,
+    remaining: 1,
+  });
+  result.count = 25;
+  assert.equal((await betaAvailability()).state, "full");
+  result.count = 26;
+  assert.equal((await betaAvailability()).state, "full");
+  result = { count: null, error: true };
+  assert.equal((await betaAvailability()).state, "unavailable");
+  env.SIGNAL_BETA_CAPACITY = "0";
+  assert.equal((await betaAvailability()).state, "paused");
+});
+
+test("a strict account cap blocks both existing code cookies and new codes", async () => {
+  const crypto = await import("node:crypto");
+  const code = "a".repeat(32);
+  const env = {
+    SIGNAL_INVITE_HASHES: crypto
+      .createHash("sha256")
+      .update(code)
+      .digest("hex"),
+  };
+  const { codesEnabled, invitation } = await load("lib/account/invites.ts", {
+    env,
+    "node:crypto": crypto,
+  });
+  assert.ok(invitation(code));
+  env.SIGNAL_BETA_ACCOUNTS_ONLY = "1";
+  assert.equal(codesEnabled(), false);
+  assert.equal(invitation(code), null);
+});

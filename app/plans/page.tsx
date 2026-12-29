@@ -4,7 +4,8 @@ import { Account } from "@/components/Account";
 import { BetaAccess } from "@/components/BetaAccess";
 import SignalLogo from "@/components/SignalLogo";
 import { billingEnabled } from "@/lib/account/billing";
-import { betaCapacity } from "@/lib/account/membership";
+import { codesEnabled } from "@/lib/account/invites";
+import { betaAvailability } from "@/lib/account/membership";
 import { identity } from "@/lib/account/server";
 import { demoEnabled } from "@/lib/voice/demo";
 import s from "./plans.module.css";
@@ -24,14 +25,15 @@ function Features({ items }: { items: string[] }) {
 }
 export default async function Plans({ searchParams }: PageProps<"/plans">) {
   const params = await searchParams;
-  const user = await identity().catch(() => ({
-    state: "unavailable" as const,
-  }));
+  const [user, availability] = await Promise.all([
+    identity().catch(() => ({ state: "unavailable" as const })),
+    betaAvailability(),
+  ]);
   const verified = "customer" in user;
   const member = user.state === "member";
   const pro = verified && user.pro;
   const beta = verified && user.beta;
-  const signup = !!process.env.SUPABASE_URL && !!betaCapacity();
+  const signup = availability.state === "open";
   const checkout = billingEnabled() && !!process.env.SUPABASE_URL;
   const demo = demoEnabled();
   const login = "/auth/start?next=%2Fplans";
@@ -98,7 +100,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
               Build a prep plan <ArrowRight size={16} />
             </Link>
           </article>
-          <article className={s.beta}>
+          <article id="beta" className={s.beta}>
             <h2>Beta</h2>
             <strong>
               $0 <small>during beta</small>
@@ -111,6 +113,12 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
                 "Interview transcript and review",
               ]}
             />
+            {!member && availability.state === "open" && (
+              <small>
+                {availability.remaining} of {availability.capacity} spots left ·
+                No card needed
+              </small>
+            )}
             {member ? (
               <Link href="/">
                 Start practicing <ArrowRight size={16} />
@@ -121,10 +129,18 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
               </form>
             ) : signup && user.state === "guest" ? (
               <a href={login}>Sign in to join beta</a>
-            ) : !process.env.SIGNAL_INVITE_HASHES ? (
-              <small>Enrollment is closed</small>
+            ) : availability.state === "full" ? (
+              <small>
+                All {availability.capacity} spots are taken. Enrollment is
+                paused. Written practice is still free.
+              </small>
+            ) : availability.state === "unavailable" ||
+              user.state === "unavailable" ? (
+              <small>Can’t check availability right now. Please refresh.</small>
+            ) : !codesEnabled() ? (
+              <small>Enrollment is paused</small>
             ) : null}
-            {process.env.SIGNAL_INVITE_HASHES && !member && <BetaAccess />}
+            {codesEnabled() && !member && <BetaAccess />}
           </article>
           <article>
             <h2>Pro</h2>
@@ -161,7 +177,8 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         </div>
         <footer>
           Voice limits reset at midnight UTC. Each connection attempt counts,
-          including retries. A shared code shares one allowance.
+          including retries.{" "}
+          {codesEnabled() && "A shared code shares one allowance."}
         </footer>
       </section>
     </main>

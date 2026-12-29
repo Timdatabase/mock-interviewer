@@ -1,6 +1,11 @@
 import { billingEnabled, hasPro } from "./billing";
 import { membership, betaCapacity } from "./membership";
-import { usingInvites, invitation, inviteCookie } from "./invites";
+import {
+  codesEnabled,
+  usingInvites,
+  invitation,
+  inviteCookie,
+} from "./invites";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -44,7 +49,7 @@ export async function accountClient() {
 }
 
 export async function identity() {
-  if (process.env.SIGNAL_INVITE_HASHES) {
+  if (codesEnabled()) {
     const id = invitation((await cookies()).get(inviteCookie)?.value ?? "");
     if (id) return { state: "member", id, invite: true } as const;
     if (usingInvites()) return { state: "guest", invite: true } as const;
@@ -63,10 +68,13 @@ export async function identity() {
     .filter(Boolean);
   if (!user.email || !user.email_confirmed_at)
     return { state: "waiting" } as const;
-  let beta = invited.includes(user.email.toLowerCase());
+  let beta =
+    process.env.SIGNAL_BETA_ACCOUNTS_ONLY !== "1" &&
+    invited.includes(user.email.toLowerCase());
   let pro = false;
   let customer = false;
   if (
+    process.env.SIGNAL_BETA_ACCOUNTS_ONLY === "1" ||
     betaCapacity() ||
     billingEnabled() ||
     process.env.SIGNAL_MEMBERSHIPS === "1"

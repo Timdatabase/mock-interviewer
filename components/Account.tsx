@@ -57,7 +57,7 @@ export function Account({
   return (
     <div className={styles.account}>
       {error && <span role="alert">{error}</span>}
-      {state === "waiting" && <a href="/plans">Join beta</a>}
+      {state === "waiting" && <a href="/plans#beta">Beta details</a>}
       {state === "unavailable" ? (
         <span>Sign-in unavailable</span>
       ) : state === "guest" && invite ? (

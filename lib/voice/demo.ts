@@ -9,6 +9,7 @@ export function demoEnabled() {
   const limit = Number(process.env.SIGNAL_DEMO_STARTS);
   const agent = process.env.SIGNAL_DEMO_AGENT_ID;
   return !!(
+    process.env.SIGNAL_BETA_ACCOUNTS_ONLY !== "1" &&
     process.env.VERCEL &&
     process.env.BLOB_READ_WRITE_TOKEN &&
     process.env.ELEVENLABS_API_KEY &&

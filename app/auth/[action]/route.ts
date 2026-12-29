@@ -1,6 +1,11 @@
 import { demoEnabled } from "@/lib/voice/demo";
 import { admin, betaCapacity } from "@/lib/account/membership";
-import { usingInvites, invitation, inviteCookie } from "@/lib/account/invites";
+import {
+  codesEnabled,
+  usingInvites,
+  invitation,
+  inviteCookie,
+} from "@/lib/account/invites";
 import { cookies } from "next/headers";
 import { accountClient, identity, siteOrigin } from "@/lib/account/server";
 import { NextResponse } from "next/server";
@@ -75,7 +80,11 @@ export async function POST(request: Request, context: Context) {
   const { action } = await context.params;
   if (request.headers.get("origin") !== siteOrigin())
     return new Response(null, { status: 403 });
-  if (action === "join" && betaCapacity() && process.env.SUPABASE_URL) {
+  if (action === "invite" && !codesEnabled())
+    return new Response(null, { status: 404 });
+  if (action === "join") {
+    if (!betaCapacity() || !process.env.SUPABASE_URL)
+      return NextResponse.redirect(new URL("/plans", siteOrigin()), 303);
     const account = await identity();
     if (
       !("id" in account) ||
@@ -98,7 +107,7 @@ export async function POST(request: Request, context: Context) {
   const jar = await cookies();
   if (
     usingInvites() ||
-    (process.env.SIGNAL_INVITE_HASHES &&
+    (codesEnabled() &&
       (action === "invite" || (action === "logout" && jar.has(inviteCookie))))
   ) {
     const options = {
