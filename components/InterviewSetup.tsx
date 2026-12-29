@@ -109,6 +109,9 @@ export default function InterviewSetup({
           <Link href="/companion">
             Companion <ArrowUpRight size={14} />
           </Link>
+          <Link href="/plans" prefetch={false}>
+            Plans
+          </Link>
         </nav>
         <div className={styles.account}>
           <Account />

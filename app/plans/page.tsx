@@ -1,0 +1,169 @@
+import Link from "next/link";
+import { Check, ArrowRight } from "lucide-react";
+import { Account } from "@/components/Account";
+import { BetaAccess } from "@/components/BetaAccess";
+import SignalLogo from "@/components/SignalLogo";
+import { billingEnabled } from "@/lib/account/billing";
+import { betaCapacity } from "@/lib/account/membership";
+import { identity } from "@/lib/account/server";
+import { demoEnabled } from "@/lib/voice/demo";
+import s from "./plans.module.css";
+
+export const metadata = { title: "Plans | Signal" };
+function Features({ items }: { items: string[] }) {
+  return (
+    <ul>
+      {items.map((item) => (
+        <li key={item}>
+          <Check size={17} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  );
+}
+export default async function Plans({ searchParams }: PageProps<"/plans">) {
+  const params = await searchParams;
+  const user = await identity().catch(() => ({
+    state: "unavailable" as const,
+  }));
+  const verified = "customer" in user;
+  const member = user.state === "member";
+  const pro = verified && user.pro;
+  const beta = verified && user.beta;
+  const signup = !!process.env.SUPABASE_URL && !!betaCapacity();
+  const checkout = billingEnabled() && !!process.env.SUPABASE_URL;
+  const demo = demoEnabled();
+  const login = "/auth/start?next=%2Fplans";
+  const message =
+    user.state === "unavailable"
+      ? "Account access is temporarily unavailable. Written practice is still open."
+      : params.beta === "full"
+        ? "This beta group is full. You can still use written practice."
+        : params.beta === "error"
+          ? "Couldn’t reserve a spot. Please retry."
+          : params.beta === "joined" && beta
+            ? "You’re in the beta. Start an interview and select Connect Sam."
+            : params.billing === "error"
+              ? "Stripe couldn’t open. Please try again."
+              : params.billing === "existing"
+                ? "You already have a subscription. Use Manage billing to review it."
+                : params.billing === "cancel"
+                  ? "Checkout canceled. Your plan hasn’t changed."
+                  : params.billing === "return"
+                    ? pro
+                      ? "Test subscription verified. Pro is active."
+                      : "Checking your subscription. Refresh in a moment to see the latest status."
+                    : "";
+  return (
+    <main className={s.plans}>
+      <header>
+        <Link href="/">
+          <SignalLogo />
+        </Link>
+        <Account />
+      </header>
+      <section>
+        <Link href="/">← Interview setup</Link>
+        <h1>
+          Practice at your pace<span>.</span>
+        </h1>
+        <p>
+          Start with written practice. Add voice when you’re ready to talk
+          through your answers.
+        </p>
+        {message && <p role="status">{message}</p>}
+        {checkout && (
+          <p role="note">
+            Stripe test mode · Use test cards only. No real payments.
+          </p>
+        )}
+        <div className={s.cards}>
+          <article>
+            <h2>Free</h2>
+            <strong>
+              $0 <small>no card needed</small>
+            </strong>
+            <Features
+              items={[
+                "Coding, behavioral and design practice",
+                "Study plans from PDFs and notes",
+                "Code editor, tests and timer",
+                ...(demo
+                  ? ["One 5-minute voice demo per network, while available"]
+                  : []),
+              ]}
+            />
+            <Link href="/#prep">
+              Build a prep plan <ArrowRight size={16} />
+            </Link>
+          </article>
+          <article className={s.beta}>
+            <h2>Beta</h2>
+            <strong>
+              $0 <small>during beta</small>
+            </strong>
+            <Features
+              items={[
+                "Everything in Free",
+                "Three voice starts per day",
+                "Voice follow-ups from Sam",
+                "Interview transcript and review",
+              ]}
+            />
+            {member ? (
+              <Link href="/">
+                Start practicing <ArrowRight size={16} />
+              </Link>
+            ) : signup && verified ? (
+              <form action="/auth/join" method="post">
+                <button>Join the free beta</button>
+              </form>
+            ) : signup && user.state === "guest" ? (
+              <a href={login}>Sign in to join beta</a>
+            ) : !process.env.SIGNAL_INVITE_HASHES ? (
+              <small>Enrollment is closed</small>
+            ) : null}
+            {process.env.SIGNAL_INVITE_HASHES && !member && <BetaAccess />}
+          </article>
+          <article>
+            <h2>Pro</h2>
+            <strong>
+              $10 <small>USD / month</small>
+            </strong>
+            <Features
+              items={[
+                "Everything in Beta",
+                "Five voice starts per day",
+                "Monthly subscription",
+                "Manage or cancel through Stripe",
+              ]}
+            />
+            {checkout && verified ? (
+              <>
+                {!pro && (
+                  <form action="/api/billing/checkout" method="post">
+                    <button>Test $10 monthly checkout</button>
+                  </form>
+                )}
+                {user.customer && (
+                  <form action="/api/billing/portal" method="post">
+                    <button>Manage billing</button>
+                  </form>
+                )}
+              </>
+            ) : checkout && user.state === "guest" ? (
+              <a href={login}>Sign in for test checkout</a>
+            ) : (
+              <small>Coming soon · No charges</small>
+            )}
+          </article>
+        </div>
+        <footer>
+          Voice limits reset at midnight UTC. Each connection attempt counts,
+          including retries. A shared code shares one allowance.
+        </footer>
+      </section>
+    </main>
+  );
+}

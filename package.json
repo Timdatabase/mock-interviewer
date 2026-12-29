@@ -14,7 +14,8 @@
     "test:assistant": "node scripts/test-assistant.mjs",
     "package:chrome": "node scripts/package-chrome.mjs",
     "test:beta": "node scripts/test-beta.mjs",
-    "test:prep": "node scripts/test-prep.mjs"
+    "test:prep": "node scripts/test-prep.mjs",
+    "test:plans": "node scripts/test-plans.mjs"
   },
   "dependencies": {
     "@browserbasehq/sdk": "^2.20.0",
