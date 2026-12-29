@@ -9,8 +9,8 @@
     "lint": "eslint",
     "test:runner": "node scripts/test-runner.mjs",
     "test:voice": "node scripts/test-voice.mjs",
-    "predev": "node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs",
-    "prebuild": "node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs && npm run package:chrome",
+    "predev": "node scripts/prepare-pdf.mjs && node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs",
+    "prebuild": "node scripts/prepare-pdf.mjs && node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs && npm run package:chrome",
     "test:assistant": "node scripts/test-assistant.mjs",
     "package:chrome": "node scripts/package-chrome.mjs",
     "test:beta": "node scripts/test-beta.mjs"
@@ -31,6 +31,7 @@
     "fflate": "0.8.4",
     "lucide-react": "1.94.0",
     "next": "16.3.5",
+    "pdfjs-dist": "^6.5.438",
     "pyodide": "^314.0.7",
     "quickjs-emscripten-core": "^0.32.0",
     "react": "19.2.8",
