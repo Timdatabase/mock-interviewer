@@ -16,7 +16,8 @@ export default async function InterviewPage({ searchParams }: {
     const seen = typeof params.seen === 'string' ? params.seen.split(',').filter(Boolean).slice(-500) : [];
     if (params.pick === '1') {
         const matches = matchingQuestions(result.data);
-        const pool = matches.filter(q => !seen.includes(q.id));
+        const pool = matches.filter(q => !seen.includes(q.id) && (!raw.retry || q.id === raw.retry));
+        if (raw.retry && !pool.length) return <main className="shell"><h1>This question is no longer available.</h1><Link href="/#progress">Back to progress</Link></main>;
         if (pool.length) {
             const question = publicQuestion(pool[randomInt(pool.length)]);
             return <Interviewer config={result.data} initialQuestion={question} initialTotal={matches.length} initialSeen={[...seen, question.id]} />;

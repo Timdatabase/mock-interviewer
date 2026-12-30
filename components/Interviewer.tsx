@@ -1,10 +1,11 @@
 "use client";
+import Scorecard from "./Scorecard";
+import type { Answer, SessionInput } from "@/lib/interview/progress";
 import ProductCase from "./ProductCase";
 import {
   productSteps,
   productNotes,
   productGuidance,
-  productReview,
 } from "@/lib/interview/product";
 import DesignBoard, { DiagramPreview } from "./DesignBoard";
 import { describe, type Shape } from "@/lib/interview/diagram";
@@ -179,17 +180,24 @@ function InterviewSession({
     window.addEventListener("keydown", closePanel);
     return () => window.removeEventListener("keydown", closePanel);
   }, [split]);
-  const [answers, setAnswers] = useState<
-    {
-      question: string;
-      notes: string;
-      code: string;
-      diagram?: Shape[];
-    }[]
-  >([]);
+  const [answers, setAnswers] = useState<Answer[]>([]);
+  function currentAnswer(q: PublicQuestion): Answer {
+    return {
+      id: q.id,
+      question: q.title,
+      prompt: q.question,
+      notes,
+      code: coding ? code : "",
+      diagram: design ? diagram : undefined,
+      language: coding ? language : undefined,
+      difficulty:
+        coding && !q.id.startsWith("custom-") ? q.problemDifficulty : undefined,
+    };
+  }
   const [startedAt, setStartedAt] = useState<number>();
   const [elapsed, setElapsed] = useState(0);
-  const [review, setReview] = useState(false);
+  const [review, setReview] = useState<SessionInput>();
+  const [historyReady, setHistoryReady] = useState(false);
   const [showRecord, setShowRecord] = useState(false);
   const [starting, setStarting] = useState(false);
   const [ending, setEnding] = useState(false);
@@ -355,7 +363,7 @@ function InterviewSession({
     ]);
   }
   function recordRun(run: RunRecord) {
-    if ((aiMode || debugging) && !startedAt) beginPractice();
+    if (!startedAt) beginPractice();
     setRuns((previous) => [...previous, run]);
     if (sharingEnabled.current && voice.status === "connected") {
       try {
@@ -387,15 +395,7 @@ function InterviewSession({
   }
   function selectQuestion(next: PublicQuestion, total: number) {
     if (question)
-      setAnswers((previous) => [
-        ...previous,
-        {
-          question: question.title,
-          notes,
-          code: coding ? code : "",
-          diagram: design ? diagram : undefined,
-        },
-      ]);
+      setAnswers((previous) => [...previous, currentAnswer(question)]);
     setResponses([]);
     setDiagram([]);
     setQuestion(next);
@@ -568,7 +568,16 @@ function InterviewSession({
     setError("");
     try {
       if (voice.status === "connected") await voice.end();
-      setReview(true);
+      setReview({
+        id: crypto.randomUUID(),
+        date: Date.now(),
+        seconds: elapsed,
+        format: config.interviewType,
+        level: config.difficulty,
+        answers: question ? [...answers, currentAnswer(question)] : answers,
+        runs,
+        hints: checkpoints.filter((c) => c.kind === "hint").length,
+      });
     } catch {
       setError("Could not end the voice session. Please try again.");
     } finally {
@@ -658,6 +667,13 @@ function InterviewSession({
                 Session record
               </button>
             </nav>
+            <p>
+              {historyReady ? (
+                <Link href="/#progress">View progress ↗</Link>
+              ) : (
+                "Saving progress…"
+              )}
+            </p>
             {fromPlan ? (
               <Link href="/#prep">Return to prep plan ↗</Link>
             ) : (
@@ -666,19 +682,7 @@ function InterviewSession({
           </aside>
           <section className={styles.sheet} hidden={!showRecord}>
             <h2>Session record</h2>
-            {[
-              ...answers,
-              ...(question
-                ? [
-                    {
-                      question: question.title,
-                      notes,
-                      code: coding ? code : "",
-                      diagram: design ? diagram : undefined,
-                    },
-                  ]
-                : []),
-            ].map((a, i) => (
+            {review.answers.map((a, i) => (
               <details key={i} open={i === answers.length}>
                 <summary>{a.question}</summary>
                 <p className="preserve">
@@ -760,42 +764,11 @@ function InterviewSession({
           <section className={styles.sheet} hidden={showRecord}>
             <h2>Reflection</h2>
             {coding && <CoachingReview checkpoints={checkpoints} />}
-            {(debugging
-              ? [
-                  "What was the smallest input that reproduced the failure?",
-                  "Where did the original code first go wrong, and why did you choose a repair or rewrite?",
-                  "Which new test would catch the bug if it returned?",
-                ]
-              : product
-                ? productReview
-                : config.interviewType === "behavioral"
-                  ? [
-                      "Did you explain the situation and your own responsibility?",
-                      "Were your actions specific, with a concrete result?",
-                      "What did you learn or change afterward?",
-                    ]
-                  : aiMode
-                    ? [
-                        "Did you clarify the task and delegate a useful, specific subtask?",
-                        "Which AI suggestions did you accept, change, or reject—and why?",
-                        "Did you review and run the generated code, test edge cases, and explain its behavior?",
-                      ]
-                    : isCodingInterview(config.interviewType)
-                      ? [
-                          "Did you clarify inputs, constraints, and edge cases?",
-                          "Did you explain your approach and its time and space costs?",
-                          "Which examples would you test, and what remains unverified?",
-                        ]
-                      : [
-                          "Did you define requirements and estimate scale?",
-                          "Did you explain tradeoffs and failure behavior?",
-                          "Which bottleneck would you investigate first?",
-                        ]
-            ).map((t) => (
-              <p key={t} className="review-prompt">
-                {t}
-              </p>
-            ))}
+            <Scorecard
+              onReady={setHistoryReady}
+              session={review}
+              reflection={reflection}
+            />
             <label>
               One strength, one gap, one next step
               <textarea
@@ -813,19 +786,7 @@ function InterviewSession({
                     JSON.stringify(
                       {
                         config,
-                        questions: [
-                          ...answers,
-                          ...(question
-                            ? [
-                                {
-                                  question: question.title,
-                                  notes,
-                                  code: coding ? code : "",
-                                  diagram: design ? diagram : undefined,
-                                },
-                              ]
-                            : []),
-                        ],
+                        questions: review.answers,
                         transcript: voice.transcript,
                         reflection,
                         elapsedSeconds: elapsed,

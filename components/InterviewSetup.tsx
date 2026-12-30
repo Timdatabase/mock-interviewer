@@ -30,6 +30,7 @@ import {
 } from "@/lib/interview/config";
 import styles from "./Guide.module.css";
 import SessionPreview from "./SessionPreview";
+const Progress = dynamic(() => import("./Progress"), { ssr: false });
 const PrepPlanner = dynamic(() => import("./PrepPlanner"), { ssr: false });
 const allFormats = [
   {
@@ -98,12 +99,21 @@ export default function InterviewSetup({
           <a
             href="#"
             aria-current={
-              page !== "prep" && page !== "preview" && page !== "chrome"
+              page !== "progress" &&
+              page !== "prep" &&
+              page !== "preview" &&
+              page !== "chrome"
                 ? "page"
                 : undefined
             }
           >
             Practice
+          </a>
+          <a
+            href="#progress"
+            aria-current={page === "progress" ? "page" : undefined}
+          >
+            Progress
           </a>
           <a href="#prep" aria-current={page === "prep" ? "page" : undefined}>
             Prep<span className={styles.long}> plan</span>
@@ -131,7 +141,9 @@ export default function InterviewSetup({
           <Account />
         </div>
       </header>
-      {page === "prep" ? (
+      {page === "progress" ? (
+        <Progress />
+      ) : page === "prep" ? (
         <PrepPlanner aiAvailable={codingPartner} />
       ) : page === "chrome" ? (
         <section className={styles.setup}>

@@ -36,7 +36,7 @@
   align-items: center;
 }
 .mast nav {
-  gap: 32px;
+  gap: clamp(12px, 1.8vw, 25px);
   font-size: 14px;
   color: var(--soft);
   font-weight: 500;

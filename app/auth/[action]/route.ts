@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { demoEnabled } from "@/lib/voice/demo";
 import { admin, betaCapacity } from "@/lib/account/membership";
 import {
@@ -37,6 +38,12 @@ export async function GET(request: Request, context: Context) {
       return Response.json(
         {
           state: account.state,
+          id:
+            "id" in account && account.id
+              ? createHash("sha256")
+                  .update("signal-history:" + account.id)
+                  .digest("hex")
+              : undefined,
           demo: demoEnabled(),
           invite: "invite" in account && account.invite,
         },
