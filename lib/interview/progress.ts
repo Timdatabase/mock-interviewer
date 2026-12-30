@@ -117,7 +117,10 @@ export function sessionRecord(
     details,
   };
 }
-export type SessionRecord = ReturnType<typeof sessionRecord>;
+export type Feedback = { strength: string; gap: string; nextStep: string };
+export type SessionRecord = ReturnType<typeof sessionRecord> & {
+  feedback?: Feedback;
+};
 export type SessionInput = Parameters<typeof sessionRecord>[0];
 export function reviewQuestions(format: Format) {
   const debugging = format === "debugging",

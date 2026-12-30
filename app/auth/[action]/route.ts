@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { historyOwner } from "@/lib/account/progress";
 import { demoEnabled } from "@/lib/voice/demo";
 import { admin, betaCapacity } from "@/lib/account/membership";
 import {
@@ -40,10 +40,15 @@ export async function GET(request: Request, context: Context) {
           state: account.state,
           id:
             "id" in account && account.id
-              ? createHash("sha256")
-                  .update("signal-history:" + account.id)
-                  .digest("hex")
+              ? historyOwner(account.id)
               : undefined,
+          sync:
+            "id" in account &&
+            !!account.id &&
+            !("invite" in account && account.invite),
+          evaluation:
+            Boolean(process.env.OPENAI_API_KEY?.trim()) &&
+            (account.state === "member" || account.state === "local"),
           demo: demoEnabled(),
           invite: "invite" in account && account.invite,
         },

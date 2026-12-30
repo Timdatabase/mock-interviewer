@@ -765,6 +765,7 @@ function InterviewSession({
             <h2>Reflection</h2>
             {coding && <CoachingReview checkpoints={checkpoints} />}
             <Scorecard
+              speech={evidence.map((m) => m.text).join("\n")}
               onReady={setHistoryReady}
               session={review}
               reflection={reflection}

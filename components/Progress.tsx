@@ -9,6 +9,7 @@ import {
   type Format,
 } from "@/lib/interview/progress";
 import { DiagramPreview } from "./DesignBoard";
+import FeedbackCard from "./Feedback";
 import s from "./Progress.module.css";
 
 const time = (seconds: number) =>
@@ -103,6 +104,7 @@ function Detail({ row, remove }: { row: SessionRecord; remove: () => void }) {
           ))}
         </>
       )}
+      {row.feedback && <FeedbackCard value={row.feedback} />}
       {row.reflection && (
         <>
           <h3>Next steps</h3>
@@ -198,7 +200,9 @@ export default function Progress() {
         </select>
       </div>
       <p>
-        New sessions are saved in this browser when you end and review.{" "}
+        {store?.cloud
+          ? "Your history syncs across devices signed in to this account."
+          : "New sessions are saved in this browser when you end and review."}{" "}
         {store?.guest &&
           "Anyone using this browser as a guest can see guest history."}
       </p>
@@ -324,6 +328,27 @@ export default function Progress() {
                   </span>
                   <span>{expanded === r.id ? "−" : "+"}</span>
                 </button>
+                {store.cloud && store.localOnly.has(r.id) && (
+                  <div className={s.detail}>
+                    <p>This session is only in this browser.</p>
+                    <button
+                      onClick={async () => {
+                        try {
+                          await store.upload(r);
+                          setRows((old) => [...old]);
+                          setError("");
+                        } catch {
+                          setError(
+                            "Couldn’t move this session to your account.",
+                          );
+                        }
+                      }}
+                    >
+                      Move saved session{r.details ? " and detailed work" : ""}{" "}
+                      to account
+                    </button>
+                  </div>
+                )}
                 {expanded === r.id && (
                   <Detail row={r} remove={() => remove(r.id)} />
                 )}
