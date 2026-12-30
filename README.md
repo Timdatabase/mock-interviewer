@@ -128,3 +128,19 @@ When OPENAI_API_KEY is configured, **Personalize with AI** sends the edited text
 If a voice start fails or Sam disconnects unexpectedly in an interview, choose **Continue in writing**. The notes panel provides a follow-up without a provider call. The existing timer, question, code, notes and transcript remain in the room. Reconnecting starts a new voice session and may use another voice attempt.
 
 Run `npm run test:prep` for planning and simulated model tests. The dev and build scripts copy the installed PDF.js worker to public/_pdf.
+
+### Sam usage and backup voice
+
+Hosted member sessions use a private Vercel Blob store with conditional writes. Set
+`BLOB_READ_WRITE_TOKEN` on the server. Counters start with the release and reset by
+UTC calendar month. They exclude earlier starts, existing connections, independent
+provider spending, optional guest demos, local development, personal keys and other
+services such as code execution. Keep demos disabled for a capped beta.
+
+- Beta accounts get one voice start and two text starts per UTC day. A new connection counts even if its handshake fails. The optional Pro sandbox allows two and three respectively. Set Sam's ElevenLabs maximum duration to 600 seconds in the agent dashboard.
+- The default monthly estimate is 2,500 cents. Set `SIGNAL_SAM_BUDGET_CENTS=0` to pause new shared Sam sessions. Reservations are $1 per ElevenLabs voice start, $0.30 per ElevenLabs chat, $0.50 for Gemini Live and $0.20 for Gemini chat. Both provider attempts are reserved if a handshake fails over. Actual model, token, duration, burst and message charges vary. Use provider spending controls separately. The ledger counts authorizations and cannot enforce what a modified ElevenLabs client does with a signed session URL.
+- Set `SIGNAL_USAGE_ADMIN_ID` to the verified owner's account UUID for the read-only `/admin/usage` view. Other accounts receive a 404. No interview content is stored in the usage ledger.
+- Use a paid Google project appropriate for the audience and region. Add a sensitive server variable `GEMINI_API_KEY`. Set `SIGNAL_GEMINI_ENABLED=1` only after reviewing the provider terms and limiting access to eligible adult participants. Redeploy. Keep it off to disable shared Google sessions. The room asks permission before Google routing. Declining keeps ElevenLabs.
+- With permission, typed chat uses Gemini Flash Lite with ten replies per session. Gemini Live handles new voice sessions at 80% estimated monthly usage, at 80% reported ElevenLabs credit use, or on a failed ElevenLabs authorization or initial handshake. Subscription read access on the ElevenLabs key is optional. The local estimate still applies without it. Mid-call disconnects preserve the local transcript without automatically retransmitting it. For Gemini Live, send a typed follow-up to include the latest workspace context.
+- Personal Gemini voice is separately gated by `NEXT_PUBLIC_SIGNAL_PERSONAL_GEMINI=1` at build time. This opt-in sends the participant's key directly to Google to mint one short-lived credential. Never place Signal's key in a public variable or enter a shared project key in this field.
+- Run `npm run test:voice` for simulated authorization failures, concurrent writes, daily and monthly allowances, token scope and fallback tests. Real speech requires a separate live smoke test with an authorized account.

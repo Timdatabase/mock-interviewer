@@ -109,8 +109,8 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
             <Features
               items={[
                 "Everything in Free",
-                "Three starts per day across voice and chat",
-                "Voice or text follow-ups from Sam",
+                "One voice start and two text chats per day",
+                "Up to 10 minutes per session",
                 "Interview transcript and review",
               ]}
             />
@@ -152,7 +152,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
               <Features
                 items={[
                   "Everything in Beta",
-                  "Five starts per day across voice and chat",
+                  "Two voice starts and three text chats per day",
                   "Monthly subscription",
                   "Manage or cancel through Stripe",
                 ]}
@@ -180,7 +180,8 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         </div>
         <footer>
           Sam’s voice and chat limits reset at midnight UTC. Each connection
-          attempt counts, including retries.{" "}
+          attempt counts, including retries. Sessions depend on the shared
+          monthly allowance. Gemini chats allow up to 10 replies.{" "}
           {codesEnabled() && "A shared code shares one allowance."}
         </footer>
       </section>
