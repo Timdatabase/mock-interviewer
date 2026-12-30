@@ -278,7 +278,11 @@ function InterviewSession({
         "Sent to Sam. Your interviewer will respond in the conversation.",
       );
     } catch {
-      setError("Could not send your question. Check your voice connection.");
+      setError(
+        chatOnly
+          ? "Wait for Sam’s reply, then resend your message."
+          : "Could not send your question. Check your voice connection.",
+      );
       return false;
     }
     return true;
@@ -485,7 +489,7 @@ function InterviewSession({
     if (
       starting ||
       !window.confirm(
-        "End text chat and start a new voice session? This uses another interview session. Your work, transcript and timer will stay open.",
+        "End text chat and start a new voice session? This uses a voice start. Your work, transcript and timer will stay open.",
       )
     )
       return;
@@ -498,7 +502,12 @@ function InterviewSession({
       setStarting(false);
     }
   }
-  async function startVoice(demo = false, textOnly = false) {
+  async function startVoice(
+    demo = false,
+    textOnly = false,
+    personalKey?: string,
+  ) {
+    const duration = demo ? 5 : Math.min(config.duration, 10);
     setTrialSession(demo);
     if (!question) return;
     setChatOnly(textOnly);
@@ -508,11 +517,12 @@ function InterviewSession({
     setError("");
     try {
       await voice.start(
-        `${interviewerSystemPrompt}\nYou are Sam. Run a ${demo ? 5 : config.duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
-        buildInterviewOpening(demo ? { ...config, duration: 5 } : config),
+        `${interviewerSystemPrompt}\nYou are Sam. Run a ${duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
+        buildInterviewOpening({ ...config, duration }),
         !textOnly && !handsFree,
         demo,
         textOnly,
+        personalKey,
       );
       setWriting(false);
       if (!startedAt) beginPractice();
@@ -954,7 +964,7 @@ function InterviewSession({
                   <summary>Speaker {Math.round(voice.volume * 100)}%</summary>
                   <div className="ide-audio-options">
                     <label>
-                      Sam’s volume
+                      {voice.provider} · Sam’s volume
                       <input
                         type="range"
                         min="0"
@@ -1722,8 +1732,8 @@ function InterviewSession({
               voice.status === "connected" &&
               chatOnly && (
                 <div className="chat-start">
-                  <strong>Text only · Sam won’t speak</strong>
-                  <p>Switching ends this chat and uses another session.</p>
+                  <strong>{voice.provider} · text only</strong>
+                  <p>Switching ends this chat and uses a voice start.</p>
                   <button
                     className="primary"
                     disabled={starting || ending}
@@ -1772,7 +1782,8 @@ function InterviewSession({
                       }
                     >
                       <p>
-                        Choose how to interview. Each start uses one session.
+                        Beta includes one voice start and two text chats per
+                        day. Each lasts up to 10 minutes.
                       </p>
                       <button
                         className="primary"
@@ -1790,6 +1801,39 @@ function InterviewSession({
                         Start chat
                       </button>
                       <p>Text only. No audio or microphone.</p>
+                      {process.env.NEXT_PUBLIC_SIGNAL_PERSONAL_GEMINI ===
+                        "1" && (
+                        <details>
+                          <summary>Use my own Gemini key</summary>
+                          <p>
+                            For adults with a paid Google project. Your
+                            microphone, question and shared workspace go to
+                            Google. Google charges your account. Signal sends
+                            your key directly to Google and doesn’t save it.
+                          </p>
+                          <form
+                            onSubmit={(event) => {
+                              event.preventDefault();
+                              const input =
+                                event.currentTarget.querySelector("input")!;
+                              const key = input.value.trim();
+                              input.value = "";
+                              if (key) void startVoice(false, false, key);
+                            }}
+                          >
+                            <input
+                              required
+                              type="password"
+                              autoComplete="off"
+                              aria-label="Personal Gemini API key"
+                              placeholder="Gemini API key"
+                            />
+                            <button className="secondary" disabled={!question}>
+                              Start voice on my account
+                            </button>
+                          </form>
+                        </details>
+                      )}
                     </Account>
                   )}
                   {error && <p role="alert">{error}</p>}

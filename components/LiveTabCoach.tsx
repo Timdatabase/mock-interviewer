@@ -250,8 +250,9 @@ export default function LiveTabCoach({ voice }: { voice: VoiceProvider }) {
         </select>
       </label>
       <small>
-        Signal reads this area locally and sends text to ElevenLabs. Sam follows
-        edits silently. Say “hold on” for thinking time.
+        Signal reads this area locally. Shared text goes to{" "}
+        {voice.provider || "Sam’s voice provider"}. With Gemini Live, send a
+        typed question to include the latest update.
       </small>
       <video ref={player} muted playsInline hidden={!active} />
       <button onClick={active ? () => stop() : share}>

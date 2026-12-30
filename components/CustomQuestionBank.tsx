@@ -73,7 +73,7 @@ export default function CustomQuestionBank({
           </div>
           <p className="fine">
             Question drafts stay in this session. Connecting voice shares the
-            active question and workspace with ElevenLabs.
+            active question and workspace with the selected interview provider.
           </p>
         </form>
       )}

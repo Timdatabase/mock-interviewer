@@ -11,6 +11,7 @@ export interface TranscriptMessage {
 
 export interface VoiceProvider {
   status: VoiceConnectionStatus;
+  provider?: "Gemini Live" | "Gemini Chat" | "ElevenLabs";
   isSpeaking: boolean;
   recentlySpoke: () => boolean;
   transcript: TranscriptMessage[];
@@ -21,6 +22,7 @@ export interface VoiceProvider {
     startMuted?: boolean,
     demo?: boolean,
     textOnly?: boolean,
+    personalKey?: string,
   ) => Promise<void>;
   sendMessage: (text: string) => void;
   sendContext: (text: string) => void;

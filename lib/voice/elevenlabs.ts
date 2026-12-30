@@ -1,4 +1,5 @@
 "use client";
+import type { Hooks, SamSession } from "./gemini-client";
 import { Conversation } from "@elevenlabs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { microphoneSupportError, microphoneStartupError } from "./microphone";
@@ -11,7 +12,9 @@ import type {
 export function useElevenLabsProvider(
   preserveTranscript = false,
 ): VoiceProvider {
-  const session = useRef<Conversation | null>(null);
+  const session = useRef<SamSession | null>(null);
+  const consent = useRef<string>("");
+  const [provider, setProvider] = useState<VoiceProvider["provider"]>();
   const generation = useRef(0);
   const pending = useRef(false);
   const messageId = useRef(0);
@@ -57,6 +60,7 @@ export function useElevenLabsProvider(
       startMuted = false,
       demo = false,
       textOnly = false,
+      personalKey?: string,
     ) => {
       if (pending.current || session.current)
         throw new Error("A voice session is already starting or connected.");
@@ -75,60 +79,165 @@ export function useElevenLabsProvider(
       setIsSpeaking(false);
       setIsMuted(false);
       try {
-        const response = await fetch(
-          demo ? "/api/voice/session?demo=1" : "/api/voice/session",
-          {
-            method: "POST",
-            signal: AbortSignal.timeout(15000),
+        const hooks: Hooks = {
+          current,
+          speaking: (value) => {
+            if (current()) setIsSpeaking(value);
           },
-        );
-        const data = await response.json();
-        if (!response.ok)
-          throw new Error(data.error || "Voice authorization failed.");
-        // Use the client's real promise. This installed React hook's startSession
-        // is fire-and-forget, so awaiting it cannot catch a rejected connection.
-        const connected = await Conversation.startSession({
-          signedUrl: data.signedUrl,
-          connectionType: "websocket",
-          textOnly,
-          overrides: { agent: { prompt: { prompt }, firstMessage } },
-          onStatusChange: ({ status }) => {
-            if (current() && status === "connecting") setStatus("connecting");
+          speech: () => {
+            if (current()) lastSpeech.current = Date.now();
           },
-          onModeChange: ({ mode }) => {
-            if (current()) setIsSpeaking(mode === "speaking");
-          },
-          onVadScore: ({ vadScore }) => {
-            if (current() && vadScore > 0.5) lastSpeech.current = Date.now();
-          },
-          onAudio: () => {
+          audio: () => {
             if (current()) setHasAudio(true);
           },
-          onMessage: (message) => {
-            if (!current() || !message.message) return;
+          message: (role, text) => {
+            if (!current() || !text) return;
+            const id = "message-" + messageId.current++;
             setTranscript((previous) => [
               ...previous,
-              {
-                id: `message-${messageId.current++}`,
-                role: message.source === "user" ? "user" : "agent",
-                text: message.message,
-                timestamp: Date.now(),
-              },
+              { id, role, text, timestamp: Date.now() },
             ]);
           },
-          onError: (message) => {
-            if (current()) setError(message || "Voice connection failed.");
-          },
-          onDisconnect: (details) => {
+          ended: (reason) => {
             if (!current()) return;
             generation.current++;
             session.current = null;
             setStatus("disconnected");
             setIsSpeaking(false);
-            if (details.reason !== "user")
-              setError("Sam disconnected. Your workspace is still open.");
+            setError(reason);
           },
-        });
+        };
+        async function authorize(backup?: string) {
+          const headers = new Headers();
+          if (consent.current) headers.set("x-signal-google", consent.current);
+          if (backup) headers.set("x-signal-backup", backup);
+          const url =
+            "/api/voice/session" +
+            (demo ? "?demo=1" : textOnly ? "?mode=chat" : "");
+          const response = await fetch(url, {
+            method: "POST",
+            headers,
+            signal: AbortSignal.timeout(26000),
+          });
+          if (response.status === 428 && !consent.current && current()) {
+            consent.current = window.confirm(
+              "Allow Google Gemini for Sam chat and backup voice in this room? Google may receive your audio, messages, interview question and shared workspace. Choose OK only if you’re 18 or older and agree. Cancel keeps ElevenLabs only.",
+            )
+              ? "allowed"
+              : "declined";
+            headers.set("x-signal-google", consent.current);
+            const retry = await fetch(url, {
+              method: "POST",
+              headers,
+              signal: AbortSignal.timeout(26000),
+            });
+            const result = await retry.json();
+            if (!retry.ok) throw Error(result.error || "Sam is unavailable.");
+            return result;
+          }
+          const data = await response.json();
+          if (!response.ok) throw Error(data.error || "Sam is unavailable.");
+          return data;
+        }
+        async function personal(key: string) {
+          try {
+            const { googleVoice } = await import("./live-token");
+            return await googleVoice(key);
+          } catch {
+            throw Error(
+              "Google couldn’t start a personal session. Check your Gemini key and Live access.",
+            );
+          }
+        }
+        let data = personalKey
+          ? await personal(personalKey)
+          : await authorize();
+        personalKey = undefined;
+        if (!current()) return;
+        let connected: SamSession | undefined;
+        if (data.signedUrl) {
+          setProvider("ElevenLabs");
+          let abandoned = false,
+            ready = false;
+          try {
+            connected = await Conversation.startSession({
+              signedUrl: data.signedUrl,
+              connectionType: "websocket",
+              textOnly,
+              overrides: { agent: { prompt: { prompt }, firstMessage } },
+              onModeChange: ({ mode }) => {
+                if (!abandoned) hooks.speaking(mode === "speaking");
+              },
+              onVadScore: ({ vadScore }) => {
+                if (!abandoned && vadScore > 0.5) hooks.speech();
+              },
+              onAudio: () => {
+                if (!abandoned) hooks.audio();
+              },
+              onMessage: (m) => {
+                if (!abandoned)
+                  hooks.message(
+                    m.source === "user" ? "user" : "agent",
+                    m.message,
+                  );
+              },
+              onError: (message) => {
+                if (!abandoned && current() && ready)
+                  setError(message || "Sam disconnected.");
+              },
+              onDisconnect: (details) => {
+                if (!abandoned && ready)
+                  hooks.ended(
+                    details.reason === "user"
+                      ? ""
+                      : "Sam disconnected. Your workspace is still open.",
+                  );
+              },
+            });
+            ready = true;
+          } catch (error) {
+            abandoned = true;
+            if (
+              !current() ||
+              !data.backup ||
+              textOnly ||
+              demo ||
+              (error instanceof DOMException &&
+                [
+                  "NotAllowedError",
+                  "NotFoundError",
+                  "NotReadableError",
+                  "SecurityError",
+                ].includes(error.name))
+            )
+              throw error;
+            data = await authorize(data.backup);
+          }
+        }
+        if (!connected) {
+          if (!current()) return;
+          const google = await import("./gemini-client");
+          if (!current()) return;
+          if (data.provider === "google-chat" && textOnly) {
+            setProvider("Gemini Chat");
+            connected = google.chatSession(
+              data.ticket,
+              prompt,
+              firstMessage,
+              hooks,
+            );
+          } else if (data.provider === "gemini" && !textOnly) {
+            setProvider("Gemini Live");
+            connected = await google.liveSession(
+              data.token,
+              data.model,
+              prompt,
+              firstMessage,
+              startMuted,
+              hooks,
+            );
+          } else throw Error("Invalid Sam connection.");
+        }
         if (!current()) {
           await connected.endSession();
           throw new Error("Voice startup was cancelled.");
@@ -180,6 +289,7 @@ export function useElevenLabsProvider(
   }, []);
   const toggleMute = useCallback(() => setMuted(!muted.current), [setMuted]);
   return {
+    provider,
     status,
     recentlySpoke: () => Date.now() - lastSpeech.current < 1800,
     isSpeaking,
@@ -195,6 +305,8 @@ export function useElevenLabsProvider(
     enableAudio: async () => {
       activeSession().setVolume({ volume: 1 });
       setVolume(1);
+      const resume = activeSession().resumeAudio;
+      if (resume) return resume();
       const audio = [...document.querySelectorAll("audio")].filter(
         (element) => element.srcObject instanceof MediaStream,
       );
