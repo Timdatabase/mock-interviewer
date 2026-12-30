@@ -1,0 +1,146 @@
+[
+  {
+    "id": "pm-shift-swap",
+    "topic": "product-design",
+    "title": "Cover a shift on short notice",
+    "question": "You’re the PM for a scheduling app used by small restaurants. Design a way for staff to find cover when they can’t work a shift. Whose problem would you solve first?",
+    "constraint": "Managers approve every change. Some staff only check the app once a day.",
+    "followUp": "The same three people keep taking all the extra shifts. How would you decide whether to intervene?"
+  },
+  {
+    "id": "pm-bus",
+    "topic": "product-design",
+    "title": "A first trip by bus",
+    "question": "Design an experience that helps someone take an unfamiliar bus route for the first time. Pick a group of riders and walk through the moment you’d focus on.",
+    "constraint": "Route schedules are available, but live vehicle locations are unreliable.",
+    "followUp": "Your pilot works well for commuters but visitors abandon it halfway through the trip. What would you investigate first?"
+  },
+  {
+    "id": "pm-pantry",
+    "topic": "product-design",
+    "title": "Make a shared pantry work",
+    "question": "People in shared apartments buy duplicate groceries and throw food away. What would you build to help, and why would the household keep using it?",
+    "constraint": "You can’t rely on everyone logging receipts or installing an app.",
+    "followUp": "One roommate does all the work while everyone benefits. How would you change the experience?"
+  },
+  {
+    "id": "pm-books",
+    "topic": "product-improvement",
+    "title": "Get readers back into a book",
+    "question": "You own a reading app. Many people save a book and read a few pages, but rarely return. Which part of the experience would you change first?",
+    "constraint": "You can’t send more push notifications or change the catalog.",
+    "followUp": "More readers return the next day, but fewer finish a book within a month. Would you keep the change?"
+  },
+  {
+    "id": "pm-group",
+    "topic": "product-improvement",
+    "title": "Turn a group chat into a plan",
+    "question": "Friends discuss events in a messaging app, but few plans turn into meetups. How would you improve the experience without making casual conversations feel like work?",
+    "constraint": "The product can’t analyze private messages or access calendars.",
+    "followUp": "Organizers love the feature, but invitees mute more group chats. What would you do?"
+  },
+  {
+    "id": "pm-returns",
+    "topic": "product-improvement",
+    "title": "Make returns less painful",
+    "question": "Customers of a clothing marketplace keep asking support where their refund is. What would you change in the return experience, and how would you know it helped?",
+    "constraint": "Bank processing times and warehouse staffing are fixed this quarter.",
+    "followUp": "Support tickets drop, but disputes with card issuers rise. What would distinguish a better experience from a hidden problem?"
+  },
+  {
+    "id": "pm-store",
+    "topic": "prioritization",
+    "title": "One team, three requests",
+    "question": "You own tools for independent online sellers. You could simplify first listings, add bulk editing for large sellers, or improve fraud reporting. What gets built next?",
+    "constraint": "You have one team for six weeks. The company wants more sellers making repeat sales.",
+    "followUp": "A partner responsible for a quarter of sales threatens to leave without bulk editing. How does that affect your choice?"
+  },
+  {
+    "id": "pm-language",
+    "topic": "prioritization",
+    "title": "A learning app’s next release",
+    "question": "A language app can invest in offline lessons, pronunciation feedback, or practice with a friend. Choose a target learner and defend one investment.",
+    "constraint": "There’s budget for one experiment. The goal is progress after four weeks.",
+    "followUp": "Your engineering lead doubles the estimate for your choice. What do you cut or test first?"
+  },
+  {
+    "id": "pm-waitlist",
+    "topic": "prioritization",
+    "title": "Fill empty appointment slots",
+    "question": "A booking platform wants fewer wasted appointments. Providers want deposits, clients want easier rescheduling, and support wants a waitlist. How would you decide?",
+    "constraint": "A team of two engineers has one month. Each provider sets its own cancellation rules.",
+    "followUp": "Deposits cut no-shows but reduce first-time bookings. What evidence would make you roll them back?"
+  },
+  {
+    "id": "pm-saved",
+    "topic": "metrics",
+    "title": "Measure a save button",
+    "question": "Your team has launched a save button in a recipe app. What should success mean, and how would you measure whether saving helps people cook?",
+    "constraint": "You can observe activity in the app, but you can’t directly observe meals.",
+    "followUp": "Saves double after a redesign while repeat visits stay flat. What would you look at next?"
+  },
+  {
+    "id": "pm-search",
+    "topic": "metrics",
+    "title": "Search clicks are down",
+    "question": "Click-through on a help center’s search results fell from 42% to 31% after you added instant answers. What would you investigate before deciding whether to revert?",
+    "constraint": "Search volume is flat. You have query logs, support contacts and optional satisfaction surveys.",
+    "followUp": "Support contacts also fell, but survey participation halved. How would you check for silent failures?"
+  },
+  {
+    "id": "pm-match",
+    "topic": "metrics",
+    "title": "A healthy mentorship marketplace",
+    "question": "A platform matches early-career professionals with mentors. Pick a primary success metric for the next quarter and explain how you’d prevent the team from gaming it.",
+    "constraint": "Mentors volunteer their time. Most conversations happen outside the platform.",
+    "followUp": "Matches are up 30%, but experienced mentors are leaving. How would you diagnose the tradeoff?"
+  },
+  {
+    "id": "pm-trial",
+    "topic": "experimentation",
+    "title": "Should the trial be longer?",
+    "question": "A productivity tool wants to extend its free trial from 7 to 21 days. How would you test whether it creates more paying customers who stay?",
+    "constraint": "People on the same team share a workspace. Leadership wants an update in two weeks.",
+    "followUp": "The longer trial increases invitations in week one. What can you responsibly conclude at that point?"
+  },
+  {
+    "id": "pm-delivery",
+    "topic": "experimentation",
+    "title": "Test flexible delivery",
+    "question": "A grocery app proposes a discount for choosing a wider delivery window. How would you validate the idea and decide whether to roll it out?",
+    "constraint": "Orders in the same neighborhood share drivers. You can pilot in two cities.",
+    "followUp": "Flexible orders cost less to deliver, but on-time delivery gets worse for other customers. How do you interpret that?"
+  },
+  {
+    "id": "pm-creator",
+    "topic": "experimentation",
+    "title": "Help new creators get noticed",
+    "question": "A short-video app wants to reserve feed space for first-time creators. How would you test whether that improves the creator ecosystem?",
+    "constraint": "Every new placement replaces an existing recommendation.",
+    "followUp": "Viewing time drops slightly while more creators publish a second video. What would justify shipping?"
+  },
+  {
+    "id": "pm-library",
+    "topic": "strategy",
+    "title": "A new market for libraries",
+    "question": "A digital library service for universities is considering public libraries. Should it enter this market? What would you want to learn before committing?",
+    "constraint": "The company can fund one pilot and has no consumer marketing team.",
+    "followUp": "Libraries want the product, but publishers want different licensing terms. What would you test before negotiating?"
+  },
+  {
+    "id": "pm-pricing",
+    "topic": "strategy",
+    "title": "Who should pay for collaboration?",
+    "question": "A free design tool wants to introduce a paid plan for small teams. What would you charge for, who would buy it, and what would stay free?",
+    "constraint": "Most new users arrive through a link shared by someone else.",
+    "followUp": "Revenue rises, but invitations to new collaborators fall. How would you decide whether the plan is sustainable?"
+  },
+  {
+    "id": "pm-transit",
+    "topic": "strategy",
+    "title": "Where should a travel app compete?",
+    "question": "A regional train booking app is losing users to a global travel platform. Would you expand into more routes, improve disruption support, or pursue another direction?",
+    "constraint": "You have six months of funding and strong relationships with three local operators.",
+    "followUp": "The competitor announces your proposed feature for free. What would still make your product worth choosing?"
+  }
+]

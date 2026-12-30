@@ -4,6 +4,7 @@ import { Account } from "./Account";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   CodeXml,
+  Lightbulb,
   MessagesSquare,
   Network,
   Sparkles,
@@ -53,6 +54,12 @@ const allFormats = [
     label: "System design",
     icon: Network,
     detail: "Architecture and scale",
+  },
+  {
+    value: "product-sense",
+    label: "Product sense",
+    icon: Lightbulb,
+    detail: "PM cases, users and metrics",
   },
 ] as const;
 
@@ -385,7 +392,12 @@ function Setup({
                     Target role
                     <input
                       name="role"
-                      defaultValue="Software Engineer"
+                      key={type === "product-sense" ? "pm" : "eng"}
+                      defaultValue={
+                        type === "product-sense"
+                          ? "Product Manager"
+                          : "Software Engineer"
+                      }
                       required
                       maxLength={100}
                     />

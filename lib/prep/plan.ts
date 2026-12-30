@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const drillSchema = z.object({
   title: z.string().min(1).max(90),
-  format: z.enum(["technical", "behavioral", "system-design"]),
+  format: z.enum(["technical", "behavioral", "system-design", "product-sense"]),
   evidence: z.string().min(2).max(240),
   task: z.string().min(8).max(500),
   question: z.string().min(8).max(800),
@@ -22,6 +22,24 @@ export type PrepInput = z.infer<typeof inputSchema>;
 
 type Topic = [RegExp, Drill["format"], string, string, string, string, string];
 const topics: Topic[] = [
+  [
+    /product[ -](sense|management|strategy|manager|design|improvement)|\bPM (case|interview|round)|how would you improve\b/i,
+    "product-sense",
+    "Product sense",
+    "Pick a user group and name one painful moment. Compare two ideas and outline a first release.",
+    "A community marketplace wants more first-time buyers to make a second purchase. Which problem would you solve first and why?",
+    "How would you change the plan if you had only two weeks?",
+    "Name the user, justify the choice, and define a success metric and a guardrail.",
+  ],
+  [
+    /product (analytics|metrics|execution)|north[ -]star metric|a\/b test|success metrics|feature prioriti[sz]ation/i,
+    "product-sense",
+    "Product metrics and decisions",
+    "Define a primary metric with a denominator and time period. Pick a guardrail and a decision rule.",
+    "You are testing a shorter signup flow. More people register but fewer finish their first task. How would you decide whether to launch?",
+    "What if most of the increase comes from one marketing channel?",
+    "Compare cohorts, check tracking and explain what result would change the decision.",
+  ],
   [
     /\b(graphs?|bfs|dfs|topological|dependencies)\b/i,
     "technical",

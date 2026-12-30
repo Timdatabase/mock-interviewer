@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const researchedQuestionSchema = z.object({
   question: z.string(),
-  interviewType: z.enum(["technical", "behavioral", "system-design"]),
+  interviewType: z.enum(["technical", "behavioral", "system-design","product-sense"]),
   topics: z.array(z.string()),
   sourceUrl: z.string().url(),
   confidence: z.enum(["low", "medium", "high"]),

@@ -1,4 +1,11 @@
 "use client";
+import ProductCase from "./ProductCase";
+import {
+  productSteps,
+  productNotes,
+  productGuidance,
+  productReview,
+} from "@/lib/interview/product";
 import DesignBoard, { DiagramPreview } from "./DesignBoard";
 import { describe, type Shape } from "@/lib/interview/diagram";
 import { Account } from "./Account";
@@ -81,8 +88,10 @@ function InterviewSession({
   const [writing, setWriting] = useState(false);
   const [startupFailed, setStartupFailed] = useState(false);
   const aiMode = config.interviewType === "ai-assisted";
-  const steps =
-    config.interviewType === "system-design"
+  const product = config.interviewType === "product-sense";
+  const steps = product
+    ? productSteps
+    : config.interviewType === "system-design"
       ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
       : aiMode
         ? ["Clarify", "Delegate", "Verify", "Debrief"]
@@ -117,7 +126,7 @@ function InterviewSession({
   const [timeNoticeDismissed, setTimeNoticeDismissed] = useState(false);
   const coding = isCodingInterview(config.interviewType);
   const design = config.interviewType === "system-design";
-  const split = coding || design;
+  const split = coding || design || product;
   const [diagram, setDiagram] = useState<Shape[]>([]);
   const bannerError =
     error || (voice.error !== dismissedVoiceError ? voice.error : "");
@@ -138,7 +147,17 @@ function InterviewSession({
   const [customBank, setCustomBank] = useState<PublicQuestion[]>([]);
   const [source, setSource] = useState<"curated" | "custom">("curated");
   const [message, setMessage] = useState("");
-  const [notes, setNotes] = useState("");
+  const [draft, setNotes] = useState("");
+  const [responses, setResponses] = useState<string[]>([]);
+  function followUpFor(q: PublicQuestion | undefined) {
+    return (
+      (q?.id === initialQuestion?.id && prepFollowUp) ||
+      q?.followUp ||
+      "What new evidence would make you change your recommendation?"
+    );
+  }
+  const followUp = followUpFor(question);
+  const notes = product ? productNotes(responses, followUp) : draft;
   const [sentApproach, setSentApproach] = useState("");
   const [workTab, setWorkTab] = useState<
     "question" | "code" | "approach" | "conversation" | "assistant"
@@ -212,7 +231,12 @@ function InterviewSession({
     }
   }
   function context(q: PublicQuestion) {
-    return `Current question: ${q.question}\nExamples: ${q.examples.join("; ")}\nConstraints: ${q.constraints.join("; ")}`;
+    return (
+      (product
+        ? productGuidance(config.difficulty, followUpFor(q)) + "\n"
+        : "") +
+      `Current question: ${q.question}\nExamples: ${q.examples.join("; ")}\nConstraints: ${q.constraints.join("; ")}`
+    );
   }
   const latestRun = runs
     .filter(
@@ -223,9 +247,9 @@ function InterviewSession({
     question: question?.question,
     phase: steps[phase],
     architecture: design && observe ? describe(diagram) : undefined,
-    language,
-    cursorLine,
-    code: code.slice(0, 12000),
+    language: coding ? language : undefined,
+    cursorLine: coding ? cursorLine : undefined,
+    code: coding ? code.slice(0, 12000) : undefined,
     notes: notes.slice(0, 2000),
     aiCollaboration: aiMode
       ? {
@@ -363,10 +387,11 @@ function InterviewSession({
         {
           question: question.title,
           notes,
-          code,
+          code: coding ? code : "",
           diagram: design ? diagram : undefined,
         },
       ]);
+    setResponses([]);
     setDiagram([]);
     setQuestion(next);
     setWriting(false);
@@ -384,7 +409,7 @@ function InterviewSession({
       questionId: next.id,
     };
     setCode(nextCode);
-    if (aiMode) {
+    if (aiMode || product) {
       setWorkTab("code");
     }
     setNotes("");
@@ -481,7 +506,7 @@ function InterviewSession({
   }, [split, initialQuestion, initialError]);
   function beginPractice() {
     if (!question) return;
-    setStartedAt(Date.now());
+    setStartedAt((start) => start ?? Date.now());
     markPracticed(question.id);
   }
   const [trialSession, setTrialSession] = useState(false);
@@ -547,7 +572,10 @@ function InterviewSession({
   }
   function sendApproach() {
     try {
-      const text = buildApproachMessage(notes);
+      const text = product
+        ? "Here is my product recommendation. Probe one assumption or tradeoff in my answer.\n" +
+          notes.slice(0, 7500)
+        : buildApproachMessage(notes);
       if (voice.status !== "connected") {
         setError(
           "Connect Sam first, then send your approach. Your draft is saved in the Approach tab.",
@@ -640,7 +668,7 @@ function InterviewSession({
                     {
                       question: question.title,
                       notes,
-                      code,
+                      code: coding ? code : "",
                       diagram: design ? diagram : undefined,
                     },
                   ]
@@ -652,7 +680,7 @@ function InterviewSession({
                   {a.notes || "No written notes saved for this question."}
                 </p>
                 {!!a.diagram?.length && <DiagramPreview items={a.diagram} />}
-                {!design && a.code && <pre>{a.code}</pre>}
+                {coding && a.code && <pre>{a.code}</pre>}
               </details>
             ))}
 
@@ -714,38 +742,44 @@ function InterviewSession({
             )}
             <p className="fine">
               This is a session record and guided self-review.{" "}
-              {runs.length
-                ? `${runs.length} local test run(s) recorded. Visible test results are not a complete correctness proof.`
-                : "No code was executed in this session."}{" "}
-              No overall correctness score has been assigned.
+              {coding && (
+                <>
+                  {runs.length
+                    ? `${runs.length} local test run(s) recorded. Visible test results are not a complete correctness proof.`
+                    : "No code was executed in this session."}{" "}
+                  No overall correctness score has been assigned.
+                </>
+              )}
             </p>
           </section>
           <section className={styles.sheet} hidden={showRecord}>
             <h2>Reflection</h2>
             {coding && <CoachingReview checkpoints={checkpoints} />}
-            {(config.interviewType === "behavioral"
-              ? [
-                  "Did you explain the situation and your own responsibility?",
-                  "Were your actions specific, with a concrete result?",
-                  "What did you learn or change afterward?",
-                ]
-              : aiMode
+            {(product
+              ? productReview
+              : config.interviewType === "behavioral"
                 ? [
-                    "Did you clarify the task and delegate a useful, specific subtask?",
-                    "Which AI suggestions did you accept, change, or reject—and why?",
-                    "Did you review and run the generated code, test edge cases, and explain its behavior?",
+                    "Did you explain the situation and your own responsibility?",
+                    "Were your actions specific, with a concrete result?",
+                    "What did you learn or change afterward?",
                   ]
-                : isCodingInterview(config.interviewType)
+                : aiMode
                   ? [
-                      "Did you clarify inputs, constraints, and edge cases?",
-                      "Did you explain your approach and its time and space costs?",
-                      "Which examples would you test, and what remains unverified?",
+                      "Did you clarify the task and delegate a useful, specific subtask?",
+                      "Which AI suggestions did you accept, change, or reject—and why?",
+                      "Did you review and run the generated code, test edge cases, and explain its behavior?",
                     ]
-                  : [
-                      "Did you define requirements and estimate scale?",
-                      "Did you explain tradeoffs and failure behavior?",
-                      "Which bottleneck would you investigate first?",
-                    ]
+                  : isCodingInterview(config.interviewType)
+                    ? [
+                        "Did you clarify inputs, constraints, and edge cases?",
+                        "Did you explain your approach and its time and space costs?",
+                        "Which examples would you test, and what remains unverified?",
+                      ]
+                    : [
+                        "Did you define requirements and estimate scale?",
+                        "Did you explain tradeoffs and failure behavior?",
+                        "Which bottleneck would you investigate first?",
+                      ]
             ).map((t) => (
               <p key={t} className="review-prompt">
                 {t}
@@ -775,7 +809,7 @@ function InterviewSession({
                                 {
                                   question: question.title,
                                   notes,
-                                  code,
+                                  code: coding ? code : "",
                                   diagram: design ? diagram : undefined,
                                 },
                               ]
@@ -1081,9 +1115,9 @@ function InterviewSession({
                   )}
                 <button
                   className="secondary"
-                  onClick={() => setWorkTab("approach")}
+                  onClick={() => setWorkTab(product ? "code" : "approach")}
                 >
-                  My approach
+                  {product ? "Case notes" : "My approach"}
                 </button>
                 {design && (
                   <label>
@@ -1116,7 +1150,7 @@ function InterviewSession({
                   Interview phase
                   <select
                     value={phase}
-                    disabled={!startedAt}
+                    disabled={!startedAt && !product}
                     onChange={(event) => {
                       const next = Number(event.target.value);
                       setPhase(next);
@@ -1205,10 +1239,14 @@ function InterviewSession({
               aria-label={`${step} phase`}
               key={step}
               type="button"
-              disabled={!startedAt}
+              disabled={!startedAt && !product}
               aria-current={phase === index ? "step" : undefined}
               onClick={() => {
                 setPhase(index);
+                if (product) {
+                  setWorkTab("code");
+                  setMobileProblemOpen(false);
+                }
                 if (voice.status === "connected")
                   voice.sendContext(
                     `Current phase: ${step}. Silent update only.`,
@@ -1230,7 +1268,7 @@ function InterviewSession({
               onClick={() => setProblemCollapsed(!problemCollapsed)}
               title="Toggle problem description"
             >
-              Problem
+              {product ? "Brief" : "Problem"}
             </button>
             <button
               type="button"
@@ -1238,11 +1276,15 @@ function InterviewSession({
               aria-pressed={mobileProblemOpen}
               onClick={() => setMobileProblemOpen(!mobileProblemOpen)}
             >
-              {mobileProblemOpen
-                ? design
-                  ? "Back to board"
-                  : "Back to code"
-                : "Problem"}
+              {product
+                ? mobileProblemOpen
+                  ? "Back to case"
+                  : "Brief"
+                : mobileProblemOpen
+                  ? design
+                    ? "Back to board"
+                    : "Back to code"
+                  : "Problem"}
             </button>
             <button
               type="button"
@@ -1252,7 +1294,7 @@ function InterviewSession({
                 setMobileProblemOpen(false);
               }}
             >
-              {design ? "Whiteboard" : "Editor"}
+              {product ? "Case notes" : design ? "Whiteboard" : "Editor"}
             </button>
             {aiMode && (
               <button
@@ -1266,16 +1308,18 @@ function InterviewSession({
                 AI partner
               </button>
             )}
-            <button
-              type="button"
-              aria-pressed={workTab === "approach"}
-              onClick={() => {
-                setMobileProblemOpen(false);
-                setWorkTab(workTab === "approach" ? "code" : "approach");
-              }}
-            >
-              Notes
-            </button>
+            {!product && (
+              <button
+                type="button"
+                aria-pressed={workTab === "approach"}
+                onClick={() => {
+                  setMobileProblemOpen(false);
+                  setWorkTab(workTab === "approach" ? "code" : "approach");
+                }}
+              >
+                Notes
+              </button>
+            )}
             <button
               type="button"
               aria-pressed={workTab === "conversation"}
@@ -1307,7 +1351,7 @@ function InterviewSession({
                     setError("");
                     setDismissedVoiceError(voice.error || "");
                     setMobileProblemOpen(false);
-                    setWorkTab("approach");
+                    setWorkTab(product ? "code" : "approach");
                     if (!startedAt) beginPractice();
                     requestAnimationFrame(() => notesField.current?.focus());
                   }}
@@ -1406,13 +1450,18 @@ function InterviewSession({
           >
             <div className="section-top">
               <p className="eyebrow">
-                {aiMode
-                  ? "PRACTICAL TASK"
-                  : design
-                    ? "DESIGN BRIEF"
-                    : isCodingInterview(config.interviewType)
-                      ? "THE PROBLEM"
-                      : "THE CONVERSATION"}
+                {product
+                  ? (
+                      question?.productTopic?.replaceAll("-", " ") ??
+                      "Product case"
+                    ).toUpperCase()
+                  : aiMode
+                    ? "PRACTICAL TASK"
+                    : design
+                      ? "DESIGN BRIEF"
+                      : isCodingInterview(config.interviewType)
+                        ? "THE PROBLEM"
+                        : "THE CONVERSATION"}
               </p>
               <Form
                 action="/interview"
@@ -1540,6 +1589,26 @@ function InterviewSession({
           )}
           {question && (
             <>
+              {product && (
+                <ProductCase
+                  key={question.id}
+                  question={question}
+                  followUp={followUp}
+                  phase={phase}
+                  select={setPhase}
+                  values={responses}
+                  change={setResponses}
+                  connected={voice.status === "connected"}
+                  onDiscuss={() => {
+                    if (voice.status === "connected" && notes.trim())
+                      sendApproach();
+                    else {
+                      setWorkTab("conversation");
+                      setMobileProblemOpen(false);
+                    }
+                  }}
+                />
+              )}
               {design && (
                 <DesignBoard
                   key={question.id}
@@ -1602,83 +1671,85 @@ function InterviewSession({
                   onEvent={onAssistantEvent}
                 />
               )}
-              <section className="card notes-panel">
-                {split && (
-                  <div className="ide-drawer-heading">
-                    <h3>My approach</h3>
+              {!product && (
+                <section className="card notes-panel">
+                  {split && (
+                    <div className="ide-drawer-heading">
+                      <h3>My approach</h3>
+                      <button
+                        className="secondary"
+                        onClick={() => setWorkTab("code")}
+                      >
+                        Close ×
+                      </button>
+                    </div>
+                  )}
+                  <label>
+                    {config.interviewType === "behavioral"
+                      ? "Your story · situation, task, action, result"
+                      : "Approach & notes"}
+                    {writing && (
+                      <span className={styles.followUp}>
+                        Written follow-up ·{" "}
+                        {question?.id === initialQuestion?.id && prepFollowUp
+                          ? prepFollowUp
+                          : config.interviewType === "behavioral"
+                            ? "What did you personally change, and how did you measure the result?"
+                            : config.interviewType === "system-design"
+                              ? "Which component fails first at ten times the load, and how would you recover?"
+                              : "Trace your solution on a tricky input. What are its time and space costs?"}
+                      </span>
+                    )}
+                    <textarea
+                      ref={notesField}
+                      rows={4}
+                      value={notes}
+                      aria-label="Your approach"
+                      maxLength={12000}
+                      onChange={(event) => setNotes(event.target.value)}
+                      placeholder={
+                        config.interviewType === "behavioral"
+                          ? "What happened? What did you personally do? What changed?"
+                          : "Talk through assumptions, tradeoffs, and cases to check."
+                      }
+                    />
+                  </label>
+                  <div className="approach-actions">
+                    <span role="status">
+                      {sentApproach && sentApproach === notes
+                        ? "✓ Approach sent"
+                        : notes.trim()
+                          ? "Draft · not sent"
+                          : writing
+                            ? "Use your notes to answer."
+                            : "Write your reasoning, then send it to Sam."}
+                    </span>
                     <button
-                      className="secondary"
-                      onClick={() => setWorkTab("code")}
+                      type="button"
+                      className="primary"
+                      disabled={
+                        starting ||
+                        loading ||
+                        (voice.status === "connected" && !notes.trim())
+                      }
+                      onClick={
+                        voice.status === "connected"
+                          ? sendApproach
+                          : () => {
+                              setWorkTab("conversation");
+                              setShowTranscript(true);
+                            }
+                      }
                     >
-                      Close ×
+                      {starting
+                        ? "Connecting…"
+                        : voice.status === "connected"
+                          ? "Send approach →"
+                          : "Connect Sam to send"}
                     </button>
                   </div>
-                )}
-                <label>
-                  {config.interviewType === "behavioral"
-                    ? "Your story · situation, task, action, result"
-                    : "Approach & notes"}
-                  {writing && (
-                    <span className={styles.followUp}>
-                      Written follow-up ·{" "}
-                      {question?.id === initialQuestion?.id && prepFollowUp
-                        ? prepFollowUp
-                        : config.interviewType === "behavioral"
-                          ? "What did you personally change, and how did you measure the result?"
-                          : config.interviewType === "system-design"
-                            ? "Which component fails first at ten times the load, and how would you recover?"
-                            : "Trace your solution on a tricky input. What are its time and space costs?"}
-                    </span>
-                  )}
-                  <textarea
-                    ref={notesField}
-                    rows={4}
-                    value={notes}
-                    aria-label="Your approach"
-                    maxLength={12000}
-                    onChange={(event) => setNotes(event.target.value)}
-                    placeholder={
-                      config.interviewType === "behavioral"
-                        ? "What happened? What did you personally do? What changed?"
-                        : "Talk through assumptions, tradeoffs, and cases to check."
-                    }
-                  />
-                </label>
-                <div className="approach-actions">
-                  <span role="status">
-                    {sentApproach && sentApproach === notes
-                      ? "✓ Approach sent"
-                      : notes.trim()
-                        ? "Draft · not sent"
-                        : writing
-                          ? "Use your notes to answer."
-                          : "Write your reasoning, then send it to Sam."}
-                  </span>
-                  <button
-                    type="button"
-                    className="primary"
-                    disabled={
-                      starting ||
-                      loading ||
-                      (voice.status === "connected" && !notes.trim())
-                    }
-                    onClick={
-                      voice.status === "connected"
-                        ? sendApproach
-                        : () => {
-                            setWorkTab("conversation");
-                            setShowTranscript(true);
-                          }
-                    }
-                  >
-                    {starting
-                      ? "Connecting…"
-                      : voice.status === "connected"
-                        ? "Send approach →"
-                        : "Connect Sam to send"}
-                  </button>
-                </div>
-              </section>
+                </section>
+              )}
               {voice.status === "connected" && (
                 <form
                   className="ask-sam"

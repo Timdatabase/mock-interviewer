@@ -367,9 +367,11 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
                     {slot.minutes} min ·{" "}
                     {d.format === "technical"
                       ? "Coding"
-                      : d.format === "system-design"
-                        ? "System design"
-                        : "Behavioral"}
+                      : d.format === "product-sense"
+                        ? "Product sense"
+                        : d.format === "system-design"
+                          ? "System design"
+                          : "Behavioral"}
                   </small>
                   <label className={styles.toggle}>
                     <input

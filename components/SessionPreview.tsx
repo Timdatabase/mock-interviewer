@@ -5,6 +5,14 @@ import styles from "./Guide.module.css";
 import { isCodingInterview, type SessionConfig } from "@/lib/interview/config";
 
 const samples = {
+  "product-sense": {
+    title: "Help neighbors borrow tools",
+    prompts: [
+      "A neighborhood app wants to help people borrow tools. Whose problem would you solve first?",
+      "You can build a searchable catalog or a way to request a tool. Which would you test first?",
+      "Requests doubled but completed loans stayed flat. What would you investigate?",
+    ],
+  },
   technical: {
     title: "Find a pair within budget",
     prompts: [
@@ -115,9 +123,11 @@ export default function SessionPreview({
         </>
       ) : (
         <p>
-          {type === "behavioral"
-            ? "Describe the situation, your decision and the result."
-            : "Consider requirements, data flow and failure recovery."}
+          {type === "product-sense"
+            ? "Choose a user, defend a first release and explain how you’d measure success."
+            : type === "behavioral"
+              ? "Describe the situation, your decision and the result."
+              : "Consider requirements, data flow and failure recovery."}
         </p>
       )}
     </section>
