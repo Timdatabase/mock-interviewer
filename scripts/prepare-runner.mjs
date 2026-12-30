@@ -19,3 +19,14 @@ const {
 new Script(file.text, { filename: "runner.js" });
 await mkdir("public/_runner", { recursive: true });
 await writeFile("public/_runner/runner.js", file.contents);
+
+await build({
+  entryPoints: ["lib/prep/sql.worker.ts"],
+  alias: { "sql.js": "sql.js/dist/sql-wasm-inline.js" },
+  platform: "browser",
+  bundle: true,
+  minify: true,
+  format: "iife",
+  external: ["node:*"],
+  outfile: "public/_runner/sql.js",
+});
