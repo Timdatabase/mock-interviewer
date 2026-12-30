@@ -5,7 +5,7 @@ import { z } from "zod";
 const { outputFiles } = await build({
   stdin: {
     contents:
-      'export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
+      'export * from "./lib/interview/progress";export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -29,6 +29,10 @@ const { outputFiles } = await build({
 });
 globalThis.testZod = z;
 const {
+  reviewFocus,
+  selfScore,
+  sessionRecord,
+  reviewQuestions,
   pythonProgram,
   configSchema,
   isCodingInterview,
@@ -170,4 +174,101 @@ test("Debugging offers faulty implementations across all three levels", async ()
       );
     }
   }
+});
+
+test("ratings are complete, format-specific and independent of test scores", () => {
+  for (const format of Object.keys(topicOptions)) {
+    const n = reviewQuestions(format).length;
+    assert(n >= 3);
+    assert.equal(selfScore(Array(n).fill(1), n), 50);
+    assert.equal(selfScore(Array(n).fill(0), n), 0);
+    assert.equal(selfScore(Array(n).fill(2), n), 100);
+    const incomplete = [];
+    incomplete[n - 1] = 2;
+    assert.equal(selfScore(incomplete, n), null);
+  }
+});
+test("progress keeps earlier mistakes but scores only completed runs on final drafts", () => {
+  const answer = {
+    id: "custom-prep-2",
+    question: "secret title",
+    prompt: "secret prompt",
+    language: "python",
+    notes: "secret notes",
+    code: "secret code",
+  };
+  const run = {
+    questionId: answer.id,
+    code: answer.code,
+    language: answer.language,
+    result: {
+      cases: [
+        {
+          name: "Case",
+          args: [0],
+          actual: "secret actual",
+          expected: 3,
+          passed: false,
+        },
+      ],
+    },
+  };
+  const session = { format: "debugging", answers: [answer], runs: [run] };
+  const summary = sessionRecord(session, [], "secret reflection", false);
+  assert.equal(summary.self, null);
+  assert.equal(summary.tests, 0);
+  assert(!JSON.stringify(summary).includes("secret"));
+  const pass = { ...run, result: { cases: [{ passed: true }] } };
+  const saved = sessionRecord(
+    { ...session, runs: [run, pass] },
+    [2, 2, 1],
+    "gap",
+    true,
+  );
+  assert.equal(saved.tests, 100);
+  assert.equal(saved.self, 83);
+  assert.equal(
+    saved.questions[0].runs[0].failures[0].actual,
+    '"secret actual"',
+  );
+  assert.equal(saved.reflection, "gap");
+  for (const changed of [
+    { ...run, code: "old" },
+    { ...run, language: "javascript" },
+    { ...run, result: { ...run.result, error: "timeout" } },
+  ]) {
+    assert.equal(
+      sessionRecord({ ...session, runs: [pass, changed] }, [], "", false).tests,
+      null,
+    );
+  }
+});
+test("successful retries retire an earlier review suggestion", () => {
+  const failed = {
+    id: "first",
+    format: "debugging",
+    ratings: [1, 0, 2],
+    prompts: ["a", "b", "c"],
+    self: 50,
+    questions: [
+      {
+        title: "Price",
+        id: "price",
+        total: 2,
+        passed: 1,
+        runs: [{ failures: [{ name: "Boundary" }] }],
+      },
+    ],
+  };
+  const fixed = {
+    ...failed,
+    id: "second",
+    ratings: [2, 2, 2],
+    self: 100,
+    questions: [{ ...failed.questions[0], passed: 2 }],
+  };
+  assert.equal(reviewFocus([failed], "tests").text, "Price · Boundary");
+  assert.equal(reviewFocus([failed], "self").text, "b");
+  for (const metric of ["self", "tests"])
+    assert.equal(reviewFocus([fixed, failed], metric), undefined);
 });

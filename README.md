@@ -80,7 +80,7 @@ Coding questions include JavaScript starter functions and editable visible tests
 - Behavioral and system design sessions use a notes workspace and distinct interview guidance.
 - Phase controls guide clarification, approach, work, and reflection. The timer is advisory and does not abruptly disconnect voice.
 - Review includes saved work, candidate transcript excerpts, type-specific self-review prompts, and export. It is guided self-assessment, not automated grading.
-- Recent question IDs stay in local storage. Session work stays in memory until exported; refreshing or leaving loses it.
+- Recent question IDs stay in local storage. End & review saves a summary to IndexedDB in this browser, scoped by signed-in account or shared guest profile. Progress shows visible test pass rates for matching final drafts and separate self-ratings (0, 1 or 2 points per prompt). Detailed work including code, test output previews, notes, reflection, diagrams and custom prompts is opt-in per review. Voice transcripts stay out of Progress. Delete individual sessions from Progress or clear browser site data. In-progress work is lost on refresh.
 - Research extraction remains an unconnected stub. Hosted voice, snapshots and coding requests require an invited account and a daily allowance. The compact Sam review uses local keyword matching. Optional summaries stay in browser storage, separated by account.
 
 ## Architecture
