@@ -1,0 +1,142 @@
+.board {
+  color: #e6e9ec;
+  container-type: inline-size;
+}
+.top,
+.tools,
+.bottom {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.top {
+  background: #191b1e;
+  padding: 8px 12px;
+  border-bottom: 1px solid #ffffff12;
+}
+.top strong {
+  margin-right: auto;
+  font-size: 14px;
+  font-weight: 550;
+}
+.surface {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background: #101416;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(#343b41 1px, transparent 1px);
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+.tools,
+.bottom {
+  position: absolute;
+  padding: 5px;
+  background: #1c2024;
+  border: 1px solid #383e45;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px #0003;
+  max-width: calc(100% - 16px);
+}
+.tools {
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.bottom {
+  bottom: 14px;
+  left: 12px;
+}
+.bottom span {
+  color: #b1bbc6;
+  font-size: 12px;
+  padding: 0 8px;
+}
+.board button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: transparent;
+  color: #dfe5ea;
+  min-width: 34px;
+  height: 34px;
+  padding: 6px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  font: 12px system-ui;
+  cursor: pointer;
+}
+.board button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.board button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+}
+.board button:hover:not(:disabled) {
+  background: #343a40;
+}
+.board button[aria-pressed="true"] {
+  background: #244537;
+  color: #78fbb5;
+  border-color: #3f755a;
+}
+.empty {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+  color: #9aa8b2;
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  width: 90%;
+}
+.empty strong {
+  font-size: 19px;
+  letter-spacing: -0.4px;
+  color: #edf4f6;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.board .input {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px;
+  width: min(210px, 95%);
+  color: white;
+  background: #24292d;
+  border: 1px solid #62de9d;
+  border-radius: 6px;
+  text-align: center;
+  font: 14px system-ui;
+}
+@container (max-width:390px) {
+  .board button {
+    min-width: 29px;
+    padding: 4px;
+  }
+  .tools {
+    gap: 2px;
+  }
+  .top {
+    padding: 6px;
+  }
+  .bottom {
+    left: 8px;
+  }
+}
