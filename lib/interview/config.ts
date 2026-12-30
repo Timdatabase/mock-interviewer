@@ -6,6 +6,7 @@ export const configSchema = z
     interviewType: z
       .enum([
         "technical",
+        "debugging",
         "ai-assisted",
         "behavioral",
         "system-design",
@@ -29,9 +30,10 @@ export const configSchema = z
   }));
 export type SessionConfig = z.infer<typeof configSchema>;
 export function isCodingInterview(type: SessionConfig["interviewType"]) {
-  return type === "technical" || type === "ai-assisted";
+  return type === "debugging" || type === "technical" || type === "ai-assisted";
 }
 export const topicOptions = {
+  debugging: ["boundaries", "validation", "ordering"],
   technical: [
     "arrays",
     "strings",

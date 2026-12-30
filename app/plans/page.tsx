@@ -88,7 +88,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
             </strong>
             <Features
               items={[
-                "Coding, behavioral, system design and product sense practice",
+                "Coding, debugging, behavioral, system design and product sense practice",
                 "Study plans from PDFs and notes",
                 "Code editor, tests and timer",
                 "System design whiteboard",

@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import { Account } from "./Account";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  Bug,
   CodeXml,
   Lightbulb,
   MessagesSquare,
@@ -36,6 +37,12 @@ const allFormats = [
     label: "Coding",
     icon: CodeXml,
     detail: "Algorithms and data structures",
+  },
+  {
+    value: "debugging",
+    label: "Debugging",
+    icon: Bug,
+    detail: "Repair or rewrite faulty code",
   },
   {
     value: "ai-assisted",

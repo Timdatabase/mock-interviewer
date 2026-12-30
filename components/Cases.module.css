@@ -66,3 +66,44 @@
   color: #bbccdd;
   background: #212935;
 }
+.drafts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  position: relative;
+  background: #171a1c;
+  font-size: 13px;
+  color: #c6cccd;
+}
+.drafts button {
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: inherit;
+  border-radius: 6px;
+  font-size: inherit;
+}
+.drafts button[aria-pressed="true"] {
+  color: #55edac;
+  background: #183229;
+  border-color: #28513d;
+}
+.drafts details {
+  margin-left: auto;
+}
+.drafts summary {
+  cursor: pointer;
+}
+.drafts pre {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 10;
+  margin: 0;
+  padding: 16px;
+  max-height: 30vh;
+  overflow: auto;
+  background: #182024;
+  line-height: 1.6;
+  box-shadow: 0 6px 16px #0006;
+}

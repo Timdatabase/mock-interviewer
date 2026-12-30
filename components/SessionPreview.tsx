@@ -13,6 +13,14 @@ const samples = {
       "Requests doubled but completed loans stayed flat. What would you investigate?",
     ],
   },
+  debugging: {
+    title: "Missing deals",
+    prompts: [
+      "Every item at or below budget should appear. Which input reproduces the problem?",
+      "Trace that input through the filter. Where does the result diverge?",
+      "How would you test the fix with a budget of zero?",
+    ],
+  },
   technical: {
     title: "Find a pair within budget",
     prompts: [
@@ -52,6 +60,14 @@ const snippets = {
     "function solve(prices, budget) {\n  // Explain your approach.\n  return [];\n}",
   TypeScript:
     "function solve(prices: number[], budget: number): number[] {\n  // Explain your approach.\n  return [];\n}",
+};
+const faulty = {
+  Python:
+    "def solve(prices, budget):\n    return [p for p in prices if p < budget]",
+  JavaScript:
+    "function solve(prices, budget) {\n  return prices.filter(p => p < budget);\n}",
+  TypeScript:
+    "function solve(prices: number[], budget: number) {\n  return prices.filter(p => p < budget);\n}",
 };
 const pagination = {
   Python:
@@ -118,7 +134,13 @@ export default function SessionPreview({
             </select>
           </label>
           <pre>
-            {(type === "ai-assisted" ? pagination : snippets)[language]}
+            {
+              (type === "ai-assisted"
+                ? pagination
+                : type === "debugging"
+                  ? faulty
+                  : snippets)[language]
+            }
           </pre>
         </>
       ) : (

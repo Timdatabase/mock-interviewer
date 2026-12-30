@@ -9,6 +9,7 @@ import { parseTests } from "@/lib/runner/tests";
 import {
   isCompiled,
   signatures,
+  starterFor,
   languages,
   type CodeLanguage,
 } from "@/lib/runner/languages";
@@ -24,6 +25,7 @@ export interface RunRecord {
   result: RunResult;
 }
 export default function CodeWorkspace({
+  debugging,
   question,
   language,
   onLanguageChange,
@@ -33,6 +35,7 @@ export default function CodeWorkspace({
   onRun,
   onAsk,
 }: {
+  debugging: boolean;
   question: PublicQuestion;
   language: CodeLanguage;
   onLanguageChange: (language: CodeLanguage) => void;
@@ -157,6 +160,27 @@ export default function CodeWorkspace({
       if (mounted.current) setRunning(false);
     }
   }
+  const [alternates, setAlternates] = useState<
+    Partial<Record<CodeLanguage, { rewrite: boolean; other: string }>>
+  >({});
+  const alternate = alternates[language];
+  const rewriting = alternate?.rewrite ?? false;
+  const original = debugging ? starterFor(language, question) : "";
+  function switchDraft() {
+    const signature =
+      original.match(/^(?:def|function) solve\(.*$/m)?.[0] ?? "";
+    const stub =
+      signature + (language === "python" ? "\n    pass\n" : "\n  \n}\n");
+    setAlternates({
+      ...alternates,
+      [language]: { rewrite: !rewriting, other: code },
+    });
+    onChange(alternate?.other ?? stub);
+    onCursor(1);
+    setRun(undefined);
+    setError("");
+    setTab("tests");
+  }
   const result = run?.result;
   const item = result?.cases[selected];
   const file = languages.find((l) => l.id === language)?.file;
@@ -232,7 +256,30 @@ export default function CodeWorkspace({
             : "Editor only while compilers are offline. Run tests in Python, JavaScript or TypeScript."}
         </div>
       )}
+      {debugging && (
+        <div className={styles.drafts}>
+          <button
+            aria-pressed={!rewriting}
+            disabled={running}
+            onClick={() => rewriting && switchDraft()}
+          >
+            Repair
+          </button>
+          <button
+            aria-pressed={rewriting}
+            disabled={running}
+            onClick={() => !rewriting && switchDraft()}
+          >
+            Rewrite
+          </button>
+          <details>
+            <summary>View original</summary>
+            <pre>{original}</pre>
+          </details>
+        </div>
+      )}
       <CodeEditor
+        key={debugging ? language + rewriting : "editor"}
         language={language}
         code={code}
         onChange={onChange}
@@ -404,6 +451,11 @@ export default function CodeWorkspace({
                 </div>
                 {current && (
                   <>
+                    {debugging &&
+                      tab === "tests" &&
+                      selected < question.testCases.length && (
+                        <p>{current.name} · Use + to edit a copy.</p>
+                      )}
                     <div className={styles.fields}>
                       {current.fields.map((v, i) => (
                         <label key={i}>
@@ -411,6 +463,10 @@ export default function CodeWorkspace({
                           {tab === "tests" ? (
                             <input
                               value={v}
+                              readOnly={
+                                debugging &&
+                                selected < question.testCases.length
+                              }
                               spellCheck={false}
                               maxLength={50000}
                               disabled={running}

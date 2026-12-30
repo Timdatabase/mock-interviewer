@@ -13,6 +13,7 @@ export const interviewQuestionSchema = z.object({
   role: z.string().min(1),
   interviewType: z.enum([
     "technical",
+    "debugging",
     "ai-assisted",
     "behavioral",
     "system-design",

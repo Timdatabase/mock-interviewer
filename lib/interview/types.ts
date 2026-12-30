@@ -5,6 +5,7 @@ export type InterviewQuestion = z.infer<typeof interviewQuestionSchema>;
 export type InterviewMode = "question-bank" | "research" | "hybrid";
 export type InterviewType =
   | "technical"
+  | "debugging"
   | "ai-assisted"
   | "behavioral"
   | "system-design"

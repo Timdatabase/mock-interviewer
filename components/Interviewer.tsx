@@ -89,13 +89,16 @@ function InterviewSession({
   const [startupFailed, setStartupFailed] = useState(false);
   const aiMode = config.interviewType === "ai-assisted";
   const product = config.interviewType === "product-sense";
-  const steps = product
-    ? productSteps
-    : config.interviewType === "system-design"
-      ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
-      : aiMode
-        ? ["Clarify", "Delegate", "Verify", "Debrief"]
-        : ["Clarify", "Approach", "Work through it", "Reflect"];
+  const debugging = config.interviewType === "debugging";
+  const steps = debugging
+    ? ["Reproduce", "Diagnose", "Fix", "Verify"]
+    : product
+      ? productSteps
+      : config.interviewType === "system-design"
+        ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
+        : aiMode
+          ? ["Clarify", "Delegate", "Verify", "Debrief"]
+          : ["Clarify", "Approach", "Work through it", "Reflect"];
   const [assistantEvents, setAssistantEvents] = useState<AssistantEvent[]>([]);
   const currentVoice = useRef(voice);
   useEffect(() => {
@@ -232,9 +235,11 @@ function InterviewSession({
   }
   function context(q: PublicQuestion) {
     return (
-      (product
-        ? productGuidance(config.difficulty, followUpFor(q)) + "\n"
-        : "") +
+      (debugging
+        ? "Ask for a failing example and a trace of the original code before discussing fixes. Accept a repair or a full rewrite. Probe why it works and ask for a regression test. Do not reveal the defect.\n"
+        : product
+          ? productGuidance(config.difficulty, followUpFor(q)) + "\n"
+          : "") +
       `Current question: ${q.question}\nExamples: ${q.examples.join("; ")}\nConstraints: ${q.constraints.join("; ")}`
     );
   }
@@ -350,7 +355,7 @@ function InterviewSession({
     ]);
   }
   function recordRun(run: RunRecord) {
-    if (aiMode && !startedAt) beginPractice();
+    if ((aiMode || debugging) && !startedAt) beginPractice();
     setRuns((previous) => [...previous, run]);
     if (sharingEnabled.current && voice.status === "connected") {
       try {
@@ -409,7 +414,7 @@ function InterviewSession({
       questionId: next.id,
     };
     setCode(nextCode);
-    if (aiMode || product) {
+    if (aiMode || product || debugging) {
       setWorkTab("code");
     }
     setNotes("");
@@ -755,31 +760,37 @@ function InterviewSession({
           <section className={styles.sheet} hidden={showRecord}>
             <h2>Reflection</h2>
             {coding && <CoachingReview checkpoints={checkpoints} />}
-            {(product
-              ? productReview
-              : config.interviewType === "behavioral"
-                ? [
-                    "Did you explain the situation and your own responsibility?",
-                    "Were your actions specific, with a concrete result?",
-                    "What did you learn or change afterward?",
-                  ]
-                : aiMode
+            {(debugging
+              ? [
+                  "What was the smallest input that reproduced the failure?",
+                  "Where did the original code first go wrong, and why did you choose a repair or rewrite?",
+                  "Which new test would catch the bug if it returned?",
+                ]
+              : product
+                ? productReview
+                : config.interviewType === "behavioral"
                   ? [
-                      "Did you clarify the task and delegate a useful, specific subtask?",
-                      "Which AI suggestions did you accept, change, or reject—and why?",
-                      "Did you review and run the generated code, test edge cases, and explain its behavior?",
+                      "Did you explain the situation and your own responsibility?",
+                      "Were your actions specific, with a concrete result?",
+                      "What did you learn or change afterward?",
                     ]
-                  : isCodingInterview(config.interviewType)
+                  : aiMode
                     ? [
-                        "Did you clarify inputs, constraints, and edge cases?",
-                        "Did you explain your approach and its time and space costs?",
-                        "Which examples would you test, and what remains unverified?",
+                        "Did you clarify the task and delegate a useful, specific subtask?",
+                        "Which AI suggestions did you accept, change, or reject—and why?",
+                        "Did you review and run the generated code, test edge cases, and explain its behavior?",
                       ]
-                    : [
-                        "Did you define requirements and estimate scale?",
-                        "Did you explain tradeoffs and failure behavior?",
-                        "Which bottleneck would you investigate first?",
-                      ]
+                    : isCodingInterview(config.interviewType)
+                      ? [
+                          "Did you clarify inputs, constraints, and edge cases?",
+                          "Did you explain your approach and its time and space costs?",
+                          "Which examples would you test, and what remains unverified?",
+                        ]
+                      : [
+                          "Did you define requirements and estimate scale?",
+                          "Did you explain tradeoffs and failure behavior?",
+                          "Which bottleneck would you investigate first?",
+                        ]
             ).map((t) => (
               <p key={t} className="review-prompt">
                 {t}
@@ -1196,17 +1207,19 @@ function InterviewSession({
                   <p className="fine">
                     {total} questions available in this bank
                   </p>
-                  <CustomQuestionBank
-                    count={customBank.length}
-                    active={source === "custom"}
-                    onLoad={loadCustomBank}
-                    onCurated={() => {
-                      setSource("curated");
-                      setNotice(
-                        "Curated bank selected. Pick your next question.",
-                      );
-                    }}
-                  />
+                  {!debugging && (
+                    <CustomQuestionBank
+                      count={customBank.length}
+                      active={source === "custom"}
+                      onLoad={loadCustomBank}
+                      onCurated={() => {
+                        setSource("curated");
+                        setNotice(
+                          "Curated bank selected. Pick your next question.",
+                        );
+                      }}
+                    />
+                  )}
                 </details>
               </div>
             </details>
@@ -1455,13 +1468,15 @@ function InterviewSession({
                       question?.productTopic?.replaceAll("-", " ") ??
                       "Product case"
                     ).toUpperCase()
-                  : aiMode
-                    ? "PRACTICAL TASK"
-                    : design
-                      ? "DESIGN BRIEF"
-                      : isCodingInterview(config.interviewType)
-                        ? "THE PROBLEM"
-                        : "THE CONVERSATION"}
+                  : debugging
+                    ? "BUG REPORT"
+                    : aiMode
+                      ? "PRACTICAL TASK"
+                      : design
+                        ? "DESIGN BRIEF"
+                        : isCodingInterview(config.interviewType)
+                          ? "THE PROBLEM"
+                          : "THE CONVERSATION"}
               </p>
               <Form
                 action="/interview"
@@ -1514,6 +1529,13 @@ function InterviewSession({
                   </p>
                 )}
                 <p className="problem-text">{question.question}</p>
+                {debugging && (
+                  <p className="ai-round-rules">
+                    Run tests to reproduce the bug. Explain the cause in Notes,
+                    repair or rewrite the function, then use + to add a
+                    regression test.
+                  </p>
+                )}
                 {question.examples.length > 0 && (
                   <>
                     <h3>Examples</h3>
@@ -1618,6 +1640,7 @@ function InterviewSession({
               )}
               {isCodingInterview(config.interviewType) && (
                 <CodeWorkspace
+                  debugging={debugging}
                   key={question.id}
                   question={question}
                   code={code}
@@ -1687,7 +1710,9 @@ function InterviewSession({
                   <label>
                     {config.interviewType === "behavioral"
                       ? "Your story · situation, task, action, result"
-                      : "Approach & notes"}
+                      : debugging
+                        ? "Diagnosis & fix"
+                        : "Approach & notes"}
                     {writing && (
                       <span className={styles.followUp}>
                         Written follow-up ·{" "}
@@ -1697,7 +1722,9 @@ function InterviewSession({
                             ? "What did you personally change, and how did you measure the result?"
                             : config.interviewType === "system-design"
                               ? "Which component fails first at ten times the load, and how would you recover?"
-                              : "Trace your solution on a tricky input. What are its time and space costs?"}
+                              : debugging
+                                ? "Which test exposes the original defect, and why does your change fix it?"
+                                : "Trace your solution on a tricky input. What are its time and space costs?"}
                       </span>
                     )}
                     <textarea
@@ -1710,7 +1737,9 @@ function InterviewSession({
                       placeholder={
                         config.interviewType === "behavioral"
                           ? "What happened? What did you personally do? What changed?"
-                          : "Talk through assumptions, tradeoffs, and cases to check."
+                          : debugging
+                            ? "Failing input, expected vs. actual, root cause, fix and regression test…"
+                            : "Talk through assumptions, tradeoffs, and cases to check."
                       }
                     />
                   </label>

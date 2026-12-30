@@ -1,0 +1,237 @@
+[
+  {
+    "id": "debug-prices",
+    "title": "Missing deals",
+    "tags": ["boundaries"],
+    "problemDifficulty": "easy",
+    "question": "A shopping app hides some affordable items. Return every price at or below the budget in the original order, including repeated prices. Prices and budget are nonnegative integer cents.",
+    "examples": ["solve([4, 9], 5) → [4]"],
+    "javascript": "function solve(prices, budget) {\n  const groups = { cheap: [], expensive: [] };\n  for (const price of prices) {\n    const key = price < budget ? \"cheap\" : \"expensive\";\n    groups[key].push(price);\n  }\n  return [...new Set(groups.cheap)].sort();\n}\n",
+    "python": "def solve(prices, budget):\n    groups = {\"cheap\": [], \"expensive\": []}\n    for price in prices:\n        key = \"cheap\" if price < budget else \"expensive\"\n        groups[key].append(price)\n    return sorted(set(groups[\"cheap\"]))\n",
+    "testCases": [
+      {
+        "name": "Single deal",
+        "args": [[4, 9], 5],
+        "expected": [4]
+      },
+      {
+        "name": "Exact budget",
+        "args": [[5], 5],
+        "expected": [5]
+      },
+      {
+        "name": "Repeated prices",
+        "args": [[4, 1, 4], 6],
+        "expected": [4, 1, 4]
+      },
+      {
+        "name": "Free items",
+        "args": [[0, 1], 0],
+        "expected": [0]
+      },
+      {
+        "name": "Empty",
+        "args": [[], 4],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "debug-sensor",
+    "title": "Gaps in a sensor feed",
+    "tags": ["validation"],
+    "problemDifficulty": "easy",
+    "question": "A dashboard counts too few temperature readings. Return all integer readings in order. Ignore missing values (null), booleans and strings. Temperatures may be negative.",
+    "examples": ["solve([3, null, -2]) → [3, -2]"],
+    "javascript": "function solve(readings) {\n  return readings.filter(value => value && Number.isInteger(value));\n}\n",
+    "python": "def solve(readings):\n    return [x for x in readings if x and isinstance(x, int)]\n",
+    "testCases": [
+      {
+        "name": "Ordinary readings",
+        "args": [[3, null, -2]],
+        "expected": [3, -2]
+      },
+      {
+        "name": "Freezing",
+        "args": [[0, 1, 0]],
+        "expected": [0, 1, 0]
+      },
+      {
+        "name": "Mixed input",
+        "args": [[true, false, "0", null, 0]],
+        "expected": [0]
+      },
+      {
+        "name": "Empty",
+        "args": [[]],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "debug-queue",
+    "title": "Scrambled waitlist",
+    "tags": ["ordering"],
+    "problemDifficulty": "easy",
+    "question": "Customers appear in the wrong order after retrying signup. Return each positive integer customer ID once, in order of first signup.",
+    "examples": ["solve([7, 2]) → [7, 2]"],
+    "javascript": "function solve(ids) {\n  const latest = {};\n  ids.forEach((id, index) => { latest[id] = index; });\n  return ids.filter((id, index) => latest[id] === index);\n}\n",
+    "python": "def solve(ids):\n    latest = {user: i for i, user in enumerate(ids)}\n    return [user for i, user in enumerate(ids) if latest[user] == i]\n",
+    "testCases": [
+      {
+        "name": "No retries",
+        "args": [[7, 2]],
+        "expected": [7, 2]
+      },
+      {
+        "name": "Late retry",
+        "args": [[7, 2, 7]],
+        "expected": [7, 2]
+      },
+      {
+        "name": "Repeated retries",
+        "args": [[4, 1, 1, 3, 4, 1]],
+        "expected": [4, 1, 3]
+      },
+      {
+        "name": "Empty",
+        "args": [[]],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "debug-cache",
+    "title": "Rising cache misses",
+    "tags": ["ordering"],
+    "problemDifficulty": "hard",
+    "question": "A bounded cache reports unexpected misses. Count misses while reading a sequence of string keys from an initially empty cache. On each miss insert the key. At capacity evict the least recently accessed key first. A hit counts as an access. Capacity is a nonnegative integer.",
+    "examples": ["solve([\"a\", \"b\", \"a\"], 2) → 2"],
+    "javascript": "function solve(keys, capacity) {\n  const cache = new Set();\n  let misses = 0;\n  for (const key of keys) {\n    if (cache.has(key)) continue;\n    misses++;\n    if (cache.size === capacity) cache.delete(cache.values().next().value);\n    cache.add(key);\n  }\n  return misses;\n}\n",
+    "python": "def solve(keys, capacity):\n    cache = {}\n    misses = 0\n    for key in keys:\n        if key in cache:\n            continue\n        misses += 1\n        if cache and len(cache) == capacity:\n            del cache[next(iter(cache))]\n        cache[key] = True\n    return misses\n",
+    "testCases": [
+      {
+        "name": "Warm cache",
+        "args": [["a", "b", "a"], 2],
+        "expected": 2
+      },
+      {
+        "name": "Read before eviction",
+        "args": [["a", "b", "a", "c", "a"], 2],
+        "expected": 3
+      },
+      {
+        "name": "Disabled",
+        "args": [["x", "x"], 0],
+        "expected": 2
+      },
+      {
+        "name": "Eviction chain",
+        "args": [["a", "b", "a", "c", "b", "a"], 2],
+        "expected": 5
+      },
+      {
+        "name": "Empty",
+        "args": [[], 1],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "debug-traffic",
+    "title": "Throttled retries",
+    "tags": ["boundaries"],
+    "problemDifficulty": "hard",
+    "question": "The API sometimes rejects legitimate retries. For each request at second t, accept it if fewer than limit earlier accepted requests occurred strictly after t − window. Process equal timestamps in input order. Return a boolean per request. Times are sorted integers. Window and limit are positive integers.",
+    "examples": ["solve([0, 6], 5, 1) → [true, true]"],
+    "javascript": "function solve(times, window, limit) {\n  const recent = [];\n  return times.map(t => {\n    while (recent.length && recent[0] < t - window) recent.shift();\n    recent.push(t);\n    return recent.length <= limit;\n  });\n}\n",
+    "python": "def solve(times, window, limit):\n    recent = []\n    decisions = []\n    for t in times:\n        recent = [s for s in recent if s >= t - window]\n        recent.append(t)\n        decisions.append(len(recent) <= limit)\n    return decisions\n",
+    "testCases": [
+      {
+        "name": "Spaced out",
+        "args": [[0, 6], 5, 1],
+        "expected": [true, true]
+      },
+      {
+        "name": "Expiry",
+        "args": [[0, 5], 5, 1],
+        "expected": [true, true]
+      },
+      {
+        "name": "Retry",
+        "args": [[0, 4, 6], 5, 1],
+        "expected": [true, false, true]
+      },
+      {
+        "name": "Burst",
+        "args": [[2, 2, 2, 7, 7], 5, 2],
+        "expected": [true, true, false, true, true]
+      },
+      {
+        "name": "Empty",
+        "args": [[], 2, 1],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "debug-rooms",
+    "title": "Phantom room demand",
+    "tags": ["ordering"],
+    "problemDifficulty": "hard",
+    "question": "The booking service overestimates room demand. Return the minimum number of rooms required for an unsorted list of meetings. Each pair [start, end] contains integer minutes with start < end. A room is free at the exact minute a meeting ends.",
+    "examples": ["solve([[1, 5], [3, 6]]) → 2"],
+    "javascript": "function solve(meetings) {\n  const events = [];\n  for (const [start, end] of meetings) {\n    events.push([start, 1], [end, -1]);\n  }\n  events.sort((a, b) => a[0] - b[0]);\n  let used = 0, peak = 0;\n  for (const [, delta] of events) {\n    used += delta;\n    peak = Math.max(peak, used);\n  }\n  return peak;\n}\n",
+    "python": "def solve(meetings):\n    events = []\n    for start, end in meetings:\n        events.extend([(start, 1), (end, -1)])\n    events.sort(key=lambda item: item[0])\n    used = peak = 0\n    for _, delta in events:\n        used += delta\n        peak = max(used, peak)\n    return peak\n",
+    "testCases": [
+      {
+        "name": "Overlap",
+        "args": [
+          [
+            [1, 5],
+            [3, 6]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Reverse order",
+        "args": [
+          [
+            [4, 7],
+            [1, 4]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "name": "Concurrent changes",
+        "args": [
+          [
+            [3, 5],
+            [3, 7],
+            [0, 3],
+            [1, 3]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "name": "Nested",
+        "args": [
+          [
+            [0, 9],
+            [1, 5],
+            [2, 3]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "name": "Empty",
+        "args": [[]],
+        "expected": 0
+      }
+    ]
+  }
+]
