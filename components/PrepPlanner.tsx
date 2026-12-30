@@ -9,6 +9,7 @@ import {
   FileText,
 } from "lucide-react";
 import { maxGuide, readGuide } from "@/lib/prep/read";
+import { rooms, buildRoutes } from "@/lib/prep/routes";
 import { localDrills, planSchema, schedule } from "@/lib/prep/plan";
 import { loadPlan, savePlan, type PrepSession } from "@/lib/prep/session";
 import styles from "./Prep.module.css";
@@ -82,7 +83,8 @@ export default function PrepPlanner({ aiAvailable }: { aiAvailable: boolean }) {
         if (!res.ok) throw Error(result.error);
         drills = planSchema.parse(result).drills;
       } else drills = localDrills(input.guide);
-      persist({ ...input, ai, drills, done: [] });
+      const routed = buildRoutes(drills, aiAvailable, ai);
+      persist({ ...input, ai, drills: routed, done: [] });
       setEditing(false);
       window.scrollTo(0, 0);
     } catch (e) {
@@ -279,32 +281,51 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
   const { drills, days, minutes, done } = plan;
   const agenda = schedule(drills, days, minutes);
   const slots = agenda.flat();
+  const extra = drills
+    .map((d, index) => ({ d, index }))
+    .filter(({ index }) => !slots.some((s) => s.index === index));
   const first = agenda.findIndex((group) =>
     group.some((slot) => !done.includes(slot.id)),
   );
   const [day, setDay] = useState(Math.max(0, first));
   function download() {
-    const text = agenda
-      .map((group, i) =>
-        [
-          "Day " + (i + 1),
-          ...group.map((slot) => {
-            const d = drills[slot.index];
-            return [
-              (done.includes(slot.id) ? "[x] " : "[ ] ") +
-                d.title +
-                " · " +
-                slot.minutes +
-                " min",
-              slot.task,
-              d.question,
-              d.followUp,
-              "Self-check — " + d.check,
-            ].join("\n");
-          }),
-        ].join("\n\n"),
-      )
-      .join("\n\n");
+    const text =
+      agenda
+        .map((group, i) =>
+          [
+            "Day " + (i + 1),
+            ...group.map((slot) => {
+              const d = drills[slot.index];
+              return [
+                (done.includes(slot.id) ? "[x] " : "[ ] ") +
+                  d.title +
+                  " · " +
+                  slot.minutes +
+                  " min",
+                slot.task,
+                d.question,
+                d.followUp,
+                "Self-check — " + d.check,
+              ].join("\n");
+            }),
+          ].join("\n\n"),
+        )
+        .join("\n\n") +
+      extra
+        .map(
+          ({ d }) =>
+            "\n\nExtra practice · " +
+            d.title +
+            "\n" +
+            d.task +
+            "\n" +
+            d.question +
+            "\n" +
+            d.followUp +
+            "\n" +
+            d.check,
+        )
+        .join("");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
       new Blob([text], { type: "text/plain;charset=utf-8" }),
@@ -320,8 +341,9 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
       </h1>
       <p>
         {days} {days === 1 ? "day" : "days"} · {minutes} min per day ·{" "}
-        {plan.ai ? "AI-assisted" : "Private mode"} · {done.length} of{" "}
-        {slots.length} complete
+        {plan.ai ? "AI-assisted" : "Private mode"} ·{" "}
+        {slots.filter((s) => done.includes(s.id)).length} of {slots.length}{" "}
+        complete
       </p>
       <div className={styles.actions}>
         <button onClick={edit}>Edit guide</button>
@@ -333,6 +355,41 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
       {!stored && (
         <p role="alert">
           Tab storage is unavailable. Download your plan before leaving.
+        </p>
+      )}
+      <div className={styles.coverage}>
+        <strong>Practice areas</strong>
+        {[...new Set(drills.map((d) => d.format))].map((format) => {
+          const index = agenda.findIndex((group) =>
+            group.some((s) => drills[s.index].format === format),
+          );
+          return (
+            <button
+              key={format}
+              onClick={() => {
+                if (index >= 0) setDay(index);
+                else
+                  document.getElementById("extra-practice")?.scrollIntoView();
+              }}
+            >
+              {rooms[format]} · {index < 0 ? "Extra" : "Day " + (index + 1)}
+            </button>
+          );
+        })}
+      </div>
+      {extra.length > 0 && (
+        <p>
+          Your time budget covers {drills.length - extra.length} of{" "}
+          {drills.length} drills.{" "}
+          <a
+            href="#extra-practice"
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById("extra-practice")?.scrollIntoView();
+            }}
+          >
+            See extra practice ↓
+          </a>
         </p>
       )}
       <div className={styles.agenda}>
@@ -364,14 +421,7 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
                 <div className={styles.row}>
                   <small>
                     {slot.review ? "Review · " : ""}
-                    {slot.minutes} min ·{" "}
-                    {d.format === "technical"
-                      ? "Coding"
-                      : d.format === "product-sense"
-                        ? "Product sense"
-                        : d.format === "system-design"
-                          ? "System design"
-                          : "Behavioral"}
+                    {slot.minutes} min · {rooms[d.format]}
                   </small>
                   <label className={styles.toggle}>
                     <input
@@ -392,6 +442,11 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
                 <h2>{d.title}</h2>
                 <blockquote>“{d.evidence}”</blockquote>
                 <p>{slot.task}</p>
+                <small>
+                  {Math.floor(slot.minutes / 5)} min to plan ·{" "}
+                  {slot.minutes - 2 * Math.floor(slot.minutes / 5)} min to
+                  practice · {Math.floor(slot.minutes / 5)} min to review
+                </small>
                 <div className={styles.prompt}>
                   <strong>Practice question</strong>
                   <p>{d.question}</p>
@@ -406,14 +461,33 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
                     className={guideStyles.start}
                     href={"/interview?prep=" + id}
                   >
-                    Practice in Signal <ArrowRight size={18} />
+                    Open {rooms[d.format]} <ArrowRight size={18} />
                   </a>
                 )}
               </article>
             );
           })}
+          {extra.length > 0 && (
+            <section id="extra-practice" className={styles.panel}>
+              <h2>Extra practice</h2>
+              <p>Optional drills outside your scheduled time.</p>
+              {extra.map(({ d, index }) => (
+                <div key={index}>
+                  <strong>{d.title}</strong>
+                  <p>{d.question}</p>
+                  {stored && (
+                    <a href={"/interview?prep=extra-" + index}>
+                      {done.includes("extra-" + index) ? "✓ " : ""}Open{" "}
+                      {rooms[d.format]} ↗
+                    </a>
+                  )}
+                </div>
+              ))}
+            </section>
+          )}
           <small>
-            Progress stays in this tab. Download a copy before closing it.
+            Your plan and lab drafts stay in this tab. Interview summaries
+            follow your Progress settings. Download a copy before closing it.
             Starting voice shares the practice question with Sam.
           </small>
           {day + 1 < days && (

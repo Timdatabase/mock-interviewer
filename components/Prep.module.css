@@ -241,3 +241,66 @@
 .page fieldset {
   margin: 0;
 }
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 28px;
+}
+.table {
+  overflow: auto;
+  font: 13px/1.5 monospace;
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 6px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge);
+  white-space: nowrap;
+}
+.table th {
+  color: var(--green);
+}
+.answer {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.page .answer textarea {
+  display: block;
+  min-height: 100px;
+  margin: 8px 0 0;
+}
+.lab summary {
+  cursor: pointer;
+}
+.lab pre {
+  white-space: pre-wrap;
+}
+@media (max-width: 810px) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.coverage {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.page .coverage button {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid #335846;
+  background: #12221a;
+  font-size: 13px;
+}
+.page a:not([class]) {
+  color: var(--green);
+}

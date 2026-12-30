@@ -6,6 +6,7 @@ export const sessionSchema = inputSchema.extend({
     .array(drillSchema.extend({ exercise: z.string().optional() }))
     .min(1)
     .max(12),
+  drafts: z.record(z.string(), z.array(z.string().nullable())).optional(),
   ai: z.boolean(),
   done: z.array(z.string()),
 });

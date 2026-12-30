@@ -1,4 +1,5 @@
 "use client";
+import { loadPlan, savePlan } from "@/lib/prep/session";
 import Scorecard from "./Scorecard";
 import type { Answer, SessionInput } from "@/lib/interview/progress";
 import ProductCase from "./ProductCase";
@@ -67,6 +68,9 @@ function recentQuestions(): string[] {
 }
 
 interface InterviewerProps {
+  prepSlot?: string;
+  prepTask?: string;
+  prepCheck?: string;
   prepFollowUp?: string;
   config: SessionConfig;
   initialQuestion?: PublicQuestion;
@@ -75,6 +79,9 @@ interface InterviewerProps {
   initialError?: string;
 }
 function InterviewSession({
+  prepSlot,
+  prepTask,
+  prepCheck,
   prepFollowUp,
   config,
   initialQuestion,
@@ -82,7 +89,8 @@ function InterviewSession({
   initialSeen = [],
   initialError = "",
 }: InterviewerProps) {
-  const fromPlan = initialQuestion?.id.startsWith("custom-prep-");
+  const fromPlan = prepSlot !== undefined;
+  const [planDone, setPlanDone] = useState(false);
   const [chatOnly, setChatOnly] = useState(false);
   const voice = useElevenLabsProvider(true);
   const notesField = useRef<HTMLTextAreaElement>(null);
@@ -763,6 +771,31 @@ function InterviewSession({
           </section>
           <section className={styles.sheet} hidden={showRecord}>
             <h2>Reflection</h2>
+            {fromPlan && (
+              <section>
+                <h3>Prep plan check</h3>
+                <p>{prepCheck}</p>
+                <button
+                  className="secondary"
+                  disabled={planDone}
+                  onClick={() => {
+                    const current = loadPlan();
+                    if (
+                      current &&
+                      savePlan({
+                        ...current,
+                        done: [...new Set([...current.done, prepSlot])],
+                      })
+                    )
+                      setPlanDone(true);
+                  }}
+                >
+                  {planDone
+                    ? "✓ Completed in prep plan"
+                    : "Mark prep drill complete"}
+                </button>
+              </section>
+            )}
             {coding && <CoachingReview checkpoints={checkpoints} />}
             <Scorecard
               speech={evidence.map((m) => m.text).join("\n")}
@@ -1491,6 +1524,13 @@ function InterviewSession({
                   </p>
                 )}
                 <p className="problem-text">{question.question}</p>
+                {fromPlan && initialQuestion?.id === question.id && (
+                  <details open>
+                    <summary>Prep task</summary>
+                    <p>{prepTask}</p>
+                    <p>{prepCheck}</p>
+                  </details>
+                )}
                 {debugging && (
                   <p className="ai-round-rules">
                     Run tests to reproduce the bug. Explain the cause in Notes,

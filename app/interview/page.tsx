@@ -8,7 +8,10 @@ export default async function InterviewPage({ searchParams }: {
     searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
     const params = await searchParams;
-    if (typeof params.prep === "string") return <PrepRoom key={params.prep} slot={params.prep} />;
+    if (typeof params.prep === "string") {
+        const exercises = ["technical","debugging","ai-assisted"].flatMap(interviewType=>matchingQuestions(configSchema.parse({interviewType})).map(publicQuestion));
+        return <PrepRoom key={params.prep} slot={params.prep} exercises={exercises} />;
+    }
     const raw = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === 'string'));
     const result = configSchema.safeParse({ ...raw, tags: typeof raw.tags === 'string' ? raw.tags.split(',').filter(Boolean) : [], avoidRecent: Array.isArray(params.avoidRecent) ? params.avoidRecent.includes('true') : params.avoidRecent !== 'false' });
     if (!result.success)
