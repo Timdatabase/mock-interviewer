@@ -117,3 +117,71 @@ test("plans and progress survive a tab reload and can be cleared", () => {
   delete globalThis.sessionStorage;
   assert.equal(savePlan(plan), false);
 });
+
+test("mixed guides prioritize required work and avoid generic coding duplicates", () => {
+  const items = localDrills(
+    "Coding round. Focus on BFS graphs. No system design or behavioral. Main focus: debugging a broken LRU cache. Presentation for the VP. SQL joins, aggregation and window functions.",
+  );
+  assert.deepEqual(
+    items.map((d) => d.format),
+    ["debugging", "technical", "workshop", "sql"],
+  );
+  assert.equal(items[1].title, "Graph traversal");
+  const unfamiliar = localDrills(
+    "Round 1: Negotiate a freight contract. Round 2: Behavioral interview.\nPlease arrive 15 minutes early.",
+  );
+  assert.deepEqual(
+    unfamiliar.map((d) => d.format),
+    ["workshop", "behavioral"],
+  );
+  assert.match(unfamiliar[0].question, /freight contract/);
+});
+test("SQL fixtures and routing agree across distinct guide requirements", async () => {
+  const { build } = await import("esbuild");
+  const { outputFiles } = await build({
+    stdin: {
+      contents:
+        'export * from "./lib/prep/routes";export * from "./lib/prep/sql"',
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    write: false,
+  });
+  const { buildRoutes, sqlCases, seed } = await import(
+    "data:text/javascript;base64," +
+      Buffer.from(outputFiles[0].contents).toString("base64")
+  );
+  const items = buildRoutes(
+    localDrills(
+      "SQL joins, aggregation and window functions. Debugging. Graph traversal.",
+    ),
+    false,
+    false,
+  );
+  assert.equal(items.length, 5);
+  assert.deepEqual(
+    items.filter((d) => d.format === "sql").map((d) => d.question),
+    Object.values(sqlCases).map((c) => c.question),
+  );
+  assert.equal(
+    items.find((d) => d.format === "debugging").exercise,
+    "debug-prices",
+  );
+  assert.equal(
+    items.find((d) => d.format === "technical").exercise,
+    "dependency-order",
+  );
+  const SQL = await require("sql.js")();
+  const db = new SQL.Database();
+  db.run(seed);
+  for (const [key, query] of Object.entries({
+    join: "select c.id,c.name,count(o.id) from customers c left join orders o on o.customer_id=c.id group by c.id order by c.id",
+    group:
+      "select customer_id,sum(amount) from orders group by customer_id having count(*)>=2 order by sum(amount) desc,customer_id",
+    rank: "with r as (select *,row_number() over(partition by customer_id order by amount desc,created_at desc,id) n from orders) select customer_id,id,amount from r where n<=2 order by customer_id,n",
+  }))
+    assert.deepEqual(db.exec(query)[0].values, sqlCases[key].expected);
+  db.close();
+});
