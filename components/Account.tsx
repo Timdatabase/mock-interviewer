@@ -7,9 +7,11 @@ type State =
   "guest" | "member" | "waiting" | "local" | "unavailable" | "loading";
 export function Account({
   children,
+  sam = false,
   trial,
 }: {
   children?: React.ReactNode;
+  sam?: boolean;
   trial?: React.ReactNode;
 }) {
   const [state, setState] = useState<State>("loading");
@@ -56,6 +58,24 @@ export function Account({
     return <div className={styles.account}>{trial}</div>;
   return (
     <div className={styles.account}>
+      {sam && state === "waiting" && (
+        <p role="status">
+          You’re signed in, but this account isn’t in the beta. Sam chat and
+          voice require beta access. You can keep practicing on your own.
+        </p>
+      )}
+      {sam && state === "guest" && (
+        <p role="status">
+          {invite
+            ? "Enter your beta code to use Sam."
+            : "Sign in to check your beta access. Sam chat and voice are available to beta members."}
+        </p>
+      )}
+      {sam && state === "unavailable" && (
+        <p role="alert">
+          We couldn’t check your access. Reopen Sam to try again.
+        </p>
+      )}
       {error && <span role="alert">{error}</span>}
       {state === "waiting" && <a href="/plans#beta">Beta details</a>}
       {state === "unavailable" ? (

@@ -888,3 +888,10 @@
 :root .coding-ide .output-tabs button {
   font-size: 12px;
 }
+.sam-presence[role="button"] {
+  cursor: pointer;
+}
+.sam-presence[role="button"]:focus-visible {
+  outline: 2px solid var(--signal-green);
+  border-radius: 8px;
+}

@@ -1,4 +1,6 @@
 "use client";
+import DesignBoard, { DiagramPreview } from "./DesignBoard";
+import { describe, type Shape } from "@/lib/interview/diagram";
 import { Account } from "./Account";
 import { useMicShortcut } from "@/lib/voice/use-mic-shortcut";
 import Link from "next/link";
@@ -79,9 +81,12 @@ function InterviewSession({
   const [writing, setWriting] = useState(false);
   const [startupFailed, setStartupFailed] = useState(false);
   const aiMode = config.interviewType === "ai-assisted";
-  const steps = aiMode
-    ? ["Clarify", "Delegate", "Verify", "Debrief"]
-    : ["Clarify", "Approach", "Work through it", "Reflect"];
+  const steps =
+    config.interviewType === "system-design"
+      ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
+      : aiMode
+        ? ["Clarify", "Delegate", "Verify", "Debrief"]
+        : ["Clarify", "Approach", "Work through it", "Reflect"];
   const [assistantEvents, setAssistantEvents] = useState<AssistantEvent[]>([]);
   const currentVoice = useRef(voice);
   useEffect(() => {
@@ -111,6 +116,9 @@ function InterviewSession({
   const [dismissedVoiceError, setDismissedVoiceError] = useState("");
   const [timeNoticeDismissed, setTimeNoticeDismissed] = useState(false);
   const coding = isCodingInterview(config.interviewType);
+  const design = config.interviewType === "system-design";
+  const split = coding || design;
+  const [diagram, setDiagram] = useState<Shape[]>([]);
   const bannerError =
     error || (voice.error !== dismissedVoiceError ? voice.error : "");
   const [mobileProblemOpen, setMobileProblemOpen] = useState(false);
@@ -134,10 +142,10 @@ function InterviewSession({
   const [sentApproach, setSentApproach] = useState("");
   const [workTab, setWorkTab] = useState<
     "question" | "code" | "approach" | "conversation" | "assistant"
-  >(isCodingInterview(config.interviewType) ? "code" : "approach");
+  >(split ? "code" : "approach");
   useEffect(() => {
     function closePanel(event: KeyboardEvent) {
-      if (event.key === "Escape" && coding) {
+      if (event.key === "Escape" && split) {
         setMobileProblemOpen(false);
         setWorkTab((tab) =>
           ["approach", "conversation", "assistant"].includes(tab)
@@ -148,12 +156,13 @@ function InterviewSession({
     }
     window.addEventListener("keydown", closePanel);
     return () => window.removeEventListener("keydown", closePanel);
-  }, [coding]);
+  }, [split]);
   const [answers, setAnswers] = useState<
     {
       question: string;
       notes: string;
       code: string;
+      diagram?: Shape[];
     }[]
   >([]);
   const [startedAt, setStartedAt] = useState<number>();
@@ -213,6 +222,7 @@ function InterviewSession({
   const snapshot = JSON.stringify({
     question: question?.question,
     phase: steps[phase],
+    architecture: design && observe ? describe(diagram) : undefined,
     language,
     cursorLine,
     code: code.slice(0, 12000),
@@ -346,8 +356,14 @@ function InterviewSession({
     if (question)
       setAnswers((previous) => [
         ...previous,
-        { question: question.title, notes, code },
+        {
+          question: question.title,
+          notes,
+          code,
+          diagram: design ? diagram : undefined,
+        },
       ]);
+    setDiagram([]);
     setQuestion(next);
     setWriting(false);
     setTotal(total);
@@ -450,7 +466,7 @@ function InterviewSession({
   });
   useEffect(() => {
     if (
-      coding &&
+      split &&
       !initialQuestion &&
       !initialError &&
       !initialSelectionRequested.current
@@ -458,13 +474,32 @@ function InterviewSession({
       initialSelectionRequested.current = true;
       selectInitialQuestion();
     }
-  }, [coding, initialQuestion, initialError]);
+  }, [split, initialQuestion, initialError]);
   function beginPractice() {
     if (!question) return;
     setStartedAt(Date.now());
     markPracticed(question.id);
   }
+  const [trialSession, setTrialSession] = useState(false);
+  async function switchToVoice() {
+    if (
+      starting ||
+      !window.confirm(
+        "End text chat and start a new voice session? This uses another interview session. Your work, transcript and timer will stay open.",
+      )
+    )
+      return;
+    setStarting(true);
+    try {
+      await voice.end();
+      await startVoice(trialSession);
+    } catch {
+      setError("Couldn’t switch to voice. Try Start voice again.");
+      setStarting(false);
+    }
+  }
   async function startVoice(demo = false, textOnly = false) {
+    setTrialSession(demo);
     if (!question) return;
     setChatOnly(textOnly);
     setStarting(true);
@@ -590,14 +625,24 @@ function InterviewSession({
             <h2>Session record</h2>
             {[
               ...answers,
-              ...(question ? [{ question: question.title, notes, code }] : []),
+              ...(question
+                ? [
+                    {
+                      question: question.title,
+                      notes,
+                      code,
+                      diagram: design ? diagram : undefined,
+                    },
+                  ]
+                : []),
             ].map((a, i) => (
               <details key={i} open={i === answers.length}>
                 <summary>{a.question}</summary>
                 <p className="preserve">
                   {a.notes || "No written notes saved for this question."}
                 </p>
-                {a.code && <pre>{a.code}</pre>}
+                {!!a.diagram?.length && <DiagramPreview items={a.diagram} />}
+                {!design && a.code && <pre>{a.code}</pre>}
               </details>
             ))}
 
@@ -716,7 +761,14 @@ function InterviewSession({
                         questions: [
                           ...answers,
                           ...(question
-                            ? [{ question: question.title, notes, code }]
+                            ? [
+                                {
+                                  question: question.title,
+                                  notes,
+                                  code,
+                                  diagram: design ? diagram : undefined,
+                                },
+                              ]
                             : []),
                         ],
                         transcript: voice.transcript,
@@ -749,7 +801,7 @@ function InterviewSession({
     );
   return (
     <main
-      className={`${styles.desk} room shell ${coding ? "coding-ide" : ""} ${mobileProblemOpen ? "mobile-problem-open" : ""} ${problemCollapsed ? "problem-collapsed" : ""} ${isCodingInterview(config.interviewType) ? "coding-room" : "discussion-room"} ${question ? "" : "no-question"} ${aiMode ? "ide-room" : ""} tab-${workTab}`}
+      className={`${styles.desk} room shell ${split ? "coding-ide" : ""} ${mobileProblemOpen ? "mobile-problem-open" : ""} ${problemCollapsed ? "problem-collapsed" : ""} ${split ? "coding-room" : "discussion-room"} ${question ? "" : "no-question"} ${aiMode ? "ide-room" : ""} tab-${workTab}`}
     >
       <header className="interview-header">
         <div className="brand">
@@ -771,7 +823,23 @@ function InterviewSession({
         </div>
         <div className="ide-toolbar">
           <div className="ide-session">
-            <div className="sam-presence">
+            <div
+              className="sam-presence"
+              role="button"
+              tabIndex={0}
+              aria-label="Open Sam"
+              onClick={() => {
+                setWorkTab("conversation");
+                setMobileProblemOpen(false);
+                setShowTranscript(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
+            >
               <Avatar
                 level={
                   voice.isSpeaking
@@ -799,13 +867,13 @@ function InterviewSession({
                     ? "Connecting…"
                     : voice.status === "connected"
                       ? chatOnly
-                        ? "Chat connected"
+                        ? "Text only · no audio"
                         : voice.isSpeaking
                           ? "Speaking"
                           : voice.isMuted
                             ? "Mic muted"
                             : "Listening"
-                      : "Ready when you are"}
+                      : "Open chat or voice"}
                 </p>
                 <span className="presence-context">
                   {voice.status === "connected"
@@ -847,16 +915,26 @@ function InterviewSession({
                 </button>
               </Account>
             ) : chatOnly ? (
-              <button
-                className="secondary"
-                onClick={() =>
-                  void voice
-                    .end()
-                    .catch(() => setError("Could not disconnect chat."))
-                }
-              >
-                End chat
-              </button>
+              <>
+                <button
+                  className="primary"
+                  disabled={starting || ending}
+                  onClick={switchToVoice}
+                >
+                  Start voice
+                </button>
+                <button
+                  disabled={starting || ending}
+                  className="secondary"
+                  onClick={() =>
+                    void voice
+                      .end()
+                      .catch(() => setError("Could not disconnect chat."))
+                  }
+                >
+                  End chat
+                </button>
+              </>
             ) : (
               <>
                 {handsFree ? (
@@ -997,6 +1075,16 @@ function InterviewSession({
                 >
                   My approach
                 </button>
+                {design && (
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={observe}
+                      onChange={(e) => setSharing(e.target.checked)}
+                    />{" "}
+                    Share diagram labels and connections with Sam
+                  </label>
+                )}
                 <button
                   className="secondary"
                   onClick={() => setWorkTab("conversation")}
@@ -1122,8 +1210,8 @@ function InterviewSession({
             </button>
           ))}
         </nav>
-        {coding && <h2>Workspace</h2>}
-        {coding && (
+        {split && <h2>Workspace</h2>}
+        {split && (
           <div className="workspace-actions" aria-label="Workspace panels">
             <button
               type="button"
@@ -1140,7 +1228,11 @@ function InterviewSession({
               aria-pressed={mobileProblemOpen}
               onClick={() => setMobileProblemOpen(!mobileProblemOpen)}
             >
-              {mobileProblemOpen ? "Back to code" : "Problem"}
+              {mobileProblemOpen
+                ? design
+                  ? "Back to board"
+                  : "Back to code"
+                : "Problem"}
             </button>
             <button
               type="button"
@@ -1150,7 +1242,7 @@ function InterviewSession({
                 setMobileProblemOpen(false);
               }}
             >
-              Editor
+              {design ? "Whiteboard" : "Editor"}
             </button>
             {aiMode && (
               <button
@@ -1306,9 +1398,11 @@ function InterviewSession({
               <p className="eyebrow">
                 {aiMode
                   ? "PRACTICAL TASK"
-                  : isCodingInterview(config.interviewType)
-                    ? "THE PROBLEM"
-                    : "THE CONVERSATION"}
+                  : design
+                    ? "DESIGN BRIEF"
+                    : isCodingInterview(config.interviewType)
+                      ? "THE PROBLEM"
+                      : "THE CONVERSATION"}
               </p>
               <Form
                 action="/interview"
@@ -1409,7 +1503,7 @@ function InterviewSession({
               </div>
             )}
           </section>
-          {coding && (
+          {split && (
             <PaneDivider
               orientation="vertical"
               label="Resize problem description"
@@ -1436,6 +1530,13 @@ function InterviewSession({
           )}
           {question && (
             <>
+              {design && (
+                <DesignBoard
+                  key={question.id}
+                  items={diagram}
+                  onChange={setDiagram}
+                />
+              )}
               {isCodingInterview(config.interviewType) && (
                 <CodeWorkspace
                   key={question.id}
@@ -1492,7 +1593,7 @@ function InterviewSession({
                 />
               )}
               <section className="card notes-panel">
-                {coding && (
+                {split && (
                   <div className="ide-drawer-heading">
                     <h3>My approach</h3>
                     <button
@@ -1554,7 +1655,10 @@ function InterviewSession({
                     onClick={
                       voice.status === "connected"
                         ? sendApproach
-                        : () => startVoice()
+                        : () => {
+                            setWorkTab("conversation");
+                            setShowTranscript(true);
+                          }
                     }
                   >
                     {starting
@@ -1604,16 +1708,31 @@ function InterviewSession({
             <button
               className="transcript-toggle"
               onClick={() => {
-                if (coding) setWorkTab("code");
+                if (split) setWorkTab("code");
                 else setShowTranscript(!showTranscript);
               }}
               aria-expanded={showTranscript || workTab === "conversation"}
             >
-              {coding ? "Close conversation ×" : "Conversation transcript"}{" "}
+              {split ? "Close conversation ×" : "Conversation transcript"}{" "}
               <span>
                 {voice.transcript.length} messages {showTranscript ? "−" : "+"}
               </span>
             </button>
+            {(showTranscript || workTab === "conversation") &&
+              voice.status === "connected" &&
+              chatOnly && (
+                <div className="chat-start">
+                  <strong>Text only · Sam won’t speak</strong>
+                  <p>Switching ends this chat and uses another session.</p>
+                  <button
+                    className="primary"
+                    disabled={starting || ending}
+                    onClick={switchToVoice}
+                  >
+                    Switch to voice
+                  </button>
+                </div>
+              )}
             {(showTranscript || workTab === "conversation") && (
               <div className="messages" ref={transcriptPanel}>
                 {voice.transcript.length ? (
@@ -1635,15 +1754,13 @@ function InterviewSession({
             {(showTranscript || workTab === "conversation") &&
               voice.status !== "connected" && (
                 <div className="chat-start">
-                  <strong>Chat with Sam</strong>
-                  <p>
-                    Text only · no microphone needed. Uses one interview
-                    session. Beta access required.
-                  </p>
+                  <strong>Talk to Sam</strong>
+
                   {starting ? (
                     <p role="status">Connecting to Sam…</p>
                   ) : (
                     <Account
+                      sam
                       trial={
                         <button
                           className="primary"
@@ -1654,6 +1771,17 @@ function InterviewSession({
                         </button>
                       }
                     >
+                      <p>
+                        Choose how to interview. Each start uses one session.
+                      </p>
+                      <button
+                        className="primary"
+                        disabled={!question}
+                        onClick={() => startVoice()}
+                      >
+                        Start voice
+                      </button>
+                      <p>Hear Sam and speak using your microphone.</p>
                       <button
                         className="primary"
                         disabled={!question}
@@ -1661,6 +1789,7 @@ function InterviewSession({
                       >
                         Start chat
                       </button>
+                      <p>Text only. No audio or microphone.</p>
                     </Account>
                   )}
                   {error && <p role="alert">{error}</p>}

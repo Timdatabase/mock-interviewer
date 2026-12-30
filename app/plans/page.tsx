@@ -45,7 +45,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
         : params.beta === "error"
           ? "Couldn’t reserve a spot. Please retry."
           : params.beta === "joined" && beta
-            ? "You’re in the beta. Start an interview and select Connect Sam."
+            ? "You’re in the beta. Open an interview and choose Start voice to hear Sam or Sam chat to type."
             : params.billing === "error"
               ? "Stripe couldn’t open. Please try again."
               : params.billing === "existing"
@@ -91,6 +91,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
                 "Coding, behavioral and design practice",
                 "Study plans from PDFs and notes",
                 "Code editor, tests and timer",
+                "System design whiteboard",
                 ...(demo
                   ? ["One 5-minute voice demo per network, while available"]
                   : []),
@@ -108,8 +109,8 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
             <Features
               items={[
                 "Everything in Free",
-                "Three voice starts per day",
-                "Voice follow-ups from Sam",
+                "Three starts per day across voice and chat",
+                "Voice or text follow-ups from Sam",
                 "Interview transcript and review",
               ]}
             />
@@ -151,7 +152,7 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
               <Features
                 items={[
                   "Everything in Beta",
-                  "Five voice starts per day",
+                  "Five starts per day across voice and chat",
                   "Monthly subscription",
                   "Manage or cancel through Stripe",
                 ]}
@@ -178,8 +179,8 @@ export default async function Plans({ searchParams }: PageProps<"/plans">) {
           )}
         </div>
         <footer>
-          Voice limits reset at midnight UTC. Each connection attempt counts,
-          including retries.{" "}
+          Sam’s voice and chat limits reset at midnight UTC. Each connection
+          attempt counts, including retries.{" "}
           {codesEnabled() && "A shared code shares one allowance."}
         </footer>
       </section>
