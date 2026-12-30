@@ -1,5 +1,5 @@
 import type { Drill } from "./plan";
-import { sqlCase } from "./sql";
+import { sqlCase, sqlCases } from "./sql";
 import coding from "@/data/questions.json";
 import bugs from "@/data/debug-cases.json";
 import tasks from "@/data/ai-tasks.json";
@@ -20,6 +20,18 @@ export function routeDrill(
   personalized: boolean,
 ) {
   const source = d.evidence;
+  if (
+    d.format === "workshop" &&
+    d.question !== source &&
+    !personalized &&
+    !d.question.includes(source)
+  ) {
+    return {
+      ...d,
+      question:
+        "Use this brief from your guide: “" + source + "” " + d.question,
+    };
+  }
   if (d.format === "sql") {
     const example = sqlCase(source);
     return {
@@ -96,4 +108,48 @@ export function routeDrill(
   };
   const [task, followUp, check] = extra[q.id] ?? [d.task, d.followUp, d.check];
   return { ...d, question: q.question, exercise: q.id, task, followUp, check };
+}
+
+// Keep every explicit SQL skill, including those on the same line.
+export function buildRoutes(
+  drills: Drill[],
+  available: boolean,
+  personalized: boolean,
+) {
+  const primary: Drill[] = [];
+  const extra: Drill[] = [];
+  const seen = new Set<string>();
+  for (const d of drills) {
+    const routed = routeDrill(d, available, personalized);
+    if (d.format !== "sql") {
+      primary.push(routed);
+      continue;
+    }
+    const kinds = Object.entries(sqlCases).filter(([key]) =>
+      ({
+        join: /\bjoins?\b|left outer/i,
+        group: /group by|aggregat|having/i,
+        rank: /window|ranking|row_number|top \d/i,
+      })[key]?.test(d.evidence),
+    );
+    if (!kinds.length) kinds.push(["rank", sqlCases.rank]);
+    for (const [key, example] of kinds) {
+      if (seen.has(key)) continue;
+      const title =
+        key === "join"
+          ? "SQL joins"
+          : key === "group"
+            ? "SQL aggregation"
+            : "SQL window functions";
+      (seen.size ? extra : primary).push({
+        ...routed,
+        title,
+        question: example.question,
+        check: example.check,
+        followUp: example.followUp,
+      });
+      seen.add(key);
+    }
+  }
+  return [...primary, ...extra].slice(0, 12);
 }

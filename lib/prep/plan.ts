@@ -86,7 +86,7 @@ const topics: Topic[] = [
     "Test k = 0 and repeated characters. Explain why each pointer moves at most n times.",
   ],
   [
-    /\bsql\b|relational database|window functions/i,
+    /\bsql\b|relational database|window functions|\bjoins?\b(?= (?:and |on )?(?:aggregat|table|sql))|group by/i,
     "sql",
     "SQL analysis",
     "Sketch the rows before and after grouping. Decide how to handle ties and missing data.",
@@ -235,7 +235,14 @@ export function localDrills(guide: string): Drill[] {
     );
   const results: Drill[] = [];
   const add = (d: Drill) => {
-    if (!results.some((x) => x.question === d.question)) results.push(d);
+    if (
+      !results.some(
+        (x) =>
+          x.question === d.question &&
+          (d.format !== "sql" || d.evidence === x.evidence),
+      )
+    )
+      results.push(d);
   };
   for (const line of lines) {
     const matches = topics.filter(([pattern]) => {
@@ -258,6 +265,13 @@ export function localDrills(guide: string): Drill[] {
       line.endsWith("?") &&
       line.length <= 800 &&
       !/availability|schedule a|available (on|at)/i.test(line);
+    if (
+      matches.some((t) => t[1] === "debugging") &&
+      !/system design|architecture/i.test(line)
+    ) {
+      const cache = matches.findIndex((t) => t[2] === "Caching");
+      if (cache >= 0) matches.splice(cache, 1);
+    }
     if (direct && matches.length) {
       const [, format, title, task, , followUp, check] = matches[0];
       add({
@@ -316,6 +330,9 @@ export function localDrills(guide: string): Drill[] {
       continue;
     if (
       !direct &&
+      !/^[-*•]|^\d+[.):]|^.{2,60}:|^.{2,50}\b(?:minutes?|mins?)\b/i.test(
+        line,
+      ) &&
       !/\b(?:round|assessment|exercise|practice|prepare|focus|expect|evaluate|interview|demonstrate|build|implement|walk through|task)\b/i.test(
         line,
       ) &&
@@ -324,6 +341,12 @@ export function localDrills(guide: string): Drill[] {
       continue;
     if (
       /^(?:\w+\s+){0,4}(?:final round|interview guide|interview process|interview preparation|interview prep|interview schedule)\s*:?$/i.test(
+        line,
+      )
+    )
+      continue;
+    if (
+      /^(?:[-* ]*)?(?:join|log in|show up|bring|arrive|dress|contact|use zoom|click|time zone|location|date|duration|schedule|please bring|please arrive)\b/i.test(
         line,
       )
     )
@@ -352,19 +375,24 @@ export function localDrills(guide: string): Drill[] {
       "Add details about the role, interview rounds or skills to practice.",
     );
   // Cover each distinct round before spending limited time on related variants.
-  const ordered = results.sort(
-    (a, b) =>
-      Number(
-        /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
-          b.evidence,
-        ),
-      ) -
-      Number(
-        /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
-          a.evidence,
-        ),
-      ),
+  const specificCoding = results.some(
+    (d) => d.format === "technical" && d.title !== "Live coding",
   );
+  const ordered = results
+    .filter((d) => !(specificCoding && d.title === "Live coding"))
+    .sort(
+      (a, b) =>
+        Number(
+          /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
+            b.evidence,
+          ),
+        ) -
+        Number(
+          /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
+            a.evidence,
+          ),
+        ),
+    );
   const first = ordered.filter(
     (d, i) => ordered.findIndex((x) => x.format === d.format) === i,
   );
