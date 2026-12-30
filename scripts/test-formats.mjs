@@ -5,7 +5,7 @@ import { z } from "zod";
 const { outputFiles } = await build({
   stdin: {
     contents:
-      'export * from "./lib/interview/progress";export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
+      'export * from "./lib/schemas/progress";export * from "./lib/interview/progress";export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -29,6 +29,7 @@ const { outputFiles } = await build({
 });
 globalThis.testZod = z;
 const {
+  progressSchema,
   reviewFocus,
   selfScore,
   sessionRecord,
@@ -271,4 +272,44 @@ test("successful retries retire an earlier review suggestion", () => {
   assert.equal(reviewFocus([failed], "self").text, "b");
   for (const metric of ["self", "tests"])
     assert.equal(reviewFocus([fixed, failed], metric), undefined);
+});
+test("account records accept partial ratings, detailed work and feedback, reject unsafe IDs", () => {
+  const session = {
+    id: crypto.randomUUID(),
+    date: Date.now(),
+    seconds: 30,
+    level: "mid",
+    format: "system-design",
+    answers: [
+      {
+        id: "test",
+        question: "Queue",
+        prompt: "Design a queue",
+        notes: "Use retries",
+        code: "",
+        diagram: [
+          {
+            id: "a",
+            kind: "service",
+            label: "queue",
+            x: 0,
+            y: 0,
+            w: 10,
+            h: 20,
+          },
+        ],
+      },
+    ],
+    runs: [],
+    hints: 0,
+  };
+  const ratings = [];
+  ratings[2] = 2;
+  const data = JSON.parse(
+    JSON.stringify(sessionRecord(session, ratings, "Retry", true)),
+  );
+  data.feedback = { strength: "Good", gap: "Load", nextStep: "Estimate" };
+  assert.deepEqual(progressSchema.parse({ ...data, owner: "other" }), data);
+  assert(!progressSchema.safeParse({ ...data, id: "../other" }).success);
+  assert.equal(data.self, null);
 });
