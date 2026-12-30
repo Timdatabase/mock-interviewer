@@ -6,6 +6,7 @@ self.onmessage = async ({ data }: { data: string }) => {
     const db = new SQL.Database();
     try {
       db.run(seed);
+      self.postMessage({ ready: true });
       db.run("PRAGMA query_only = ON");
       if (!/^\s*(SELECT|WITH)\b/i.test(data))
         throw Error("Start your query with SELECT or WITH.");

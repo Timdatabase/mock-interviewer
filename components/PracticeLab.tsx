@@ -57,7 +57,7 @@ export default function PracticeLab({
   const [running, setRunning] = useState(false);
   const [notice, setNotice] = useState("");
   const [result, setResult] = useState<Result>();
-  const worker = useRef<Worker | null>(null);
+  const cancel = useRef<() => void>(() => {});
   const [busy, setBusy] = useState(false);
   const expected = (
     Object.values(sqlCases).find((item) => item.question === drill.question) ??
@@ -72,7 +72,7 @@ export default function PracticeLab({
     const timer = setInterval(() => tick((t) => Math.max(0, t - 1)), 1000);
     return () => clearInterval(timer);
   }, [running]);
-  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => () => cancel.current(), []);
   function edit(index: number, value: string) {
     const next = [...values];
     next[index] = value;
@@ -88,23 +88,38 @@ export default function PracticeLab({
     setResult(undefined);
     setBusy(true);
     const w = new Worker("/_runner/sql.js");
-    worker.current = w;
-    const timer = setTimeout(
+    let timer = setTimeout(
       () =>
         finish({
-          error: "Query took too long. Try a smaller result.",
+          error: "Couldn’t load SQLite. Check your connection and run again.",
           columns: [],
           rows: [],
         }),
-      6000,
+      45000,
     );
-    function finish(output: Result) {
+    cancel.current = () => {
       clearTimeout(timer);
       w.terminate();
+    };
+    function finish(output: Result) {
+      cancel.current();
       setBusy(false);
       setResult(output);
     }
-    w.onmessage = (e) => finish(e.data);
+    w.onmessage = (e) => {
+      if (e.data.ready) {
+        clearTimeout(timer);
+        timer = setTimeout(
+          () =>
+            finish({
+              error: "Query took too long. Try a smaller result.",
+              columns: [],
+              rows: [],
+            }),
+          6000,
+        );
+      } else finish(e.data);
+    };
     w.onerror = () =>
       finish({
         error: "SQL could not start. Reload and try again.",
