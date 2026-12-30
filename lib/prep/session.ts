@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { inputSchema, planSchema } from "./plan";
+import { inputSchema, drillSchema } from "./plan";
 export const key = "signal.prep.v1";
 export const sessionSchema = inputSchema.extend({
-  drills: planSchema.shape.drills,
+  drills: z
+    .array(drillSchema.extend({ exercise: z.string().optional() }))
+    .min(1)
+    .max(12),
   ai: z.boolean(),
   done: z.array(z.string()),
 });

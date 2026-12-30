@@ -2,14 +2,23 @@ import { z } from "zod";
 
 export const drillSchema = z.object({
   title: z.string().min(1).max(90),
-  format: z.enum(["technical", "behavioral", "system-design", "product-sense"]),
+  format: z.enum([
+    "technical",
+    "behavioral",
+    "system-design",
+    "product-sense",
+    "debugging",
+    "sql",
+    "workshop",
+    "ai-assisted",
+  ]),
   evidence: z.string().min(2).max(240),
   task: z.string().min(8).max(500),
   question: z.string().min(8).max(800),
   followUp: z.string().min(8).max(400),
   check: z.string().min(8).max(400),
 });
-export type Drill = z.infer<typeof drillSchema>;
+export type Drill = z.infer<typeof drillSchema> & { exercise?: string };
 export const planSchema = z.object({
   drills: z.array(drillSchema).min(1).max(12),
 });
@@ -78,7 +87,7 @@ const topics: Topic[] = [
   ],
   [
     /\bsql\b|relational database|window functions/i,
-    "technical",
+    "sql",
     "SQL analysis",
     "Sketch the rows before and after grouping. Decide how to handle ties and missing data.",
     "Given orders(id, customer_id, created_at, amount), write SQL to return the two largest orders per customer, breaking ties by latest date then ID.",
@@ -104,8 +113,8 @@ const topics: Topic[] = [
     "Quantify throughput, justify storage and walk through retries, deduplication and monitoring.",
   ],
   [
-    /\b(react|frontend|front.end|javascript|typescript|web ui)\b/i,
-    "technical",
+    /\b(react|frontend|front.end|web ui)\b/i,
+    "workshop",
     "Frontend engineering",
     "Model loading, success, empty and error states. Trace two requests that finish out of order.",
     "Implement a debounced autocomplete function that accepts a query, fetchSuggestions and a render callback. Render only the latest results.",
@@ -113,13 +122,49 @@ const topics: Topic[] = [
     "Test stale responses, cancellation, keyboard interaction and errors.",
   ],
   [
-    /\b(debugging|refactoring|testing|code review|pair programming)\b/i,
-    "technical",
+    /\b(debug(?:ging)?|refactor(?:ing)?|code review|bug fixes|fix(?:ing)? bugs|faulty code|broken (?:implementation|code)|unit testing)\b/i,
+    "debugging",
     "Debugging and tests",
-    "Reproduce a failure with the smallest input, then add a regression test.",
-    "A checkout retry charges customers twice. Implement a wrapper around charge(orderId) that shares in-flight work and permits retry after failure.",
-    "What if the charge succeeded but the response was lost?",
-    "Demonstrate two concurrent calls, error cleanup and the limits of in-memory state.",
+    "Run the supplied implementation, isolate a failing input and trace it before changing code.",
+    "Diagnose the failing implementation. Repair it or rewrite it and add a regression case.",
+    "What is the smallest input that would have exposed the bug?",
+    "Explain the cause, verify the fix and cover a boundary case.",
+  ],
+  [
+    /ai[- ]assisted (?:coding|programming)|coding with ai|use (?:an? )?ai (?:coding )?assistant/i,
+    "ai-assisted",
+    "AI-assisted coding",
+    "Clarify the task, delegate one change and inspect the result before applying it.",
+    "Review a pagination helper and demonstrate the corrected behavior.",
+    "What did you reject from the proposed solution?",
+    "Run the tests and explain which edge cases remain uncovered.",
+  ],
+  [
+    /\b(presentation|present your|present a|pitch deck|demo your|presenting)\b/i,
+    "workshop",
+    "Presentation rehearsal",
+    "Write a short opening, rehearse the argument aloud and reserve time for questions.",
+    "Present a recommendation for the audience in your guide. What decision do you want them to make?",
+    "A skeptical listener challenges your strongest assumption. How do you respond?",
+    "State the decision early, support it with evidence and finish with a specific ask.",
+  ],
+  [
+    /market sizing|estimat(?:e|ion) (?:the )?market|business case|case study|consulting case/i,
+    "workshop",
+    "Case analysis",
+    "Define the decision and break the problem down into measurable drivers. Estimate each with units.",
+    "Estimate the opportunity described in your brief and recommend whether to invest.",
+    "If your largest assumption is off by half, does your decision change?",
+    "State assumptions, show the calculation, check the scale and give a recommendation.",
+  ],
+  [
+    /machine learning|model evaluation|model training|\bml\b|precision and recall/i,
+    "workshop",
+    "Model evaluation",
+    "Set a baseline, choose a data split and compare the cost of errors.",
+    "Choose an evaluation plan for the model in your guide. What could make offline results misleading?",
+    "How would you detect drift after launch?",
+    "Explain a baseline, leakage risk, a metric and how to monitor it in production.",
   ],
   [
     /conflict|disagree|collaborat|teamwork|stakeholders?|influence/i,
@@ -131,7 +176,7 @@ const topics: Topic[] = [
     "Describe the alternative fairly, name your action and give evidence of the result.",
   ],
   [
-    /failure|mistake|setback|feedback|failed/i,
+    /(?:personal|your|a time you experienced) failure|mistake|setback|constructive feedback|you failed/i,
     "behavioral",
     "Learning from setbacks",
     "Choose a setback with a clear consequence. Write down the first signal you missed and what changed afterward.",
@@ -140,7 +185,7 @@ const topics: Topic[] = [
     "Take responsibility, describe the recovery and show a lasting change.",
   ],
   [
-    /leadership|ambiguity|ownership|mentoring|prioriti[sz]/i,
+    /leadership|ambiguity|ownership|mentoring/i,
     "behavioral",
     "Ownership",
     "Map one ambiguous decision to its constraints, options and measurable outcome.",
@@ -167,7 +212,7 @@ const topics: Topic[] = [
     "Keep context brief and spend most of the answer on what you did and what changed.",
   ],
   [
-    /coding|algorithms?|data structures?|leetcode|\bdsa\b|python|\bjava\b/i,
+    /coding|algorithms?|data structures?|leetcode|\bdsa\b|pair programming/i,
     "technical",
     "Live coding",
     "Start with a brute force solution. State an invariant, optimize and test aloud.",
@@ -179,79 +224,151 @@ const topics: Topic[] = [
 
 export function localDrills(guide: string): Drill[] {
   const lines = guide
-    .split(/[\n•]+|(?<=[.!?])\s+/)
+    .split(/[\n•;]+|(?<=[.!?])\s+/)
     .map((s) => s.trim())
-    .filter((s) => s.length >= 2);
-  const matches: Drill[] = [];
-  const excluded = /(?:\bno\b|\bnot\b|won’t|won't|skip|exclude)[^.,;]{0,40}$/i;
-  for (const [
-    pattern,
-    format,
-    title,
-    task,
-    question,
-    followUp,
-    check,
-  ] of topics) {
-    const line = lines.find(
-      (s) => pattern.test(s) && !excluded.test(s.slice(0, s.search(pattern))),
+    .filter(
+      (s) =>
+        s.length >= 2 &&
+        !/^(?:https?:|when:|where:|zoom link|meeting id|passcode|interview logistics)|\S+@\S+|reschedule|confirm your availability/i.test(
+          s,
+        ),
     );
-    if (!line) continue;
-    const evidence = line.slice(
-      Math.max(0, line.search(pattern) - 80),
-      Math.max(0, line.search(pattern) - 80) + 240,
-    );
-    matches.push({ format, title, task, question, followUp, check, evidence });
-  }
-  matches.sort((a, b) => guide.indexOf(a.evidence) - guide.indexOf(b.evidence));
-  const focus = lines.filter(
-    (s) => s.length >= 8 && !/https?:|@|^when:|^where:/i.test(s),
-  );
-  const specific = focus.filter(
-    (s) =>
-      s.endsWith("?") &&
-      s.length <= 240 &&
-      !/availability|schedule a|confirm|available (on|at)|reschedule/i.test(s),
-  );
-  for (const line of (matches.length ? specific : focus)
-    .slice(0, 4)
-    .reverse()) {
+  const results: Drill[] = [];
+  const add = (d: Drill) => {
+    if (!results.some((x) => x.question === d.question)) results.push(d);
+  };
+  for (const line of lines) {
+    const matches = topics.filter(([pattern]) => {
+      const i = line.search(pattern);
+      if (i < 0) return false;
+      const lead = line
+        .slice(0, i)
+        .split(/\b(?:but|instead|however|except|focus on)\b/i)
+        .at(-1)!;
+      return (
+        !/\b(?:no|not|without|won’t|won't|skip|exclude|excluding|avoid)\b(?! only)[^.;]{0,70}$/i.test(
+          lead,
+        ) &&
+        !/^.{0,30}\b(?:is |will be )?(?:not required|excluded|won't be tested|not covered)\b/i.test(
+          line.slice(i),
+        )
+      );
+    });
+    const direct =
+      line.endsWith("?") &&
+      line.length <= 800 &&
+      !/availability|schedule a|available (on|at)/i.test(line);
+    if (direct && matches.length) {
+      const [, format, title, task, , followUp, check] = matches[0];
+      add({
+        format,
+        title,
+        evidence: line.slice(0, 240),
+        task,
+        question: line,
+        followUp,
+        check,
+      });
+      continue;
+    }
+    if (matches.length) {
+      for (const [
+        pattern,
+        format,
+        title,
+        task,
+        question,
+        followUp,
+        check,
+      ] of matches) {
+        if (
+          title === "Live coding" &&
+          matches.some(
+            (t) =>
+              ["technical", "debugging", "ai-assisted", "sql"].includes(t[1]) &&
+              t[2] !== title,
+          )
+        )
+          continue;
+        if (
+          title === "Behavioral stories" &&
+          matches.some((t) => t[1] === "behavioral" && t[2] !== title)
+        )
+          continue;
+        const start = Math.max(0, line.search(pattern) - 80);
+        add({
+          format,
+          title,
+          evidence: line.slice(start, start + 240),
+          task,
+          question,
+          followUp,
+          check,
+        });
+      }
+      continue;
+    }
     if (
-      !matches.length &&
-      topics.some(
-        ([pattern]) =>
-          pattern.test(line) &&
-          excluded.test(line.slice(0, line.search(pattern))),
+      line.length < 8 ||
+      topics.some(([pattern]) => pattern.test(line)) ||
+      /\b(?:no|not|skip|exclude|without|won't)\b/i.test(line)
+    )
+      continue;
+    if (
+      !direct &&
+      !/\b(?:round|assessment|exercise|practice|prepare|focus|expect|evaluate|interview|demonstrate|build|implement|walk through|task)\b/i.test(
+        line,
+      ) &&
+      lines.length > 1
+    )
+      continue;
+    if (
+      /^(?:\w+\s+){0,4}(?:final round|interview guide|interview process|interview preparation|interview prep|interview schedule)\s*:?$/i.test(
+        line,
       )
     )
       continue;
     const evidence = line.slice(0, 240);
-    const subject = matches.find((d) => d.evidence === line);
-    matches.unshift({
-      title: subject?.title ?? "Guide walkthrough",
-      format: subject?.format ?? "behavioral",
+    add({
+      format: "workshop",
+      title:
+        evidence.replace(/^round\s*\d+\s*[:-]?\s*/i, "").slice(0, 65) ||
+        "Focused rehearsal",
       evidence,
-      task:
-        subject?.task ??
-        "Identify the skill being tested in this excerpt. Prepare a concrete example and one alternative approach.",
-      question: evidence.endsWith("?")
-        ? evidence
-        : "Your guide mentions “" +
+      task: "Define what you need to deliver. Work through one concrete example, then challenge your assumptions.",
+      question: direct
+        ? line
+        : "Work through this instruction from your guide: “" +
           evidence +
-          "”. How have you applied this in practice?",
+          "” Show the steps you would take and the result you expect.",
       followUp:
-        subject?.followUp ??
-        "What was the hardest decision, and how did you verify the outcome?",
+        "Which constraint would change your approach? Rework the example with that constraint.",
       check:
-        subject?.check ??
-        "Connect your answer to the excerpt. Give a specific action, a tradeoff and evidence of the outcome.",
+        "Show a concrete result, justify one tradeoff and explain how you would verify your answer.",
     });
   }
-  if (!matches.length)
+  if (!results.length)
     throw Error(
       "Add details about the role, interview rounds or skills to practice.",
     );
-  return matches.slice(0, 12);
+  // Cover each distinct round before spending limited time on related variants.
+  const ordered = results.sort(
+    (a, b) =>
+      Number(
+        /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
+          b.evidence,
+        ),
+      ) -
+      Number(
+        /\b(?:critical|primary|main focus|must|priority|most important)\b/i.test(
+          a.evidence,
+        ),
+      ),
+  );
+  const first = ordered.filter(
+    (d, i) => ordered.findIndex((x) => x.format === d.format) === i,
+  );
+  return [...first, ...ordered.filter((d) => !first.includes(d))].slice(0, 12);
 }
 
 export function schedule(drills: Drill[], days: number, minutes: number) {
@@ -259,7 +376,11 @@ export function schedule(drills: Drill[], days: number, minutes: number) {
     drills.length,
     days * Math.max(1, Math.floor(minutes / 15)),
   );
-  const slots = Math.max(days, count);
+  const slots = Math.max(
+    days,
+    count,
+    days * Math.min(count, Math.ceil(minutes / 45)),
+  );
   return Array.from({ length: days }, (_, day) => {
     const start = Math.floor((day * slots) / days),
       end = Math.floor(((day + 1) * slots) / days);
