@@ -60,3 +60,9 @@
 .body > pre {
   margin-top: 12px;
 }
+.note {
+  padding: 6px 12px;
+  font-size: 12px;
+  color: #bbccdd;
+  background: #212935;
+}

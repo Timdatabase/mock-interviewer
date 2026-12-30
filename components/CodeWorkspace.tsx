@@ -6,7 +6,12 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { PublicQuestion } from "@/lib/interview/questions";
 import { startRun } from "@/lib/runner/client";
 import { parseTests } from "@/lib/runner/tests";
-import { languages, type CodeLanguage } from "@/lib/runner/languages";
+import {
+  isCompiled,
+  signatures,
+  languages,
+  type CodeLanguage,
+} from "@/lib/runner/languages";
 import type { RunResult } from "@/lib/runner/types";
 const CodeEditor = dynamic(() => import("./CodeEditor"), {
   ssr: false,
@@ -92,6 +97,16 @@ export default function CodeWorkspace({
       ),
     );
   }
+  const [cloud, setCloud] = useState(false);
+  const compiled = isCompiled(language);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/compile", { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => setCloud(data.enabled === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
   const [running, setRunning] = useState(false);
   const [run, setRun] = useState<RunRecord>();
   const [error, setError] = useState("");
@@ -105,7 +120,7 @@ export default function CodeWorkspace({
     };
   }, []);
   async function executeCode() {
-    if (active.current) return;
+    if (active.current || (compiled && !cloud)) return;
     setError("");
     setConsoleOpen(true);
     try {
@@ -167,15 +182,24 @@ export default function CodeWorkspace({
           <select
             value={language}
             disabled={running}
-            onChange={(event) =>
-              onLanguageChange(event.target.value as CodeLanguage)
-            }
+            onChange={(event) => {
+              setRun(undefined);
+              setError("");
+              setTab("tests");
+              onLanguageChange(event.target.value as CodeLanguage);
+            }}
           >
-            {languages.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.label}
-              </option>
-            ))}
+            {languages
+              .filter(
+                (l) =>
+                  !isCompiled(l.id) || Object.hasOwn(signatures, question.id),
+              )
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.label}
+                  {isCompiled(item.id) && !cloud ? " · editor only" : ""}
+                </option>
+              ))}
           </select>
         </label>
         <div className="editor-actions">
@@ -188,6 +212,7 @@ export default function CodeWorkspace({
             </button>
           ) : (
             <button
+              disabled={compiled && !cloud}
               className="run-button"
               title="Run tests (⌘ / Ctrl + Enter)"
               onClick={executeCode}
@@ -195,15 +220,18 @@ export default function CodeWorkspace({
               ▶ Run tests
             </button>
           )}
-          <button
-            className="discuss-button"
-            disabled={running}
-            onClick={onAsk}
-          >
+          <button className="discuss-button" disabled={running} onClick={onAsk}>
             Sam chat ↗
           </button>
         </div>
       </div>
+      {compiled && (
+        <div className={styles.note}>
+          {cloud
+            ? "Code and cases run in an isolated Vercel sandbox · beta access · 50 runs/day"
+            : "Editor only while compilers are offline. Run tests in Python, JavaScript or TypeScript."}
+        </div>
+      )}
       <CodeEditor
         language={language}
         code={code}

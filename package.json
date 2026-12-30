@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:runner": "node scripts/test-runner.mjs && node scripts/test-worker.mjs",
+    "test:native": "node scripts/test-native.mjs",
     "test:voice": "node scripts/test-voice.mjs",
     "predev": "node scripts/prepare-runner.mjs && node scripts/prepare-pdf.mjs && node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs",
     "prebuild": "node scripts/prepare-runner.mjs && node scripts/prepare-pdf.mjs && node scripts/prepare-python.mjs && node scripts/prepare-ocr.mjs && npm run package:chrome",

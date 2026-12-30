@@ -6,7 +6,7 @@ export const assistantRequestSchema = z.object({
     title: z.string().max(200),
     question: z.string().min(1).max(50000),
   }),
-  language: z.enum(["javascript", "typescript", "python"]),
+  language: z.enum(["javascript", "typescript", "python", "cpp", "go", "java"]),
   code: z.string().max(100000),
   notes: z.string().max(12000).default(""),
   latestRun: z.string().max(15000).default("Not run yet"),

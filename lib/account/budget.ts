@@ -1,6 +1,6 @@
 import { list, put } from "@vercel/blob";
 
-const limits = { voice: 3, assistant: 10, screen: 3 };
+const limits = { voice: 3, assistant: 10, screen: 3, compiler: 50 };
 
 export async function reserveAttempt(id: string, feature: keyof typeof limits) {
   const day = new Date().toISOString().slice(0, 10);

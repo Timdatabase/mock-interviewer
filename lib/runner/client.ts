@@ -1,3 +1,4 @@
+import { isCompiled } from "./languages";
 import { MAX_CODE_CHARACTERS } from "../interview/limits";
 import { startPythonRun } from "./python-client";
 import type { RunRequest, RunResult } from "./types";
@@ -16,6 +17,35 @@ export function startRun(request: RunRequest): {
       stop() {},
     };
   if (request.language === "python") return startPythonRun(request);
+  if (isCompiled(request.language)) {
+    const controller = new AbortController();
+    const result = fetch("/api/compile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(request),
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(55000)]),
+    })
+      .then(async (r) => {
+        const data = await r.json();
+        if (!r.ok)
+          return {
+            cases: [],
+            logs: [],
+            durationMs: 0,
+            error: data.error || "Compiler unavailable.",
+          };
+        return data as RunResult;
+      })
+      .catch(() => ({
+        cases: [],
+        logs: [],
+        durationMs: 0,
+        error: controller.signal.aborted
+          ? "Run stopped."
+          : "Could not reach the compiler. Please retry.",
+      }));
+    return { result, stop: () => controller.abort() };
+  }
   const worker = new Worker("/_runner/runner.js");
   let finish: (result: RunResult) => void;
   let timer: ReturnType<typeof setTimeout>;

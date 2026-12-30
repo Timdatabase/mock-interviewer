@@ -2,6 +2,9 @@
 import { MAX_CODE_CHARACTERS } from "@/lib/interview/limits";
 import CodeMirror from "@uiw/react-codemirror";
 import { useMemo } from "react";
+import { cpp } from "@codemirror/lang-cpp";
+import { java } from "@codemirror/lang-java";
+import { go } from "@codemirror/lang-go";
 import { python } from "@codemirror/lang-python";
 import type { CodeLanguage } from "@/lib/runner/languages";
 import { javascript } from "@codemirror/lang-javascript";
@@ -20,9 +23,15 @@ export default function CodeEditor({
 }) {
   const extensions = useMemo(
     () => [
-      language === "python"
-        ? python()
-        : javascript({ typescript: language === "typescript" }),
+      language === "cpp"
+        ? cpp()
+        : language === "java"
+          ? java()
+          : language === "go"
+            ? go()
+            : language === "python"
+              ? python()
+              : javascript({ typescript: language === "typescript" }),
     ],
     [language],
   );

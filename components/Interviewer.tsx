@@ -37,6 +37,8 @@ import CustomQuestionBank from "./CustomQuestionBank";
 import { parseCustomQuestions } from "@/lib/interview/custom";
 import {
   languages,
+  isCompiled,
+  signatures,
   starterFor,
   type CodeLanguage,
 } from "@/lib/runner/languages";
@@ -315,7 +317,7 @@ function InterviewSession({
     if (sharingEnabled.current && voice.status === "connected") {
       try {
         voice.sendContext(
-          `The candidate just executed this ${run.language} solution in the local sandbox. These are visible test results only, not proof of correctness. Code: ${run.code.slice(0, 12000)}\nResults: ${JSON.stringify(summarizeRun(run.result))}`,
+          `The candidate just executed this ${run.language} solution in the isolated runner. These are visible test results only, not proof of correctness. Code: ${run.code.slice(0, 12000)}\nResults: ${JSON.stringify(summarizeRun(run.result))}`,
         );
       } catch {
         setNotice(
@@ -350,8 +352,17 @@ function InterviewSession({
     setWriting(false);
     setTotal(total);
     setSeen((previous) => [...previous, next.id]);
-    const nextCode = starterFor(language, next);
-    currentDraft.current = { code: nextCode, language, questionId: next.id };
+    const nextLanguage =
+      isCompiled(language) && !Object.hasOwn(signatures, next.id)
+        ? "javascript"
+        : language;
+    setLanguage(nextLanguage);
+    const nextCode = starterFor(nextLanguage, next);
+    currentDraft.current = {
+      code: nextCode,
+      language: nextLanguage,
+      questionId: next.id,
+    };
     setCode(nextCode);
     if (aiMode) {
       setWorkTab("code");
