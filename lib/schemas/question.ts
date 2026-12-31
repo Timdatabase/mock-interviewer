@@ -18,6 +18,7 @@ export const interviewQuestionSchema = z.object({
     "behavioral",
     "system-design",
     "product-sense",
+    "resume-grill",
   ]),
   round: z.string().min(1),
   question: z.string().min(1),

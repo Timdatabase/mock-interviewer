@@ -3,9 +3,12 @@ import { useState, useRef } from "react";
 import { ArrowRight, Check, ChevronDown, MessageCircle } from "lucide-react";
 import { productPrompts, productSteps } from "@/lib/interview/product";
 import type { PublicQuestion } from "@/lib/interview/questions";
+import { resumeSteps, type ResumeRound } from "@/lib/interview/resume";
 import css from "./ProductCase.module.css";
 
 export default function ProductCase({
+  resume,
+  advance,
   question,
   phase,
   select,
@@ -15,6 +18,8 @@ export default function ProductCase({
   onDiscuss,
   connected,
 }: {
+  resume?: ResumeRound;
+  advance?: React.ReactNode;
   question: PublicQuestion;
   phase: number;
   select: (index: number) => void;
@@ -30,7 +35,8 @@ export default function ProductCase({
     setReveal(true);
     requestAnimationFrame(() => responseField.current?.focus());
   }
-  const prompts = productPrompts(question.productTopic);
+  const labels = resume ? resumeSteps : productSteps;
+  const prompts = resume?.prompts ?? productPrompts(question.productTopic);
   function field(i: number, title: string, prompt: string) {
     return (
       <label className={css.field}>
@@ -47,7 +53,7 @@ export default function ProductCase({
             change(copy);
           }}
           placeholder={
-            i === 4
+            i === 4 && !resume
               ? "How does this change your recommendation?"
               : "Write your reasoning here…"
           }
@@ -57,23 +63,24 @@ export default function ProductCase({
   }
   return (
     <section
-      aria-label="Product case workspace"
+      aria-label={resume ? "Resume Grill workspace" : "Product case workspace"}
       className={"coding-panel " + css.panel}
     >
       <div className={css.scroll}>
         <div className={css.heading}>
-          <h2>Your recommendation</h2>
+          <h2>{resume ? "Your defense" : "Your recommendation"}</h2>
           <span>{values.slice(0, 4).filter((v) => v.trim()).length} / 4</span>
         </div>
         <div className={css.mobile}>
           <strong>{question.title}</strong>
           <p>{question.question}</p>
+          {advance}
           {question.constraints.map((c) => (
             <p key={c}>{c}</p>
           ))}
         </div>
         <div className={css.steps}>
-          {productSteps.map((title, i) => (
+          {labels.map((title, i) => (
             <div className={css.step} data-current={phase === i} key={title}>
               <button
                 className={css.toggle}
@@ -91,7 +98,7 @@ export default function ProductCase({
                     className={css.next}
                     onClick={() => (i === 3 ? revealFollowUp() : select(i + 1))}
                   >
-                    {i === 3 ? "Reveal follow-up" : productSteps[i + 1]}{" "}
+                    {i === 3 ? "Reveal follow-up" : labels[i + 1]}{" "}
                     <ArrowRight size={15} />
                   </button>
                 </div>
@@ -111,7 +118,11 @@ export default function ProductCase({
           {reveal && field(4, "Follow-up response", followUp)}
         </div>
         <div className={css.foot}>
-          <span>Responses stay in your session record.</span>
+          <span>
+            {resume
+              ? "Answer in writing or talk with Sam."
+              : "Responses stay in your session record."}
+          </span>
           <button onClick={onDiscuss}>
             {connected && values.some((v) => v.trim())
               ? "Send to Sam"

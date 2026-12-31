@@ -5,6 +5,14 @@ import styles from "./Guide.module.css";
 import { isCodingInterview, type SessionConfig } from "@/lib/interview/config";
 
 const samples = {
+  "resume-grill": {
+    title: "Defend a résumé claim",
+    prompts: [
+      "You reduced API latency by 40%. What did you personally change?",
+      "How did you measure that improvement under comparable loads?",
+      "What tradeoff did you accept when adding Redis?",
+    ],
+  },
   "product-sense": {
     title: "Help neighbors borrow tools",
     prompts: [
@@ -147,9 +155,11 @@ export default function SessionPreview({
         <p>
           {type === "product-sense"
             ? "Choose a user, defend a first release and explain how you’d measure success."
-            : type === "behavioral"
-              ? "Describe the situation, your decision and the result."
-              : "Consider requirements, data flow and failure recovery."}
+            : type === "resume-grill"
+              ? "Choose a claim, explain your contribution and defend your evidence."
+              : type === "behavioral"
+                ? "Describe the situation, your decision and the result."
+                : "Consider requirements, data flow and failure recovery."}
         </p>
       )}
     </section>

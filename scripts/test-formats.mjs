@@ -5,7 +5,7 @@ import { z } from "zod";
 const { outputFiles } = await build({
   stdin: {
     contents:
-      'export * from "./lib/schemas/progress";export * from "./lib/interview/progress";export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
+      'export * from "./lib/interview/resume";export * from "./lib/schemas/progress";export * from "./lib/interview/progress";export * from "./lib/runner/python-program";export * from "./lib/interview/config";export * from "./lib/interview/questions";export * from "./lib/interview/product";export * from "./lib/interview/opening";export * from "./lib/prep/plan"',
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -29,6 +29,11 @@ const { outputFiles } = await build({
 });
 globalThis.testZod = z;
 const {
+  claimsFrom,
+  makeRound,
+  modes,
+  reviewClaim,
+  resumeContext,
   progressSchema,
   reviewFocus,
   selfScore,
@@ -312,4 +317,76 @@ test("account records accept partial ratings, detailed work and feedback, reject
   assert.deepEqual(progressSchema.parse({ ...data, owner: "other" }), data);
   assert(!progressSchema.safeParse({ ...data, id: "../other" }).success);
   assert.equal(data.self, null);
+});
+test("Resume Grill ranks guide matches, handles wrapped lines and limits contact exposure", () => {
+  const items = claimsFrom(
+    "person@example.org +1 555 123 4567\nBuilt a dashboard for 200 users.\n• Reduced latency by 42%\nusing Redis.\n• Reduced latency by 42% using Redis.",
+    "Redis",
+  );
+  assert.equal(items.length, 2);
+  assert.equal(items[0].number, "42%");
+  assert.deepEqual(items[0].matched, ["redis"]);
+  assert.equal(
+    new Set(Object.keys(modes).map((m) => makeRound(items[0], m, 0).prompts[0]))
+      .size,
+    4,
+  );
+  const round = makeRound(items[0], "technical", 0);
+  assert.match(resumeContext(round), /Redis/);
+  assert.match(round.prompts[2], /42%/);
+  assert(
+    reviewClaim("I chose it because I measured the baseline", items[0]).every(
+      (c) => c.found,
+    ),
+  );
+  assert(reviewClaim("", items[0]).every((c) => !c.found));
+  assert(
+    localDrills("Walk through your résumé.").some(
+      (d) => d.format === "resume-grill",
+    ),
+  );
+  assert(
+    !localDrills("No resume grill. Practice coding.").some(
+      (d) => d.format === "resume-grill",
+    ),
+  );
+});
+test("Résumé progress omits claims and work unless explicitly included", () => {
+  const { question: q } = makeRound(
+    claimsFrom("Launched a private study for 420 users.")[0],
+    "pressure",
+    0,
+  );
+  const session = {
+    id: crypto.randomUUID(),
+    level: "mid",
+    format: "resume-grill",
+    seconds: 30,
+    hints: 0,
+    date: Date.now(),
+    runs: [],
+    answers: [
+      {
+        id: q.id,
+        prompt: q.question,
+        question: q.title,
+        code: "",
+        notes: "private notes",
+      },
+    ],
+  };
+  for (const details of [false, true]) {
+    const record = progressSchema.parse(
+      sessionRecord(session, [], "private reflection", details),
+    );
+    assert.equal(record.prompts.length, 4);
+    assert.equal(/private|420/.test(JSON.stringify(record)), details);
+  }
+});
+
+test("Explicit résumé round takes priority over related tools", () => {
+  assert.equal(
+    localDrills("Resume grill covering Redis and latency")[0].format,
+    "resume-grill",
+  );
 });

@@ -1,0 +1,51 @@
+.option {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  line-height: 1.45;
+  text-align: left;
+  color: inherit;
+  border: 1px solid var(--edge);
+  background: #121416;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.option[aria-pressed="true"],
+.option:has(:checked) {
+  border-color: var(--green);
+  background: #14271f;
+}
+.option small {
+  display: block;
+  margin-top: 4px;
+}
+.option input {
+  accent-color: var(--green);
+  margin-top: 5px;
+}
+.claims {
+  display: grid;
+  gap: 10px;
+  max-height: 520px;
+  overflow: auto;
+}
+.guide summary {
+  cursor: pointer;
+}
+.guide > * {
+  margin-bottom: 14px;
+}
+.guide textarea {
+  min-height: 115px;
+}
+.role {
+  width: 100%;
+  margin-top: 8px;
+  border-radius: 10px;
+  border: 1px solid #383c40;
+  background: #101113;
+  color: inherit;
+  padding: 12px 7px;
+  font: inherit;
+}

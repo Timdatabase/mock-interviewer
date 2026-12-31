@@ -4,6 +4,7 @@ import { Account } from "./Account";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Bug,
+  FileUser,
   CodeXml,
   Lightbulb,
   MessagesSquare,
@@ -30,6 +31,7 @@ import {
 } from "@/lib/interview/config";
 import styles from "./Guide.module.css";
 import SessionPreview from "./SessionPreview";
+const ResumeSetup = dynamic(() => import("./ResumeSetup"), { ssr: false });
 const Progress = dynamic(() => import("./Progress"), { ssr: false });
 const PrepPlanner = dynamic(() => import("./PrepPlanner"), { ssr: false });
 const allFormats = [
@@ -56,6 +58,12 @@ const allFormats = [
     label: "Behavioral",
     icon: MessagesSquare,
     detail: "Stories and soft skills",
+  },
+  {
+    value: "resume-grill",
+    label: "Resume Grill",
+    icon: FileUser,
+    detail: "Defend your experience and results",
   },
   {
     value: "system-design",
@@ -88,6 +96,7 @@ export default function InterviewSetup({
     (f) => codingPartner || f.value !== "ai-assisted",
   );
   const page = useSyncExternalStore(subscribe, currentPage, () => "");
+  if (page === "resume-grill") return <ResumeSetup />;
   const format = formats.find((item) => item.value === page);
   return (
     <main className={styles.guide}>
@@ -208,7 +217,14 @@ function Sample({
         ))}
       </div>
       <SessionPreview type={type} key={type} />
-      <a className={styles.start} href={"#" + type}>
+      <a
+        className={styles.start}
+        href={
+          type === "resume-grill"
+            ? "/interview?interviewType=resume-grill"
+            : "#" + type
+        }
+      >
         Set up this round →
       </a>
     </section>
@@ -284,7 +300,11 @@ function Setup({
               {formats.map((f) => (
                 <a
                   key={f.value}
-                  href={"#" + f.value}
+                  href={
+                    f.value === "resume-grill"
+                      ? "/interview?interviewType=resume-grill"
+                      : "#" + f.value
+                  }
                   aria-current={f.value === type ? "true" : undefined}
                 >
                   <f.icon size={26} strokeWidth={1.7} />

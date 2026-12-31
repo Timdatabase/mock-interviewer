@@ -5,6 +5,7 @@ import bugs from "@/data/debug-cases.json";
 import tasks from "@/data/ai-tasks.json";
 
 export const rooms: Record<Drill["format"], string> = {
+  "resume-grill": "Resume Grill",
   technical: "Coding",
   debugging: "Debugging",
   "ai-assisted": "AI-assisted coding",

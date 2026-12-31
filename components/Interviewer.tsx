@@ -1,5 +1,11 @@
 "use client";
 import { loadPlan, savePlan } from "@/lib/prep/session";
+import {
+  resumeContext,
+  resumeSteps,
+  reviewClaim,
+  type ResumeRound,
+} from "@/lib/interview/resume";
 import Scorecard from "./Scorecard";
 import type { Answer, SessionInput } from "@/lib/interview/progress";
 import ProductCase from "./ProductCase";
@@ -68,6 +74,7 @@ function recentQuestions(): string[] {
 }
 
 interface InterviewerProps {
+  resumeRounds?: ResumeRound[];
   prepSlot?: string;
   prepTask?: string;
   prepCheck?: string;
@@ -79,6 +86,7 @@ interface InterviewerProps {
   initialError?: string;
 }
 function InterviewSession({
+  resumeRounds,
   prepSlot,
   prepTask,
   prepCheck,
@@ -99,15 +107,19 @@ function InterviewSession({
   const aiMode = config.interviewType === "ai-assisted";
   const product = config.interviewType === "product-sense";
   const debugging = config.interviewType === "debugging";
-  const steps = debugging
-    ? ["Reproduce", "Diagnose", "Fix", "Verify"]
-    : product
-      ? productSteps
-      : config.interviewType === "system-design"
-        ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
-        : aiMode
-          ? ["Clarify", "Delegate", "Verify", "Debrief"]
-          : ["Clarify", "Approach", "Work through it", "Reflect"];
+  const resume = !!resumeRounds;
+  const guided = resume || product;
+  const steps = resume
+    ? resumeSteps
+    : debugging
+      ? ["Reproduce", "Diagnose", "Fix", "Verify"]
+      : product
+        ? productSteps
+        : config.interviewType === "system-design"
+          ? ["Requirements", "Architecture", "Tradeoffs", "Reflect"]
+          : aiMode
+            ? ["Clarify", "Delegate", "Verify", "Debrief"]
+            : ["Clarify", "Approach", "Work through it", "Reflect"];
   const [assistantEvents, setAssistantEvents] = useState<AssistantEvent[]>([]);
   const currentVoice = useRef(voice);
   useEffect(() => {
@@ -138,7 +150,7 @@ function InterviewSession({
   const [timeNoticeDismissed, setTimeNoticeDismissed] = useState(false);
   const coding = isCodingInterview(config.interviewType);
   const design = config.interviewType === "system-design";
-  const split = coding || design || product;
+  const split = coding || design || guided;
   const [diagram, setDiagram] = useState<Shape[]>([]);
   const bannerError =
     error || (voice.error !== dismissedVoiceError ? voice.error : "");
@@ -169,7 +181,12 @@ function InterviewSession({
     );
   }
   const followUp = followUpFor(question);
-  const notes = product ? productNotes(responses, followUp) : draft;
+  const currentRound = resumeRounds?.find(
+    (r) => r.question.id === question?.id,
+  );
+  const notes = guided
+    ? productNotes(responses, followUp, resume ? resumeSteps : productSteps)
+    : draft;
   const [sentApproach, setSentApproach] = useState("");
   const [workTab, setWorkTab] = useState<
     "question" | "code" | "approach" | "conversation" | "assistant"
@@ -189,6 +206,23 @@ function InterviewSession({
     return () => window.removeEventListener("keydown", closePanel);
   }, [split]);
   const [answers, setAnswers] = useState<Answer[]>([]);
+  const [checks, setChecks] = useState<ReturnType<typeof reviewClaim>[]>([]);
+  const speechStart = useRef(0);
+  function captureClaim() {
+    if (!currentRound) return;
+    const speech = voice.transcript
+      .slice(speechStart.current)
+      .filter((m) => m.role === "user")
+      .map((m) => m.text)
+      .join(" ");
+    speechStart.current = voice.transcript.length;
+    const result = reviewClaim(
+      responses.join(" ") + " " + speech,
+      currentRound.claim,
+    );
+    setChecks((old) => [...old, result]);
+  }
+  const lastClaim = answers.length + 1 === resumeRounds?.length;
   function currentAnswer(q: PublicQuestion): Answer {
     return {
       id: q.id,
@@ -250,6 +284,9 @@ function InterviewSession({
     }
   }
   function context(q: PublicQuestion) {
+    const round = resumeRounds?.find((r) => r.question.id === q.id);
+    if (round)
+      return resumeContext(round) + "Claim: " + JSON.stringify(q.question);
     return (
       (debugging
         ? "Ask for a failing example and a trace of the original code before discussing fixes. Accept a repair or a full rewrite. Probe why it works and ask for a regression test. Do not reveal the defect.\n"
@@ -404,6 +441,7 @@ function InterviewSession({
   function selectQuestion(next: PublicQuestion, total: number) {
     if (question)
       setAnswers((previous) => [...previous, currentAnswer(question)]);
+    captureClaim();
     setResponses([]);
     setDiagram([]);
     setQuestion(next);
@@ -422,7 +460,8 @@ function InterviewSession({
       questionId: next.id,
     };
     setCode(nextCode);
-    if (aiMode || product || debugging) {
+    if (aiMode || guided || debugging) {
+      if (resume) setMobileProblemOpen(false);
       setWorkTab("code");
     }
     setNotes("");
@@ -464,6 +503,11 @@ function InterviewSession({
     }
   }
   async function pick() {
+    if (resumeRounds) {
+      const next = resumeRounds[answers.length + 1];
+      if (next) selectQuestion(next.question, resumeRounds.length);
+      return;
+    }
     if (busy.current) return;
     busy.current = true;
     setLoading(true);
@@ -556,7 +600,12 @@ function InterviewSession({
     try {
       await voice.start(
         `${interviewerSystemPrompt}\nYou are Sam. Run a ${duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
-        buildInterviewOpening({ ...config, duration }),
+        currentRound
+          ? "Let’s start with this claim. " +
+              question.question +
+              " " +
+              currentRound.prompts[0]
+          : buildInterviewOpening({ ...config, duration }),
         !textOnly && !handsFree,
         demo,
         textOnly,
@@ -576,6 +625,7 @@ function InterviewSession({
     setError("");
     try {
       if (voice.status === "connected") await voice.end();
+      captureClaim();
       setReview({
         id: crypto.randomUUID(),
         date: Date.now(),
@@ -594,10 +644,13 @@ function InterviewSession({
   }
   function sendApproach() {
     try {
-      const text = product
-        ? "Here is my product recommendation. Probe one assumption or tradeoff in my answer.\n" +
+      const text = resume
+        ? "Challenge one unsupported detail in my answer.\n" +
           notes.slice(0, 7500)
-        : buildApproachMessage(notes);
+        : product
+          ? "Here is my product recommendation. Probe one assumption or tradeoff in my answer.\n" +
+            notes.slice(0, 7500)
+          : buildApproachMessage(notes);
       if (voice.status !== "connected") {
         setError(
           "Connect Sam first, then send your approach. Your draft is saved in the Approach tab.",
@@ -622,6 +675,16 @@ function InterviewSession({
       );
     }
   }
+  const advance = resume ? (
+    <button
+      type="button"
+      className="secondary"
+      disabled={ending || starting}
+      onClick={() => (lastClaim ? void finish() : void pick())}
+    >
+      {lastClaim ? "Review claims" : "Next claim ↗"}
+    </button>
+  ) : null;
   const evidence = voice.transcript.filter((m) => m.role === "user");
   if (review)
     return (
@@ -771,6 +834,31 @@ function InterviewSession({
           </section>
           <section className={styles.sheet} hidden={showRecord}>
             <h2>Reflection</h2>
+            {resumeRounds && (
+              <section>
+                <h3>Claim by claim</h3>
+                <p>
+                  These checks look for phrases in your notes and captured
+                  replies. They don’t verify your claims.
+                </p>
+                {review.answers.map((a, i) => (
+                  <article key={a.id}>
+                    <h4>{a.prompt}</h4>
+                    {checks[i]?.map((c) => (
+                      <p key={c.label}>
+                        {c.found ? "✓ " + c.label + " mentioned" : c.tip}
+                      </p>
+                    ))}
+                  </article>
+                ))}
+                {review.answers.length < resumeRounds.length && (
+                  <p>
+                    {resumeRounds.length - review.answers.length} claims left
+                    for next time.
+                  </p>
+                )}
+              </section>
+            )}
             {fromPlan && (
               <section>
                 <h3>Prep plan check</h3>
@@ -1121,9 +1209,13 @@ function InterviewSession({
                   )}
                 <button
                   className="secondary"
-                  onClick={() => setWorkTab(product ? "code" : "approach")}
+                  onClick={() => setWorkTab(guided ? "code" : "approach")}
                 >
-                  {product ? "Case notes" : "My approach"}
+                  {resume
+                    ? "My defense"
+                    : product
+                      ? "Case notes"
+                      : "My approach"}
                 </button>
                 {design && (
                   <label>
@@ -1141,22 +1233,26 @@ function InterviewSession({
                 >
                   Sam chat
                 </button>
-                <button
-                  className="secondary"
-                  onClick={pick}
-                  disabled={loading || starting}
-                >
-                  {loading
-                    ? "Selecting…"
-                    : question
-                      ? "Next task"
-                      : "Pick task"}
-                </button>
+                {resume ? (
+                  advance
+                ) : (
+                  <button
+                    className="secondary"
+                    onClick={pick}
+                    disabled={loading || starting}
+                  >
+                    {loading
+                      ? "Selecting…"
+                      : question
+                        ? "Next task"
+                        : "Pick task"}
+                  </button>
+                )}
                 <label className="session-phase">
                   Interview phase
                   <select
                     value={phase}
-                    disabled={!startedAt && !product}
+                    disabled={!startedAt && !guided}
                     onChange={(event) => {
                       const next = Number(event.target.value);
                       setPhase(next);
@@ -1197,25 +1293,27 @@ function InterviewSession({
                 >
                   Challenge my approach
                 </button>
-                <details className="question-source-menu">
-                  <summary>Question source</summary>
-                  <p className="fine">
-                    {total} questions available in this bank
-                  </p>
-                  {!debugging && (
-                    <CustomQuestionBank
-                      count={customBank.length}
-                      active={source === "custom"}
-                      onLoad={loadCustomBank}
-                      onCurated={() => {
-                        setSource("curated");
-                        setNotice(
-                          "Curated bank selected. Pick your next question.",
-                        );
-                      }}
-                    />
-                  )}
-                </details>
+                {!resume && (
+                  <details className="question-source-menu">
+                    <summary>Question source</summary>
+                    <p className="fine">
+                      {total} questions available in this bank
+                    </p>
+                    {!debugging && (
+                      <CustomQuestionBank
+                        count={customBank.length}
+                        active={source === "custom"}
+                        onLoad={loadCustomBank}
+                        onCurated={() => {
+                          setSource("curated");
+                          setNotice(
+                            "Curated bank selected. Pick your next question.",
+                          );
+                        }}
+                      />
+                    )}
+                  </details>
+                )}
               </div>
             </details>
             {!startedAt ? (
@@ -1247,11 +1345,11 @@ function InterviewSession({
               aria-label={`${step} phase`}
               key={step}
               type="button"
-              disabled={!startedAt && !product}
+              disabled={!startedAt && !guided}
               aria-current={phase === index ? "step" : undefined}
               onClick={() => {
                 setPhase(index);
-                if (product) {
+                if (guided) {
                   setWorkTab("code");
                   setMobileProblemOpen(false);
                 }
@@ -1276,7 +1374,7 @@ function InterviewSession({
               onClick={() => setProblemCollapsed(!problemCollapsed)}
               title="Toggle problem description"
             >
-              {product ? "Brief" : "Problem"}
+              {resume ? "Claim" : product ? "Brief" : "Problem"}
             </button>
             <button
               type="button"
@@ -1284,15 +1382,19 @@ function InterviewSession({
               aria-pressed={mobileProblemOpen}
               onClick={() => setMobileProblemOpen(!mobileProblemOpen)}
             >
-              {product
+              {resume
                 ? mobileProblemOpen
-                  ? "Back to case"
-                  : "Brief"
-                : mobileProblemOpen
-                  ? design
-                    ? "Back to board"
-                    : "Back to code"
-                  : "Problem"}
+                  ? "Back to defense"
+                  : "Claim"
+                : product
+                  ? mobileProblemOpen
+                    ? "Back to case"
+                    : "Brief"
+                  : mobileProblemOpen
+                    ? design
+                      ? "Back to board"
+                      : "Back to code"
+                    : "Problem"}
             </button>
             <button
               type="button"
@@ -1302,7 +1404,13 @@ function InterviewSession({
                 setMobileProblemOpen(false);
               }}
             >
-              {product ? "Case notes" : design ? "Whiteboard" : "Editor"}
+              {resume
+                ? "My defense"
+                : product
+                  ? "Case notes"
+                  : design
+                    ? "Whiteboard"
+                    : "Editor"}
             </button>
             {aiMode && (
               <button
@@ -1316,7 +1424,7 @@ function InterviewSession({
                 AI partner
               </button>
             )}
-            {!product && (
+            {!guided && (
               <button
                 type="button"
                 aria-pressed={workTab === "approach"}
@@ -1359,7 +1467,7 @@ function InterviewSession({
                     setError("");
                     setDismissedVoiceError(voice.error || "");
                     setMobileProblemOpen(false);
-                    setWorkTab(product ? "code" : "approach");
+                    setWorkTab(guided ? "code" : "approach");
                     if (!startedAt) beginPractice();
                     requestAnimationFrame(() => notesField.current?.focus());
                   }}
@@ -1458,52 +1566,58 @@ function InterviewSession({
           >
             <div className="section-top">
               <p className="eyebrow">
-                {product
-                  ? (
-                      question?.productTopic?.replaceAll("-", " ") ??
-                      "Product case"
-                    ).toUpperCase()
-                  : debugging
-                    ? "BUG REPORT"
-                    : aiMode
-                      ? "PRACTICAL TASK"
-                      : design
-                        ? "DESIGN BRIEF"
-                        : isCodingInterview(config.interviewType)
-                          ? "THE PROBLEM"
-                          : "THE CONVERSATION"}
+                {resume
+                  ? "CLAIM " + (answers.length + 1) + " OF " + total
+                  : product
+                    ? (
+                        question?.productTopic?.replaceAll("-", " ") ??
+                        "Product case"
+                      ).toUpperCase()
+                    : debugging
+                      ? "BUG REPORT"
+                      : aiMode
+                        ? "PRACTICAL TASK"
+                        : design
+                          ? "DESIGN BRIEF"
+                          : isCodingInterview(config.interviewType)
+                            ? "THE PROBLEM"
+                            : "THE CONVERSATION"}
               </p>
-              <Form
-                action="/interview"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void pick();
-                }}
-              >
-                {Object.entries(config).map(([key, value]) => (
-                  <input
-                    type="hidden"
-                    key={key}
-                    name={key}
-                    value={
-                      Array.isArray(value) ? value.join(",") : String(value)
-                    }
-                  />
-                ))}
-                <input type="hidden" name="pick" value="1" />
-                <input type="hidden" name="seen" value={seen.join(",")} />
-                <button
-                  type="submit"
-                  className="secondary"
-                  disabled={loading || starting || ending}
+              {resume ? (
+                advance
+              ) : (
+                <Form
+                  action="/interview"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void pick();
+                  }}
                 >
-                  {loading
-                    ? "Selecting…"
-                    : question
-                      ? "Next question ↗"
-                      : "Pick my question ↗"}
-                </button>
-              </Form>
+                  {Object.entries(config).map(([key, value]) => (
+                    <input
+                      type="hidden"
+                      key={key}
+                      name={key}
+                      value={
+                        Array.isArray(value) ? value.join(",") : String(value)
+                      }
+                    />
+                  ))}
+                  <input type="hidden" name="pick" value="1" />
+                  <input type="hidden" name="seen" value={seen.join(",")} />
+                  <button
+                    type="submit"
+                    className="secondary"
+                    disabled={loading || starting || ending}
+                  >
+                    {loading
+                      ? "Selecting…"
+                      : question
+                        ? "Next question ↗"
+                        : "Pick my question ↗"}
+                  </button>
+                </Form>
+              )}
             </div>
             {question ? (
               <>
@@ -1613,15 +1727,20 @@ function InterviewSession({
           )}
           {question && (
             <>
-              {product && (
+              {guided && (
                 <ProductCase
+                  resume={currentRound}
+                  advance={advance}
                   key={question.id}
                   question={question}
                   followUp={followUp}
                   phase={phase}
                   select={setPhase}
                   values={responses}
-                  change={setResponses}
+                  change={(next) => {
+                    if (resume && !startedAt) beginPractice();
+                    setResponses(next);
+                  }}
                   connected={voice.status === "connected"}
                   onDiscuss={() => {
                     if (voice.status === "connected" && notes.trim())
@@ -1696,7 +1815,7 @@ function InterviewSession({
                   onEvent={onAssistantEvent}
                 />
               )}
-              {!product && (
+              {!guided && (
                 <section className="card notes-panel">
                   {split && (
                     <div className="ide-drawer-heading">

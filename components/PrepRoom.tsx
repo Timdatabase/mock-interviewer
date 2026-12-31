@@ -6,6 +6,7 @@ import { schedule } from "@/lib/prep/plan";
 import { configSchema } from "@/lib/interview/config";
 import { parseCustomQuestions } from "@/lib/interview/custom";
 import type { PublicQuestion } from "@/lib/interview/questions";
+import ResumeSetup from "./ResumeSetup";
 import PracticeLab from "./PracticeLab";
 import Interviewer from "./Interviewer";
 
@@ -43,6 +44,15 @@ export default function PrepRoom({
       </main>
     );
   const drill = plan.drills[round.index];
+  if (drill.format === "resume-grill")
+    return (
+      <ResumeSetup
+        prepSlot={slot}
+        minutes={round.minutes}
+        guide={plan.guide}
+        check={drill.check}
+      />
+    );
   if (drill.format === "sql" || drill.format === "workshop")
     return (
       <PracticeLab

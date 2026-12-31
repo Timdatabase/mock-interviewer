@@ -346,6 +346,9 @@ function Agenda({ plan, stored, onChange, edit, clear }: AgendaProps) {
         complete
       </p>
       <div className={styles.actions}>
+        <a href="/interview?interviewType=resume-grill">
+          Practice with your résumé ↗
+        </a>
         <button onClick={edit}>Edit guide</button>
         <button onClick={download}>
           <Download size={15} /> Download plan

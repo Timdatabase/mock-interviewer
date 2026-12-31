@@ -62,6 +62,7 @@ export const progressSchema = z.object({
     "behavioral",
     "system-design",
     "product-sense",
+    "resume-grill",
   ]),
   seconds: count,
   hints: count,

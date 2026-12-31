@@ -70,10 +70,14 @@ export default function Scorecard({
       setBusy(false);
     }
   }
+  const resume = session.format === "resume-grill";
   const text = details ? reflection : "";
   const record = useMemo<SessionRecord>(
-    () => ({ ...sessionRecord(session, ratings, text, details), feedback }),
-    [session, ratings, text, details, feedback],
+    () => ({
+      ...sessionRecord(session, ratings, text, details),
+      feedback: resume && !details ? undefined : feedback,
+    }),
+    [session, ratings, text, details, feedback, resume],
   );
   useEffect(() => {
     let active = true;
@@ -137,8 +141,10 @@ export default function Scorecard({
             <small>
               AI feedback uses one assistant request. It sends question
               excerpts, notes, final code, diagram descriptions, test summaries
-              and your captured answers to OpenAI. Feedback is saved with this
-              session.
+              and your captured answers to OpenAI.{" "}
+              {resume
+                ? "Save detailed history to keep feedback."
+                : "Feedback is saved with this session."}
             </small>
             <button disabled={busy} onClick={evaluate}>
               {busy ? "Reviewing…" : "Get AI feedback"}
@@ -180,8 +186,9 @@ export default function Scorecard({
           checked={details}
           onChange={(e) => include(e.target.checked)}
         />{" "}
-        Also keep my notes, reflection, code, test details, custom prompts and
-        diagrams{" "}
+        {resume
+          ? "Also keep my selected claims, notes, reflection and feedback"
+          : "Also keep my notes, reflection, code, test details, custom prompts and diagrams"}{" "}
         {store
           ? store.cloud
             ? "on my account"

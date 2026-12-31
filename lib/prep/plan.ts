@@ -7,6 +7,7 @@ export const drillSchema = z.object({
     "behavioral",
     "system-design",
     "product-sense",
+    "resume-grill",
     "debugging",
     "sql",
     "workshop",
@@ -31,6 +32,15 @@ export type PrepInput = z.infer<typeof inputSchema>;
 
 type Topic = [RegExp, Drill["format"], string, string, string, string, string];
 const topics: Topic[] = [
+  [
+    /\br[eé]sum[eé]|\bcv\b|project defense|grill your experience/i,
+    "resume-grill",
+    "Resume Grill",
+    "Choose a claim related to this round. Explain your role, evidence and tradeoffs.",
+    "What can you personally defend about the most relevant achievement on your résumé?",
+    "How could a teammate verify your contribution?",
+    "Distinguish your work from the team’s and explain how you measured the outcome.",
+  ],
   [
     /product[ -](sense|management|strategy|manager|design|improvement)|\bPM (case|interview|round)|how would you improve\b/i,
     "product-sense",
@@ -194,7 +204,7 @@ const topics: Topic[] = [
     "Separate your decisions from team effort and give a concrete result.",
   ],
   [
-    /project|resume|résumé|deep dive|portfolio/i,
+    /project|deep dive|portfolio/i,
     "behavioral",
     "Project deep dive",
     "Sketch your project in three parts. Choose a decision you can defend with evidence.",

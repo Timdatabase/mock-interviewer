@@ -11,6 +11,7 @@ export const configSchema = z
         "behavioral",
         "system-design",
         "product-sense",
+        "resume-grill",
       ])
       .default("technical"),
     difficulty: z.enum(["junior", "mid", "senior"]).default("mid"),
@@ -33,6 +34,7 @@ export function isCodingInterview(type: SessionConfig["interviewType"]) {
   return type === "debugging" || type === "technical" || type === "ai-assisted";
 }
 export const topicOptions = {
+  "resume-grill": [],
   debugging: ["boundaries", "validation", "ordering"],
   technical: [
     "arrays",

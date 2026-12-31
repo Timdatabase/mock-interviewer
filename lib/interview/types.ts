@@ -9,6 +9,7 @@ export type InterviewType =
   | "ai-assisted"
   | "behavioral"
   | "system-design"
+  | "resume-grill"
   | "product-sense";
 export type Difficulty = "junior" | "mid" | "senior";
 

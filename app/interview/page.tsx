@@ -1,3 +1,4 @@
+import ResumeSetup from "@/components/ResumeSetup";
 import PrepRoom from "@/components/PrepRoom";
 import { randomInt } from "node:crypto";
 import { matchingQuestions, publicQuestion } from "@/lib/interview/questions";
@@ -12,6 +13,7 @@ export default async function InterviewPage({ searchParams }: {
         const exercises = ["technical","debugging","ai-assisted"].flatMap(interviewType=>matchingQuestions(configSchema.parse({interviewType})).map(publicQuestion));
         return <PrepRoom key={params.prep} slot={params.prep} exercises={exercises} />;
     }
+    if (params.interviewType === "resume-grill") return <ResumeSetup />;
     const raw = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === 'string'));
     const result = configSchema.safeParse({ ...raw, tags: typeof raw.tags === 'string' ? raw.tags.split(',').filter(Boolean) : [], avoidRecent: Array.isArray(params.avoidRecent) ? params.avoidRecent.includes('true') : params.avoidRecent !== 'false' });
     if (!result.success)

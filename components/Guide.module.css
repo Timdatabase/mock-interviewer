@@ -135,6 +135,12 @@
   gap: 12px;
 }
 @media (min-width: 541px) {
+  .formats:has(a:nth-child(7):last-child) a:last-child {
+    grid-column: 1/-1;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
   .formats:has(a:nth-child(5):last-child) {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }

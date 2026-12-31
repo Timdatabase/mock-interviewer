@@ -34,11 +34,15 @@ export function productPrompts(topic?: string) {
     "Choose a success metric and a guardrail. How would you test your riskiest assumption?",
   ];
 }
-export function productNotes(values: string[], followUp: string) {
+export function productNotes(
+  values: string[],
+  followUp: string,
+  labels: readonly string[] = productSteps,
+) {
   return values
     .map((v, i) =>
       v.trim()
-        ? (productSteps[i] ?? "Follow-up · " + followUp) + "\n" + v.trim()
+        ? (labels[i] ?? "Follow-up · " + followUp) + "\n" + v.trim()
         : "",
     )
     .filter(Boolean)

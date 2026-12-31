@@ -1,10 +1,12 @@
 import type { SessionConfig } from "./config";
 import type { Shape } from "./diagram";
 import type { RunRecord } from "@/components/CodeWorkspace";
+import { resumeReview } from "./resume";
 import { productReview } from "./product";
 
 export type Format = SessionConfig["interviewType"];
 export const formatNames: Record<Format, string> = {
+  "resume-grill": "Resume Grill",
   technical: "Coding",
   debugging: "Debugging",
   "ai-assisted": "AI-assisted coding",
@@ -49,7 +51,12 @@ function attempt(answer: Answer, runs: RunRecord[], details: boolean) {
   const scored = current && !last.result.error ? last.result.cases : [];
   return {
     id: custom ? undefined : answer.id,
-    title: custom && !details ? "Custom question" : answer.question,
+    title:
+      custom && !details
+        ? answer.id.startsWith("custom-resume-")
+          ? "Résumé claim"
+          : "Custom question"
+        : answer.question,
     prompt: !custom || details ? answer.prompt : undefined,
     language: answer.language,
     difficulty: answer.difficulty,
@@ -123,6 +130,7 @@ export type SessionRecord = ReturnType<typeof sessionRecord> & {
 };
 export type SessionInput = Parameters<typeof sessionRecord>[0];
 export function reviewQuestions(format: Format) {
+  if (format === "resume-grill") return resumeReview;
   const debugging = format === "debugging",
     product = format === "product-sense",
     aiMode = format === "ai-assisted";
