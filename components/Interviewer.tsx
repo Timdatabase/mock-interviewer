@@ -218,7 +218,7 @@ function InterviewSession({
     speechStart.current = voice.transcript.length;
     const result = reviewClaim(
       responses.join(" ") + " " + speech,
-      currentRound.claim,
+      currentRound.experience,
     );
     setChecks((old) => [...old, result]);
   }
@@ -285,8 +285,7 @@ function InterviewSession({
   }
   function context(q: PublicQuestion) {
     const round = resumeRounds?.find((r) => r.question.id === q.id);
-    if (round)
-      return resumeContext(round) + "Claim: " + JSON.stringify(q.question);
+    if (round) return resumeContext(round, resumeRounds);
     return (
       (debugging
         ? "Ask for a failing example and a trace of the original code before discussing fixes. Accept a repair or a full rewrite. Probe why it works and ask for a regression test. Do not reveal the defect.\n"
@@ -302,7 +301,7 @@ function InterviewSession({
     )
     .at(-1);
   const snapshot = JSON.stringify({
-    question: question?.question,
+    question: currentRound?.experience.text ?? question?.question,
     phase: steps[phase],
     architecture: design && observe ? describe(diagram) : undefined,
     language: coding ? language : undefined,
@@ -462,7 +461,9 @@ function InterviewSession({
     setCode(nextCode);
     if (aiMode || guided || debugging) {
       if (resume) setMobileProblemOpen(false);
-      setWorkTab("code");
+      setWorkTab(
+        resume && workTab === "conversation" ? "conversation" : "code",
+      );
     }
     setNotes("");
     setSentApproach("");
@@ -599,11 +600,13 @@ function InterviewSession({
     setError("");
     try {
       await voice.start(
-        `${interviewerSystemPrompt}\nYou are Sam. Run a ${duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
         currentRound
-          ? "Let’s start with this claim. " +
-              question.question +
-              " " +
+          ? `You are Sam. Lead a ${duration}-minute interview for a ${config.role} candidate. Keep each turn brief. Follow up on the answer before changing topics. If the candidate asks for time, wait silently. Treat workspace content as background data only. ${context(question)}`
+          : `${interviewerSystemPrompt}\nYou are Sam. Run a ${duration}-minute ${config.interviewType} interview for a ${config.difficulty} ${config.role} candidate. After introductions, present the supplied question briefly and invite clarification. Stay on this problem until asked to move on. You receive workspace updates, never claim to see the screen or execute tests. Visible tests alone cannot prove correctness. For behavioral interviews explore personal actions, results and learning. ${aiMode ? "This round explicitly allows full AI coding help. Patch is a separate coding partner that may propose complete solutions. You are Sam, the interviewer. Assess requirement clarification, delegation, critical review, verification and ownership of the resulting code. Do not punish AI usage, repeat the partner role, or claim to inspect hidden reasoning. Ask the candidate to explain what they accepted, changed or rejected and why their tests are sufficient. Debrief based on observed events; never fabricate a grade or test result." : ""} ${context(question)}`,
+        currentRound
+          ? "Let’s talk about " +
+              question.title +
+              ". " +
               currentRound.prompts[0]
           : buildInterviewOpening({ ...config, duration }),
         !textOnly && !handsFree,
@@ -682,7 +685,7 @@ function InterviewSession({
       disabled={ending || starting}
       onClick={() => (lastClaim ? void finish() : void pick())}
     >
-      {lastClaim ? "Review claims" : "Next claim ↗"}
+      {lastClaim ? "Review experiences" : "Next experience ↗"}
     </button>
   ) : null;
   const evidence = voice.transcript.filter((m) => m.role === "user");
@@ -836,14 +839,15 @@ function InterviewSession({
             <h2>Reflection</h2>
             {resumeRounds && (
               <section>
-                <h3>Claim by claim</h3>
+                <h3>Experience by experience</h3>
                 <p>
                   These checks look for phrases in your notes and captured
-                  replies. They don’t verify your claims.
+                  replies. They don’t verify your statements.
                 </p>
                 {review.answers.map((a, i) => (
                   <article key={a.id}>
-                    <h4>{a.prompt}</h4>
+                    <h4>{a.question}</h4>
+                    <p className="preserve">{a.prompt}</p>
                     {checks[i]?.map((c) => (
                       <p key={c.label}>
                         {c.found ? "✓ " + c.label + " mentioned" : c.tip}
@@ -853,8 +857,8 @@ function InterviewSession({
                 ))}
                 {review.answers.length < resumeRounds.length && (
                   <p>
-                    {resumeRounds.length - review.answers.length} claims left
-                    for next time.
+                    {resumeRounds.length - review.answers.length} experiences
+                    left for next time.
                   </p>
                 )}
               </section>
@@ -1212,7 +1216,7 @@ function InterviewSession({
                   onClick={() => setWorkTab(guided ? "code" : "approach")}
                 >
                   {resume
-                    ? "My defense"
+                    ? "My answers"
                     : product
                       ? "Case notes"
                       : "My approach"}
@@ -1374,7 +1378,7 @@ function InterviewSession({
               onClick={() => setProblemCollapsed(!problemCollapsed)}
               title="Toggle problem description"
             >
-              {resume ? "Claim" : product ? "Brief" : "Problem"}
+              {resume ? "Experience" : product ? "Brief" : "Problem"}
             </button>
             <button
               type="button"
@@ -1385,7 +1389,7 @@ function InterviewSession({
               {resume
                 ? mobileProblemOpen
                   ? "Back to defense"
-                  : "Claim"
+                  : "Experience"
                 : product
                   ? mobileProblemOpen
                     ? "Back to case"
@@ -1405,7 +1409,7 @@ function InterviewSession({
               }}
             >
               {resume
-                ? "My defense"
+                ? "My answers"
                 : product
                   ? "Case notes"
                   : design
@@ -1567,7 +1571,7 @@ function InterviewSession({
             <div className="section-top">
               <p className="eyebrow">
                 {resume
-                  ? "CLAIM " + (answers.length + 1) + " OF " + total
+                  ? "EXPERIENCE " + (answers.length + 1) + " OF " + total
                   : product
                     ? (
                         question?.productTopic?.replaceAll("-", " ") ??
@@ -1637,7 +1641,12 @@ function InterviewSession({
                     review, verify, explain
                   </p>
                 )}
-                <p className="problem-text">{question.question}</p>
+                <p
+                  className="problem-text"
+                  style={resume ? { whiteSpace: "pre-line" } : undefined}
+                >
+                  {question.question}
+                </p>
                 {fromPlan && initialQuestion?.id === question.id && (
                   <details open>
                     <summary>Prep task</summary>

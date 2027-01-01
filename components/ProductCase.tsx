@@ -68,12 +68,19 @@ export default function ProductCase({
     >
       <div className={css.scroll}>
         <div className={css.heading}>
-          <h2>{resume ? "Your defense" : "Your recommendation"}</h2>
+          <h2>{resume ? "Your interview" : "Your recommendation"}</h2>
           <span>{values.slice(0, 4).filter((v) => v.trim()).length} / 4</span>
         </div>
+        {resume && !connected && (
+          <button className="secondary" onClick={onDiscuss}>
+            Open Sam chat or voice ↗
+          </button>
+        )}
         <div className={css.mobile}>
           <strong>{question.title}</strong>
-          <p>{question.question}</p>
+          <p style={resume ? { whiteSpace: "pre-line" } : undefined}>
+            {question.question}
+          </p>
           {advance}
           {question.constraints.map((c) => (
             <p key={c}>{c}</p>

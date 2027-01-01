@@ -6,7 +6,7 @@ import { isCodingInterview, type SessionConfig } from "@/lib/interview/config";
 
 const samples = {
   "resume-grill": {
-    title: "Defend a résumé claim",
+    title: "Explore a role or project",
     prompts: [
       "You reduced API latency by 40%. What did you personally change?",
       "How did you measure that improvement under comparable loads?",
@@ -156,7 +156,7 @@ export default function SessionPreview({
           {type === "product-sense"
             ? "Choose a user, defend a first release and explain how you’d measure success."
             : type === "resume-grill"
-              ? "Choose a claim, explain your contribution and defend your evidence."
+              ? "Choose an experience, explain your contribution and defend your evidence."
               : type === "behavioral"
                 ? "Describe the situation, your decision and the result."
                 : "Consider requirements, data flow and failure recovery."}

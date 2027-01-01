@@ -187,7 +187,7 @@ export default function Scorecard({
           onChange={(e) => include(e.target.checked)}
         />{" "}
         {resume
-          ? "Also keep my selected claims, notes, reflection and feedback"
+          ? "Also keep my selected experiences, notes, reflection and feedback"
           : "Also keep my notes, reflection, code, test details, custom prompts and diagrams"}{" "}
         {store
           ? store.cloud

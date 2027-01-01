@@ -36,7 +36,7 @@ const topics: Topic[] = [
     /\br[eé]sum[eé]|\bcv\b|project defense|grill your experience/i,
     "resume-grill",
     "Resume Grill",
-    "Choose a claim related to this round. Explain your role, evidence and tradeoffs.",
+    "Choose an experience related to this round. Explain your role, evidence and tradeoffs.",
     "What can you personally defend about the most relevant achievement on your résumé?",
     "How could a teammate verify your contribution?",
     "Distinguish your work from the team’s and explain how you measured the outcome.",

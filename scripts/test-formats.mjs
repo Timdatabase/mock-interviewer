@@ -29,7 +29,7 @@ const { outputFiles } = await build({
 });
 globalThis.testZod = z;
 const {
-  claimsFrom,
+  experiencesFrom,
   makeRound,
   modes,
   reviewClaim,
@@ -319,8 +319,8 @@ test("account records accept partial ratings, detailed work and feedback, reject
   assert.equal(data.self, null);
 });
 test("Resume Grill ranks guide matches, handles wrapped lines and limits contact exposure", () => {
-  const items = claimsFrom(
-    "person@example.org +1 555 123 4567\nBuilt a dashboard for 200 users.\n• Reduced latency by 42%\nusing Redis.\n• Reduced latency by 42% using Redis.",
+  const items = experiencesFrom(
+    "person@example.org +1 555 123 4567\nBuilt a dashboard for 200 users.\n## Platform role\n• Reduced latency by 42%\nusing Redis.\n• Reduced latency by 42% using Redis.",
     "Redis",
   );
   assert.equal(items.length, 2);
@@ -353,7 +353,7 @@ test("Resume Grill ranks guide matches, handles wrapped lines and limits contact
 });
 test("Résumé progress omits claims and work unless explicitly included", () => {
   const { question: q } = makeRound(
-    claimsFrom("Launched a private study for 420 users.")[0],
+    experiencesFrom("Launched a private study for 420 users.")[0],
     "pressure",
     0,
   );
@@ -389,4 +389,43 @@ test("Explicit résumé round takes priority over related tools", () => {
     localDrills("Resume grill covering Redis and latency")[0].format,
     "resume-grill",
   );
+});
+test("Group employer, dates, role and wrapped achievements into one interview per experience", () => {
+  const items = experiencesFrom(`Candidate Name
+candidate@example.com
+Experience
+Northwind   May 2024 – August 2024
+Platform Engineer    Austin, TX
+• Built a tool for
+hundreds of experiments
+• Developed workflows for 5 teams
+• Engineered performance benchmarks
+Brightline   May 2025 – Present
+Product Manager
+• Launched a new product
+• Interviewed customers
+Projects
+Task Tracker | React
+• Built notifications
+Education
+University name`);
+  assert.equal(items.length, 3);
+  assert.deepEqual(
+    items.map((x) => x.highlights.length),
+    [3, 2, 1],
+  );
+  assert.match(items[0].subtitle, /Platform Engineer/);
+  assert.match(items[0].highlights[0], /hundreds/);
+  assert(!JSON.stringify(items).includes("candidate@example.com"));
+  const rounds = items.map((item, i) => makeRound(item, "project", i));
+  const context = resumeContext(rounds[0], rounds.slice(0, 2));
+  for (const word of ["Northwind", "benchmarks", "Brightline"])
+    assert(context.includes(word));
+  assert(!context.includes("Task Tracker"));
+  assert.match(rounds[0].prompts[1], /workflows/);
+});
+test("Unheaded bullets form one experience, manual headings split roles", () => {
+  const text = "• Built a prototype.\n• Presented a demo.\n• Led a rollout.";
+  assert.equal(experiencesFrom(text).length, 1);
+  assert.equal(experiencesFrom(text + "\n## Second role\n" + text).length, 2);
 });

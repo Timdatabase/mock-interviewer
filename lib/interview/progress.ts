@@ -54,7 +54,7 @@ function attempt(answer: Answer, runs: RunRecord[], details: boolean) {
     title:
       custom && !details
         ? answer.id.startsWith("custom-resume-")
-          ? "Résumé claim"
+          ? "Résumé experience"
           : "Custom question"
         : answer.question,
     prompt: !custom || details ? answer.prompt : undefined,

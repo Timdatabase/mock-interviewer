@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Upload, ArrowRight } from "lucide-react";
 import {
-  claimsFrom,
+  experiencesFrom,
   modes,
   makeRound,
   type ResumeMode,
@@ -17,9 +17,16 @@ import s from "./Prep.module.css";
 import g from "./Guide.module.css";
 import css from "./Resume.module.css";
 
-const sample = `Improved API performance by 40% using Redis caching.
-Led a team of four to launch onboarding for 800 users.
-Designed a customer feedback study that changed our pricing strategy.`;
+const sample = `Northwind · Backend Engineer
+• Improved API performance by 40% using Redis caching.
+• Built a benchmark suite to monitor regressions.
+
+Brightline · Project Lead
+• Led a team of four to launch onboarding for 800 users.
+• Managed the rollout across two markets.
+
+Customer research project
+• Designed a customer feedback study that changed our pricing strategy.`;
 
 export default function ResumeSetup({
   prepSlot,
@@ -32,6 +39,7 @@ export default function ResumeSetup({
   guide?: string;
   check?: string;
 }) {
+  const [uploaded, setUploaded] = useState(false);
   const [text, setText] = useState("");
   const [guide, setGuide] = useState(provided ?? "");
   const [mode, setMode] = useState<ResumeMode>("project");
@@ -47,8 +55,11 @@ export default function ResumeSetup({
       if (saved) queueMicrotask(() => setGuide(saved.guide));
     }
   }, [provided]);
-  const claims = useMemo(() => claimsFrom(text, guide), [text, guide]);
-  const selected = selection ?? claims.slice(0, 3).map((c) => c.text);
+  const experiences = useMemo(
+    () => experiencesFrom(text, guide),
+    [text, guide],
+  );
+  const selected = selection ?? experiences.map((c) => c.text);
   function update(value: string, isGuide = false) {
     (isGuide ? setGuide : setText)(value);
     setSelection(null);
@@ -77,6 +88,7 @@ export default function ResumeSetup({
             setError("");
             try {
               update(await readGuide(file), isGuide);
+              if (!isGuide) setUploaded(true);
             } catch (err) {
               setError(
                 err instanceof Error ? err.message : "Paste the text instead.",
@@ -118,8 +130,8 @@ export default function ResumeSetup({
           Resume <span>Grill</span>
         </h1>
         <p>
-          Pick a few claims. Practice explaining what you did, why it worked and
-          how you know.
+          Upload or paste your résumé. Sam will dig into your roles, projects
+          and decisions, then follow up on what you say.
         </p>
         <div className={s.grid}>
           <div className={s.list}>
@@ -127,17 +139,26 @@ export default function ResumeSetup({
               <h2>Your résumé</h2>
               <button
                 disabled={busy}
-                onClick={() => update(text ? "" : sample)}
+                onClick={() => {
+                  setUploaded(false);
+                  update(text ? "" : sample);
+                }}
               >
                 {text ? "Clear résumé" : "Try a sample"}
               </button>
             </div>
-            {upload()}
+            {!uploaded && upload()}
+            {uploaded && (
+              <button onClick={() => setUploaded(false)}>
+                View or edit extracted résumé text
+              </button>
+            )}
             <textarea
+              hidden={uploaded}
               aria-label="Résumé text"
               disabled={busy}
               maxLength={maxGuide}
-              placeholder="Or paste your résumé here, one accomplishment per line…"
+              placeholder="Paste your résumé with a heading for each role or project…"
               value={text}
               onChange={(e) => update(e.target.value)}
             />
@@ -148,8 +169,8 @@ export default function ResumeSetup({
                   : "Match a prep guide (optional)"}
               </summary>
               <p>
-                Shared keywords move relevant claims up. Editing this copy won’t
-                change your plan.
+                Shared keywords move relevant experiences up. Editing this copy
+                won’t change your plan.
               </p>
               {upload(true)}
               <textarea
@@ -165,49 +186,87 @@ export default function ResumeSetup({
             {text.trim() && (
               <>
                 <div className={s.row}>
-                  <h2>Choose claims</h2>
-                  <small>{selected.length} of 6 selected</small>
+                  <h2>Your experience</h2>
+                  <small>
+                    {selected.length} of {experiences.length} included
+                  </small>
                 </div>
-                {!claims.length && (
+                {!experiences.length && (
                   <p>
-                    Add a complete bullet describing something you did or
-                    achieved.
+                    Include a company or project heading followed by your
+                    accomplishments.
                   </p>
                 )}
-                <div className={css.claims}>
-                  {claims.map((c) => (
-                    <label key={c.text} className={css.option}>
-                      <input
-                        type="checkbox"
-                        checked={selected.includes(c.text)}
-                        disabled={
-                          !selected.includes(c.text) && selected.length >= 6
-                        }
-                        onChange={(e) =>
-                          setSelection(
-                            e.target.checked
-                              ? [...selected, c.text]
-                              : selected.filter((t) => t !== c.text),
-                          )
-                        }
-                      />
-                      <span>
-                        {c.text}
-                        <small>
-                          {[
-                            c.number,
-                            ...c.tools,
-                            c.matched.length
-                              ? "Guide match · " + c.matched.join(", ")
-                              : "",
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                {experiences.length > 0 && (
+                  <>
+                    <div className={css.summary}>
+                      {experiences
+                        .filter((c) => selected.includes(c.text))
+                        .map((c) => (
+                          <div key={c.text}>
+                            <strong>{c.title}</strong>
+                            {c.subtitle && <small>{c.subtitle}</small>}
+                            {c.matched.length > 0 && (
+                              <small>
+                                Guide match · {c.matched.join(", ")}
+                              </small>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                    <details className={css.guide}>
+                      <summary>Review details or narrow the focus</summary>
+                      <small>
+                        All experiences are included by default. To fix a
+                        grouping, start a heading with <b>## </b> in the text
+                        above, for example <b>## Northwind — Engineer</b>.
+                      </small>
+                      <div className={css.experiences}>
+                        {experiences.map((c) => (
+                          <label key={c.text} className={css.option}>
+                            <input
+                              type="checkbox"
+                              checked={selected.includes(c.text)}
+
+                              onChange={(e) =>
+                                setSelection(
+                                  e.target.checked
+                                    ? [...selected, c.text]
+                                    : selected.filter((t) => t !== c.text),
+                                )
+                              }
+                            />
+                            <span>
+                              <strong>{c.title}</strong>
+                              {c.subtitle && <small>{c.subtitle}</small>}
+                              <small>
+                                {c.highlights.length}{" "}
+                                {c.highlights.length === 1
+                                  ? "highlight"
+                                  : "highlights"}
+                              </small>
+                              {c.highlights.map((h, i) => (
+                                <span key={i} className={css.highlight}>
+                                  • {h}
+                                </span>
+                              ))}
+                              <small>
+                                {[
+                                  ...c.tools.slice(0, 4),
+                                  c.matched.length
+                                    ? "Guide match · " + c.matched.join(", ")
+                                    : "",
+                                ]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </small>
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  </>
+                )}
               </>
             )}
           </div>
@@ -258,7 +317,7 @@ export default function ResumeSetup({
               disabled={busy || !selected.length}
               onClick={() =>
                 setRounds(
-                  claims
+                  experiences
                     .filter((c) => selected.includes(c.text))
                     .map((c, i) => makeRound(c, mode, i)),
                 )
@@ -267,9 +326,10 @@ export default function ResumeSetup({
               Start Resume Grill <ArrowRight size={18} />
             </button>
             <small>
-              Files are read in this tab. Review selected text before starting.
-              Sam and AI feedback can receive selected claims, prompts and
-              answers when used. Detailed history can save them to your account.
+              After starting, choose Sam chat or voice, or practice in writing.
+              Files are read in this tab. Sam and AI feedback can receive
+              selected experiences, prompts and answers when used. Detailed
+              history can save them to your account.
             </small>
           </aside>
         </div>

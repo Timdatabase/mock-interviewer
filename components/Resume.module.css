@@ -24,11 +24,15 @@
   accent-color: var(--green);
   margin-top: 5px;
 }
-.claims {
+.highlight {
+  display: block;
+  margin-top: 6px;
+  font-weight: 400;
+  color: #d5dcda;
+}
+.experiences {
   display: grid;
   gap: 10px;
-  max-height: 520px;
-  overflow: auto;
 }
 .guide summary {
   cursor: pointer;
@@ -48,4 +52,17 @@
   color: inherit;
   padding: 12px 7px;
   font: inherit;
+}
+.summary {
+  display: grid;
+  gap: 10px;
+}
+.summary > div {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.summary small {
+  display: block;
 }

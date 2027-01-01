@@ -2,7 +2,7 @@ import type { SessionConfig } from "./config";
 export function buildInterviewOpening(config: SessionConfig) {
   const format =
     config.interviewType === "resume-grill"
-      ? "We’ll examine a claim from your résumé. I’ll ask what you personally did, how you know it worked and what you’d change."
+      ? "We’ll explore an experience from your résumé. I’ll ask what you personally did, how you know it worked and what you’d change."
       : config.interviewType === "debugging"
         ? "You’ll get a working draft with bugs. Reproduce a failure, explain its cause, then repair or rewrite the function and test your changes."
         : config.interviewType === "product-sense"
